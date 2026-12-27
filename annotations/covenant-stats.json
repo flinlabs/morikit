@@ -1,0 +1,1059 @@
+{
+  "_note": "Covenant stat priorities per awakener and role (dps/support). Each list is ordered tiers; stats in one tier are equal. 'e1' adds a stat at a tier once the awakener is E1+. 'pureChaos' stats join tier 1 in an all-Chaos team. 'avoid' stats get zero weight. Sources, in order of authority: handbook Important Stats sections, Mythag Compendium preferred stats, community notes, SKeyDB substat groups. Read by lib/covenant-goals.ts.",
+  "awakener-0001": {
+    "name": "\"24\"",
+    "dps": [
+      [
+        "CRIT_RATE",
+        "CRIT_DMG"
+      ],
+      [
+        "DMG_AMP"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ],
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DMG_AMP"
+      ]
+    ]
+  },
+  "awakener-0002": {
+    "name": "Agrippa",
+    "dps": [
+      [
+        "CRIT_RATE",
+        "CRIT_DMG"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ],
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "SIGIL_YIELD",
+        "DMG_AMP"
+      ]
+    ]
+  },
+  "awakener-0003": {
+    "name": "Aigis",
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DEATH_RESISTANCE",
+        "DMG_AMP"
+      ]
+    ]
+  },
+  "awakener-0004": {
+    "name": "Alva",
+    "dps": [
+      [
+        "CRIT_DMG",
+        "DEATH_RESISTANCE"
+      ],
+      [
+        "CRIT_RATE"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ],
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DMG_AMP",
+        "DEATH_RESISTANCE"
+      ]
+    ],
+    "note": "DPS: her Exalt gives Crit Rate and her talent scales with Death Resistance, so Crit DMG and DR come before Crit Rate. Keep a little Crit Rate for the first hits."
+  },
+  "awakener-0056": {
+    "name": "Arachne",
+    "support": [
+      [
+        "KEYFLARE_REGEN",
+        "DMG_AMP"
+      ],
+      [
+        "DEATH_RESISTANCE"
+      ]
+    ],
+    "e1": {
+      "stats": [
+        "REALM_MASTERY"
+      ],
+      "tier": 3
+    },
+    "note": "Build DMG Amp if the team relies on her damage. At E1, Realm Mastery raises her DMG Amp gain slightly."
+  },
+  "awakener-0005": {
+    "name": "Aurita",
+    "dps": [
+      [
+        "CRIT_RATE"
+      ],
+      [
+        "CRIT_DMG",
+        "DEATH_RESISTANCE"
+      ]
+    ],
+    "avoid": [
+      "ALIEMUS_REGEN"
+    ]
+  },
+  "awakener-0006": {
+    "name": "Caecus",
+    "dps": [
+      [
+        "CRIT_RATE",
+        "CRIT_DMG"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ],
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DEATH_RESISTANCE",
+        "DMG_AMP"
+      ]
+    ],
+    "avoid": [
+      "SIGIL_YIELD"
+    ]
+  },
+  "awakener-0060": {
+    "name": "Caraboo",
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DEATH_RESISTANCE",
+        "DMG_AMP"
+      ]
+    ],
+    "e1": {
+      "stats": [
+        "REALM_MASTERY"
+      ],
+      "tier": 2
+    }
+  },
+  "awakener-0007": {
+    "name": "Casiah",
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DMG_AMP",
+        "DEATH_RESISTANCE"
+      ]
+    ]
+  },
+  "awakener-0008": {
+    "name": "Castor",
+    "dps": [
+      [
+        "DMG_AMP",
+        "CRIT_DMG"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ],
+    "support": [
+      [
+        "DMG_AMP"
+      ],
+      [
+        "KEYFLARE_REGEN",
+        "DEATH_RESISTANCE"
+      ]
+    ],
+    "avoid": [
+      "CRIT_RATE"
+    ],
+    "note": "DMG Amp increases the Corrosion he inflicts. As a DPS his Rouse makes his hits always crit, so skip Crit Rate."
+  },
+  "awakener-0009": {
+    "name": "Celeste",
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DEATH_RESISTANCE",
+        "DMG_AMP"
+      ]
+    ]
+  },
+  "awakener-0010": {
+    "name": "Clementine",
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DEATH_RESISTANCE",
+        "DMG_AMP"
+      ]
+    ],
+    "note": "Keyflare Regen also raises her Crit Rate and Crit DMG."
+  },
+  "awakener-0011": {
+    "name": "Corposant",
+    "dps": [
+      [
+        "CRIT_RATE",
+        "CRIT_DMG"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DEATH_RESISTANCE"
+      ]
+    ],
+    "support": [
+      [
+        "DEATH_RESISTANCE"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ]
+  },
+  "awakener-0012": {
+    "name": "Daffodil",
+    "dps": [
+      [
+        "CRIT_DMG",
+        "CRIT_RATE"
+      ],
+      [
+        "DMG_AMP"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ],
+    "note": "At E2 with consistent last hits, favor Crit DMG over Crit Rate."
+  },
+  "awakener-0013": {
+    "name": "Doll",
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DMG_AMP",
+        "DEATH_RESISTANCE"
+      ]
+    ],
+    "pureChaos": [
+      "REALM_MASTERY"
+    ]
+  },
+  "awakener-0018": {
+    "name": "Doll: Inferno",
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DMG_AMP",
+        "DEATH_RESISTANCE"
+      ]
+    ],
+    "note": "Aliemus Regen suits her, but take it from wheels, not covenants."
+  },
+  "awakener-0014": {
+    "name": "Doresain",
+    "dps": [
+      [
+        "CRIT_RATE",
+        "CRIT_DMG"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ]
+  },
+  "awakener-0015": {
+    "name": "Erica",
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DEATH_RESISTANCE",
+        "DMG_AMP"
+      ]
+    ]
+  },
+  "awakener-0016": {
+    "name": "Faint",
+    "support": [
+      [
+        "DEATH_RESISTANCE"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ]
+  },
+  "awakener-0017": {
+    "name": "Faros",
+    "dps": [
+      [
+        "DMG_AMP"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ],
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DEATH_RESISTANCE",
+        "DMG_AMP"
+      ]
+    ]
+  },
+  "awakener-0021": {
+    "name": "Goliath",
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DMG_AMP",
+        "DEATH_RESISTANCE"
+      ]
+    ]
+  },
+  "awakener-0022": {
+    "name": "Hameln",
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DMG_AMP",
+        "DEATH_RESISTANCE"
+      ]
+    ]
+  },
+  "awakener-0023": {
+    "name": "Helot",
+    "dps": [
+      [
+        "DMG_AMP"
+      ],
+      [
+        "CRIT_RATE",
+        "CRIT_DMG"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ],
+    "support": [
+      [
+        "DMG_AMP"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ],
+    "note": "DMG Amp multiplies with the Base DMG scaling from her Rouse. Teammates can supply her crit."
+  },
+  "awakener-0019": {
+    "name": "Helot: Catena",
+    "dps": [
+      [
+        "CRIT_DMG",
+        "DMG_AMP"
+      ],
+      [
+        "CRIT_RATE"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ],
+    "note": "She generates a lot of her own Crit Rate. With April Tribute, one Crit Rate wheel is enough."
+  },
+  "awakener-0024": {
+    "name": "Horla",
+    "support": [
+      [
+        "DEATH_RESISTANCE"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ]
+  },
+  "awakener-0025": {
+    "name": "Jenkin",
+    "dps": [
+      [
+        "CRIT_RATE"
+      ],
+      [
+        "DMG_AMP"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "CRIT_DMG"
+      ]
+    ],
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DMG_AMP",
+        "DEATH_RESISTANCE"
+      ]
+    ],
+    "note": "Crit Rate over 100% raises her Base DMG. She generates her own Crit DMG."
+  },
+  "awakener-0026": {
+    "name": "Karen",
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DMG_AMP",
+        "DEATH_RESISTANCE"
+      ]
+    ]
+  },
+  "awakener-0027": {
+    "name": "Kathigu-Ra",
+    "dps": [
+      [
+        "CRIT_RATE"
+      ],
+      [
+        "CRIT_DMG"
+      ],
+      [
+        "DMG_AMP"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ]
+  },
+  "awakener-0028": {
+    "name": "Leigh",
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DEATH_RESISTANCE",
+        "DMG_AMP"
+      ]
+    ]
+  },
+  "awakener-0029": {
+    "name": "Lily",
+    "support": [
+      [
+        "DEATH_RESISTANCE"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "CRIT_RATE"
+      ]
+    ],
+    "note": "Death Resistance boosts her shields. Crit Rate matters in Poison teams."
+  },
+  "awakener-0030": {
+    "name": "Liz",
+    "dps": [
+      [
+        "CRIT_RATE",
+        "CRIT_DMG"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ]
+  },
+  "awakener-0031": {
+    "name": "Lotan",
+    "dps": [
+      [
+        "CRIT_RATE",
+        "CRIT_DMG"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ]
+  },
+  "awakener-0059": {
+    "name": "Lotan: Cetarchon",
+    "dps": [
+      [
+        "CRIT_RATE",
+        "CRIT_DMG"
+      ],
+      [
+        "DMG_AMP"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ],
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DMG_AMP",
+        "DEATH_RESISTANCE"
+      ]
+    ],
+    "e1": {
+      "stats": [
+        "SIGIL_YIELD"
+      ],
+      "tier": 3
+    },
+    "note": "As a support, skip Crit Rate since her Exalt always crits."
+  },
+  "awakener-0032": {
+    "name": "Miryam",
+    "dps": [
+      [
+        "CRIT_DMG"
+      ],
+      [
+        "DMG_AMP"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ],
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "CRIT_DMG"
+      ]
+    ],
+    "avoid": [
+      "CRIT_RATE"
+    ],
+    "note": "Her Rouse gives 100% Crit Rate."
+  },
+  "awakener-0033": {
+    "name": "Mouchette",
+    "dps": [
+      [
+        "CRIT_RATE",
+        "DEATH_RESISTANCE"
+      ],
+      [
+        "CRIT_DMG"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ],
+    "note": "Build enough Crit Rate for 100% crit chance, then Death Resistance, which gives her Crit Rate and Crit DMG."
+  },
+  "awakener-0034": {
+    "name": "Murphy",
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DMG_AMP",
+        "DEATH_RESISTANCE"
+      ]
+    ]
+  },
+  "awakener-0035": {
+    "name": "Murphy: Fauxborn",
+    "dps": [
+      [
+        "CRIT_RATE",
+        "CRIT_DMG"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ],
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DMG_AMP",
+        "DEATH_RESISTANCE"
+      ]
+    ]
+  },
+  "awakener-0036": {
+    "name": "Nautila",
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DEATH_RESISTANCE",
+        "DMG_AMP"
+      ]
+    ],
+    "pureChaos": [
+      "REALM_MASTERY"
+    ]
+  },
+  "awakener-0037": {
+    "name": "Nymphaea",
+    "support": [
+      [
+        "DMG_AMP"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ],
+    "note": "Her talent scales with DMG Amp. If she holds Life Drain, Keyflare Regen comes first."
+  },
+  "awakener-0038": {
+    "name": "Ogier",
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DEATH_RESISTANCE"
+      ]
+    ],
+    "e1": {
+      "stats": [
+        "SIGIL_YIELD"
+      ],
+      "tier": 3
+    },
+    "pureChaos": [
+      "REALM_MASTERY"
+    ],
+    "note": "Usually run in Pure Chaos, where Realm Mastery is a premium stat."
+  },
+  "awakener-0061": {
+    "name": "Ogier: Oathbound",
+    "dps": [
+      [
+        "CRIT_RATE",
+        "CRIT_DMG"
+      ],
+      [
+        "DMG_AMP"
+      ]
+    ],
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DEATH_RESISTANCE",
+        "DMG_AMP"
+      ]
+    ]
+  },
+  "awakener-0039": {
+    "name": "Pandia",
+    "dps": [
+      [
+        "CRIT_RATE",
+        "CRIT_DMG"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ]
+  },
+  "awakener-0040": {
+    "name": "Pickman",
+    "dps": [
+      [
+        "CRIT_DMG"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ],
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DMG_AMP",
+        "DEATH_RESISTANCE"
+      ]
+    ],
+    "note": "Chromaphage always crits, so DPS Pickman skips Crit Rate."
+  },
+  "awakener-0041": {
+    "name": "Pollux",
+    "dps": [
+      [
+        "CRIT_DMG"
+      ],
+      [
+        "CRIT_RATE"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ]
+  },
+  "awakener-0058": {
+    "name": "Pontos",
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DEATH_RESISTANCE",
+        "DMG_AMP"
+      ]
+    ],
+    "e1": {
+      "stats": [
+        "CRIT_DMG"
+      ],
+      "tier": 1
+    },
+    "note": "At E1, Crit DMG raises his damage, his STR down and Tentacle Crit DMG."
+  },
+  "awakener-0042": {
+    "name": "Ramona",
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DEATH_RESISTANCE",
+        "DMG_AMP"
+      ]
+    ]
+  },
+  "awakener-0020": {
+    "name": "Ramona: Timeworn",
+    "dps": [
+      [
+        "CRIT_DMG"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ],
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DMG_AMP",
+        "DEATH_RESISTANCE"
+      ]
+    ],
+    "avoid": [
+      "CRIT_RATE"
+    ],
+    "note": "Her E2 and Crimson Pulse reach 100% Crit Rate."
+  },
+  "awakener-0043": {
+    "name": "Ryker",
+    "support": [
+      [
+        "CRIT_RATE"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "SIGIL_YIELD"
+      ]
+    ],
+    "note": "At E1, Crit Rate gives Unexpected Gain discounts."
+  },
+  "awakener-0044": {
+    "name": "Salvador",
+    "dps": [
+      [
+        "CRIT_RATE",
+        "CRIT_DMG"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ],
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DEATH_RESISTANCE"
+      ]
+    ],
+    "note": "Death Resistance raises Max HP in Astral Reign, which feeds his Furnace. Sigil Yield only with Tablet of Scriptures."
+  },
+  "awakener-0045": {
+    "name": "Sanga",
+    "dps": [
+      [
+        "DEATH_RESISTANCE"
+      ],
+      [
+        "CRIT_RATE",
+        "CRIT_DMG"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ],
+    "support": [
+      [
+        "DEATH_RESISTANCE"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ]
+  },
+  "awakener-0057": {
+    "name": "Saya",
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DEATH_RESISTANCE",
+        "DMG_AMP"
+      ]
+    ],
+    "e1": {
+      "stats": [
+        "SIGIL_YIELD"
+      ],
+      "tier": 1
+    },
+    "note": "At E1, Sigil Yield increases her Corrosion and is her only real stat."
+  },
+  "awakener-0046": {
+    "name": "Sorel",
+    "dps": [
+      [
+        "CRIT_RATE",
+        "CRIT_DMG"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ]
+  },
+  "awakener-0047": {
+    "name": "Tawil",
+    "dps": [
+      [
+        "CRIT_RATE",
+        "CRIT_DMG"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ],
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DMG_AMP",
+        "DEATH_RESISTANCE"
+      ]
+    ],
+    "pureChaos": [
+      "REALM_MASTERY"
+    ]
+  },
+  "awakener-0048": {
+    "name": "Thais",
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DEATH_RESISTANCE",
+        "DMG_AMP"
+      ]
+    ]
+  },
+  "awakener-0049": {
+    "name": "Tinct",
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DMG_AMP"
+      ],
+      [
+        "SIGIL_YIELD"
+      ]
+    ]
+  },
+  "awakener-0050": {
+    "name": "Tulu",
+    "support": [
+      [
+        "CRIT_RATE",
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "ALIEMUS_REGEN"
+      ],
+      [
+        "CRIT_DMG"
+      ]
+    ],
+    "note": "Crit Rate makes tentacles crit. Aliemus Regen raises Abyss Order at E1 and is worth it once tentacles already have 100% crit."
+  },
+  "awakener-0063": {
+    "name": "Tulu: Godking",
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DEATH_RESISTANCE",
+        "DMG_AMP"
+      ]
+    ],
+    "e1": {
+      "stats": [
+        "ALIEMUS_REGEN"
+      ],
+      "tier": 1
+    },
+    "note": "At E1, Aliemus Regen raises his Aliemus gain and Theophany damage."
+  },
+  "awakener-0051": {
+    "name": "Uvhash",
+    "dps": [
+      [
+        "CRIT_RATE",
+        "CRIT_DMG"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ]
+  },
+  "awakener-0062": {
+    "name": "Vivian",
+    "support": [
+      [
+        "CRIT_RATE"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DEATH_RESISTANCE"
+      ]
+    ]
+  },
+  "awakener-0055": {
+    "name": "Vortice",
+    "dps": [
+      [
+        "CRIT_DMG"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "DEATH_RESISTANCE"
+      ]
+    ],
+    "e1": {
+      "stats": [
+        "REALM_MASTERY"
+      ],
+      "tier": 1
+    },
+    "note": "At E1, Realm Mastery raises her Pursuit Max HP damage."
+  },
+  "awakener-0052": {
+    "name": "Wanda",
+    "support": [
+      [
+        "DMG_AMP"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ]
+  },
+  "awakener-0053": {
+    "name": "Winkle",
+    "support": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "ALIEMUS_REGEN",
+        "DMG_AMP"
+      ]
+    ]
+  },
+  "awakener-0054": {
+    "name": "Xu",
+    "support": [
+      [
+        "DMG_AMP"
+      ],
+      [
+        "KEYFLARE_REGEN"
+      ]
+    ]
+  }
+}

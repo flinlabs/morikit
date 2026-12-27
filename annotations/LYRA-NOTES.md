@@ -1419,3 +1419,9 @@ Additive; handbook picks stay first.
 - **Daffodil**: Lily and Nautila removed from synergies (dropped from guide).
 - **Arachne**: text-only rewrite, no data change.
 - **Tier list**: Doresain endgame DPS X → B (AA).
+
+## 2026-12-26: covenant stat priorities (phase 1)
+- New annotations/covenant-stats.json: ordered stat tiers per awakener and role, plus e1, pureChaos and avoid. Built from handbook Important Stats first, then the new compendium preferred stats, community notes (Alva, Pollux, Kath examples), then SKeyDB groups.
+- Team rules encoded: Realm Mastery only via pureChaos; DMG Amp kept to Poison/Counter/Tentacle/Corrosion users and supports where sources list it; Aliemus only where sources ask for it (GTulu E1, Tulu, Winkle).
+- lib/covenant-goals.ts: tier weights 1/0.6/0.35/0.2, per-slot main-stat picks, Completion % (level + substat levels over 36 per piece), Fit %, lock/reroll advice. Main stat = 20 substat levels, bound = 30.
+- Open: slot II filler for pure supports; Completion formula unverified against an in-game example.
