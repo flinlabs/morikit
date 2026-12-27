@@ -57,7 +57,7 @@ describe('Lotan: Cetarchon', () => {
     // caveat in the notes.
     expect(cetarchon.enlightenBreakpoints).toEqual(['E2', 'E3', 'OE'])
     expect(cetarchon.notes).toMatch(/E2 > E3 > E0/)
-    expect(cetarchon.notes).toMatch(/luxury/i)
+    expect(cetarchon.notes).toMatch(/not worth pulling for|isn't worth pulling for/i)
   })
 
   it('anchors on A Mouse\'s Wisdom', () => {

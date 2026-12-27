@@ -1411,3 +1411,11 @@ Additive; handbook picks stay first.
 - Early-game wheel swaps (GRamona, Pandia → Critical Point) not tracked; bis.json only holds Astral Reign picks.
 
 **Tier lists** (13 changes via /tmp/tierdiff.py): Jenkin endgame DPS B→A; Pandia, Uvhash C→B; Ramona: Timeworn A→B; Nymphaea B→C; new endgame DPS C: Agrippa, Faros, Lily (OE), Ramona. Saya endgame support S→A; Agrippa endgame support B; Clementine support S now at E3; Mouchette newbie support C (E2). Endgame-ranked count 55 → 57. Handbook wheel tier list not consumed by the app.
+
+## 2026-12-26 — Handbook sync (Dec 26 commits)
+- **Pontos** (overhaul): breakpoints E1, E3 → E1, E3, AA (guide E3/AA; E1 kept, it adds Crit DMG scaling). Covenants now Dream of Medicine + Unstained Chronicle first. Note rewritten.
+- **GLotan** (overhaul): + Mouchette synergy (Arachne already there). Carry covenants April Tribute + Paradox first; Support Deus Ex Machina + Burial Ground's Sighs first. Note rewritten; kept the E2 > E3 > E0 priority and OE caveat (guide-annotations test now matches "not worth pulling for" instead of "luxury").
+- **GOgier**: posse Pages Ever New (posse-0063, his own; already in SKeyDB/db). New AA burst-DPS section in the guide (Hameln/Arachne double-play Sin-Stained Spear); breakpoints already include AA.
+- **Daffodil**: Lily and Nautila removed from synergies (dropped from guide).
+- **Arachne**: text-only rewrite, no data change.
+- **Tier list**: Doresain endgame DPS X → B (AA).

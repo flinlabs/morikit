@@ -447,11 +447,9 @@
       "awakener-0056",
       "awakener-0010",
       "awakener-0018",
-      "awakener-0036",
       "awakener-0057",
       "awakener-0062",
       "awakener-0024",
-      "awakener-0029",
       "awakener-0053"
     ],
     "conflictsWith": [],
@@ -2375,7 +2373,8 @@
     "viabilityFloor": "E0",
     "enlightenBreakpoints": [
       "E1",
-      "E3"
+      "E3",
+      "AA"
     ],
     "keySkillSlots": [
       "Skill1",
@@ -2391,7 +2390,7 @@
     ],
     "isDivineRealm": false,
     "tier": "A",
-    "notes": "Protective Aequor support built around Gaunt cards: Skill 2 shields and summons Gaunts (Insights/aliemus, enemy STR down + tentacle power, or a lowest-HP hit with a team crit DMG buff); the ult applies AOE STR down and executes the lowest-HP enemy, minting a permanent Gaunt on a kill (max 3 per battle, must be his own damage — corrosion or Arachne mercy kills don't count). Skill 1 is a guaranteed-crit AOE that eats all Arithmetica and batteries aliemus. Fixed damage (ult/Gaunt hit) scales off Tentacle DMG and STR and never crits; his crit DMG stat feeds Skill 1 and the team buff. Best in Aequor but exports STR down, crit DMG, and vermin clearing anywhere. Enlighten priority: E1 first (Gaunt damage and STR down scale off his crit DMG), then his signature WoD, then E3, then OE. E2 is decent but mostly made redundant by E3; E2 and E3 together are the comfortable point. At home in the discard core, where constant cycling reaches his cards and E3 Aftershock cheapens Gaunts.",
+    "notes": "Defensive Aequor support who adds Gaunt cards to your deck. Playing Gaunts and using his Exalt provides team support over time: STR down on enemies, more Tentacle DMG, and Aliemus. His Exalt also executes the lowest-HP enemy, and each kill adds a permanent Gaunt. He deals enough damage himself to carry teams at low difficulty. At E1, Crit DMG raises his damage and the STR down from his Exalt, and also increases Tentacle Crit DMG for Aequor teams. At E3, discarding Gaunts lowers their cost, so he fits Aftershock discard teams with Corposant as the main tank. Also works in Counter stall teams with Wanda and Caecus. AA charges his Exalt much faster.",
     "contentNotes": {
       "arc2": "Astral Reign limited unit — plays as protective support; his damage only ramps against bosses as team STR/tentacles scale."
     }
@@ -2427,7 +2426,8 @@
       "awakener-0001",
       "awakener-0057",
       "awakener-0042",
-      "awakener-0007"
+      "awakener-0007",
+      "awakener-0033"
     ],
     "conflictsWith": [],
     "viabilityFloor": "E0",
@@ -2482,7 +2482,7 @@
     "isDivineRealm": true,
     "divineRealmNote": "Primordial Breath reforges Chaos into Primordia: Chaos — the same realm-rewriting pattern as Divine Aequor, Propagation: Caro and Singularity: Ultra, and the community calls it Divine/Primordial Chaos interchangeably. SKeyDB's searchTags for her are still just [\"STR Up\"], so the automatic Divine derivation misses her; this flag is set by hand until upstream tags catch up.",
     "tier": "S",
-    "notes": "Chaos realm-rewriter who reads as a carry and plays as a support. Primordial Breath grants 2000 Keyflare at battle start and sets Base Keyflare to 2000, which in practice guarantees two Rouses and two Posse triggers by turn 2 — one of the highest tempo swings in the game. It also flattens every Awakener's Keyflare Regen to the team average with no decay, so raising the whole team's regen beats spiking one unit, and it gives +50% team DMG Amplification (doubled on all-Chaos) plus 10% ATK and DEF. The cost is Indivisible Realm switching off other realms' Pure Realm and doubling effects. Her damage loop is Short Blade three times into Long Blade to forge Great Blade: Whalefall, an unplayable Forced Retain card that converts all her Command Cards into Deadly Duel and unlocks Mundus Severance as a guaranteed crit. Whalefall's scaling is the point: her Exalt gains roughly 1875 damage per 100 damage of enemy intent at E0, doubled at E3, so she is best into hard-hitting enemies and can hit six figures against A5-tier intent. Three caveats matter. She is the most gimmick-vulnerable unit in the game — Freeze, Exhaust-on-play, Seal and Counter all wreck her, and she needs both Skills to Exalt at all. Her Exalt auto-targets the highest-intent enemy, which is not always the one you want dead. And she brings essentially no defensive utility, so she wants to end fights rather than survive them. Note also that duplicated or copied Short Blades do not advance the stack counter; only replays of that specific card do, which limits her synergy with card-copying supports. Investment priority is E2 > E3 > E0: E2 is the consistency rung, since Strike generates a Short Blade and Defense a Long Blade whenever the hand is empty, which makes the loop reliable instead of draw-dependent; E3 is the boss-killing rung through Exalt scaling; E0 is fine as support and weak as a carry. OE is a real breakpoint but a luxury one — its Aliemus requirement is steep enough that it is not worth pulling for, and AA is whale-only. The teammates she actually wants are card draw aimed at her, STR buffs as her main scaling source, Arithmetica generation to sustain rapid Short and Long Blade chaining, a single Awakener applying both Vulnerable and Weakness, Aliemus generation to open and hold the Exalt window after the fusion, and anything scaling off Strike cards. One firm execution rule: do not trigger the final Long Blade unless Aliemus is already secured and Whalefall can be deployed immediately, or within a turn or two behind death resistance — Whalefall replaces every card with Deadly Assault, draining 10 Aliemus per teammate per card until it runs dry, and she cannot deal damage by any other route while it sits in hand. Activate her Keystone first in every fight, since it doubles all damage. Against bosses, chain Short Blade to stack permanent STR until Long Blade reaches 0 cost or one-shots, then finish through Exalt; against mobs, secure a Long Blade and stack STR for one-hit clears.",
+    "notes": "Burst Strike DPS and source of Primordia: Chaos, which gives the team Keyflare at the start of each fight. Short Blade: Devour and Long Blade: Perish have some of the highest Base DMG in the game and carry most story stages on their own. Playing a Short Blade that has been played twice, then Long Blade, adds Whalefall: enemies deal 25% more damage, her cards become Deadly Duel (moves teammates' Aliemus to her), and her Exalt, Mundus Severance, unlocks and grows with incoming damage. Whalefall stays in hand between fights, so you can set up her Exalt before the next fight. In very hard content she clears mobs and supports a second Strike DPS like Mouchette, with Saya, Arachne or Helot buffing her. E2 makes her Strike and Defense draw her Blades. Investment priority is E2 > E3 > E0: E2 for consistency, E3 for Exalt damage, E0 is fine as a support. OE and AA raise her Exalt damage, but OE needs so much Aliemus that it isn't worth pulling for.",
     "contentNotes": {
       "arc1": "Soulforge is inert in Faded Legacy, removing the 500~1000% STR bonus on Mundus Severance and the Black Sigil generation that makes her a Sigil engine. She still functions on Primordia: Chaos tempo alone, but her Arc 1 case is much weaker than her Arc 2 one.",
       "arc2": "Astral Reign limited unit and her intended home. Realm Mastery becomes Primordia: Chaos Mastery, converting into Posse Potency at 0.05% per point (doubled on an all-Chaos team), which scales Fixed Poison/Counter/STR/Ancient Embers by 2% per point and Fixed Shield, Fixed HP Recovery, STR down, Crit Rate, Crit DMG, DMG Amplification, Realm Mastery, Aliemus Generation, Embryo Fusion and Keyflare Generation by 1% per point. Strong into long explorations (W1/W2/W5) where she trivialises mobs, and into W3 on damage floor alone; weakest into W4 and multi-phase bosses."
@@ -2603,7 +2603,9 @@
     "keyTalents": [
       "madness_omen"
     ],
-    "recommendedPosses": [],
+    "recommendedPosses": [
+      "posse-0063"
+    ],
     "isDivineRealm": true,
     "tier": "B",
     "notes": "Chaos Warden who brings Primordia: Chaos and shields around it. He is genuinely good but best-in-slot nowhere: versatile enough to fit many teams, a 'PChaos bot' in the ones where the realm is the real reason he is there. The September buffs (Endless Shadow STR reduction and multiplier 5-50% to 10-100%, Unfallen Heart +25% STR multiplier, E2 gaining a Sin-Stained Spear draw, AA going to +200% Base DMG and +400% STR) pushed him noticeably toward damage, and he now arguably plays better as a burst DPS than as the Warden his title implies.\n\nTwo mutually exclusive modes, and picking one is the whole decision. As a tank he Exalts freely: Sin-Stained Spear takes a 300% STR bonus and hands him a stack of Undertow, which raises his damage and his Exalt while cutting his draw each turn. Unfallen Heart consumes the stacks, turning each into Guilt and adding to the Exalt's base shield and STR per stack consumed, and Guilt then makes his skills draw Defense back with Retain and Prepare. Rouse adds +50% base shield and a draw to Defense, and at E2 his Strike pulls Sin-Stained Spear. As a nuker he never Exalts at all, because Exalting is what spends the Undertow: hold the stacks, spend Arithmetica on Endless Shadow first, then fire the 2-cost. Undertow caps at 3, or 5 with the Dimensional Image relic. Exalt is back to a real 100 Aliemus.\n\nHameln is the closest thing he has to a required partner. The bonus play doubles a Sin-Stained Spear already carrying the Soulforge STR multiplier, and because GOgier consumes his own Corrosion the doubled hit applies and detonates it in the same turn. The doubling also works cleanly on his Defense, unlike Kathigu-Ra, whose Fiamma-inflated shield only partially doubles. The standard nuke line is Endless Shadow, Hameln Exalt, then Sin-Stained Spear.\n\nTeams that work: Lotan: Cetarchon (the strongest of them), Mouchette with Cetarchon and a fourth of Saya or Arachne, a blue counter/shield stall with Caecus and Celeste, and Pollux, who trades card pulls with him and is worth a slot specifically when Pollux has no OE and therefore no team of his own. Horla is a quiet fit because retaining unused Arithmetica across turns is exactly what the X card wants, and retains also soften the Undertow draw penalty. Saya's wheel elsewhere on the team helps with how Aliemus-hungry he is. Two cautions: alongside Mouchette the draw reduction is genuinely painful to play around, and Kathigu-Ra wants her own Posse too much to give it up for Primordia: Chaos.\n\nEnlighten: E2 is underrated, because the Aliemus ramp off dumping free Strike and Defense posse cards into him compounds, and the extra Strike play feeds Corrosion triggers when a double play lands on Defense instead. E3 is enough for a full tank — the shield is still large, just not on demand. OE is mediocre but cheap to reach and speeds the STR ramp. AA is the damage breakpoint, where you start trading the second wheel and other tank pieces for the much larger Rouse bonus. He is also compared to Castor as a less reliable version of the same job.",

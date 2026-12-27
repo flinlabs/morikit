@@ -3356,6 +3356,10 @@
             "covenantName": "Dream of Medicine"
           },
           {
+            "covenantId": "covenant-0019",
+            "covenantName": "Unstained Chronicle"
+          },
+          {
             "covenantId": "covenant-0001",
             "covenantName": "Deus Ex Machina"
           },
@@ -3445,12 +3449,12 @@
             "covenantName": "April Tribute"
           },
           {
-            "covenantId": "covenant-0004",
-            "covenantName": "Crimson Pulse"
-          },
-          {
             "covenantId": "covenant-0009",
             "covenantName": "Paradox"
+          },
+          {
+            "covenantId": "covenant-0004",
+            "covenantName": "Crimson Pulse"
           },
           {
             "covenantId": "covenant-0020",
@@ -3505,20 +3509,20 @@
         ],
         "covenants": [
           {
-            "covenantId": "covenant-0003",
-            "covenantName": "Scarlet Embrace"
+            "covenantId": "covenant-0001",
+            "covenantName": "Deus Ex Machina"
           },
           {
             "covenantId": "covenant-0006",
             "covenantName": "Burial Ground's Sighs"
           },
           {
-            "covenantId": "covenant-0014",
-            "covenantName": "April Tribute"
+            "covenantId": "covenant-0003",
+            "covenantName": "Scarlet Embrace"
           },
           {
-            "covenantId": "covenant-0001",
-            "covenantName": "Deus Ex Machina"
+            "covenantId": "covenant-0014",
+            "covenantName": "April Tribute"
           },
           {
             "covenantId": "covenant-0013",
