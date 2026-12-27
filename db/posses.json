@@ -73,27 +73,35 @@
     "acquisitionSource": "Clear Operation: Faded Legacy - Ch. 4 - Where Silence Reigns",
     "realm": "FADED_LEGACY",
     "lineupToken": "b",
-    "descriptionTemplate": "Gain [Block:Arg1] Shield. If current HP is below 25%, recover [Heal:Arg2] HP.",
+    "descriptionTemplate": "Gain [Block:Arg1] Shield. If current HP is below 25%, recover [Heal:Arg2] HP.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
-        "formulaKey": "scaled",
+        "formulaKey": "primordiaPosseScaled",
         "baseFormula": "esotericResearchDepth",
+        "rounding": "floor",
         "multiplier": 0.1,
         "inputs": [
           "accountLevel",
-          "ownedPosseCount"
-        ]
+          "ownedPosseCount",
+          "realmMasteryFinal",
+          "primordiaAllChaosTeam"
+        ],
+        "scalingBucket": "utility"
       },
       "Arg2": {
         "kind": "computed",
-        "formulaKey": "scaled",
+        "formulaKey": "primordiaPosseScaled",
         "baseFormula": "esotericResearchDepth",
+        "rounding": "floor",
         "multiplier": 0.1,
         "inputs": [
           "accountLevel",
-          "ownedPosseCount"
-        ]
+          "ownedPosseCount",
+          "realmMasteryFinal",
+          "primordiaAllChaosTeam"
+        ],
+        "scalingBucket": "utility"
       }
     },
     "lore": "She said \"it doesn't hurt\"... but that must be a lie; she is clearly the child most afraid of pain.",
@@ -190,7 +198,8 @@
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "offensive"
+        "scalingBucket": "offensive",
+        "baseRounding": "none"
       }
     },
     "lore": "Given her obsession, I have a vague feeling that this millennia-spanning ritual has yet to reach its end...",
@@ -237,7 +246,7 @@
     "acquisitionSource": "Clear Operation: Faded Legacy - Ch. 6 - Twisted Stars",
     "realm": "FADED_LEGACY",
     "lineupToken": "f",
-    "descriptionTemplate": "Grant all Awakeners [Arg1] Aliemus. Suffer a Delayed {Sacrifice} equal to 5% of your Max HP.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Grant all Awakeners [Arg1] Aliemus. Suffer a Delayed {Sacrifice} equal to 5% of your Max HP. Murphy: Draw 1 {Vortex Reversed}.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
@@ -275,7 +284,7 @@
     "acquisitionSource": "Clear Psyche Deepdive: The Knight's Wish",
     "realm": "CHAOS",
     "lineupToken": "l",
-    "descriptionTemplate": "Gain +[Arg1] Temporary Crit. Rate and [Arg2] Temporary {STR}. If in a Boss Battle and no cards have been played this turn, attempt to trigger {Death Resistance} [Arg3] {plural:[Arg3]|time|times}. If successful, gain [Block:Arg4] Shield. This effect can only trigger [Arg5] {plural:[Arg5]|time|times} per battle.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Gain +[Arg1] Temporary Crit. Rate and [Arg2] Temporary {STR}. If in a Boss Battle and no cards have been played this turn, attempt to trigger {Death Resistance} [Arg3] {plural:[Arg3]|time|times}. If successful, gain [Block:Arg4] Shield. This effect can only trigger [Arg5] {plural:[Arg5]|time|times} per battle. Ogier: His Command Cards generate [Arg6]% more Shield this turn.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
@@ -295,14 +304,15 @@
         "formulaKey": "primordiaPosseScaled",
         "baseFormula": "esotericResearchDepth",
         "rounding": "ceil",
-        "multiplier": 0.02,
+        "multiplier": 0.06,
         "inputs": [
           "accountLevel",
           "ownedPosseCount",
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "offensive"
+        "scalingBucket": "offensive",
+        "baseRounding": "none"
       },
       "Arg3": {
         "kind": "fixed",
@@ -310,17 +320,26 @@
       },
       "Arg4": {
         "kind": "computed",
-        "formulaKey": "scaled",
+        "formulaKey": "primordiaPosseScaled",
         "baseFormula": "esotericResearchDepth",
-        "multiplier": 0.4,
+        "rounding": "floor",
+        "multiplier": 0.8,
         "inputs": [
           "accountLevel",
-          "ownedPosseCount"
-        ]
+          "ownedPosseCount",
+          "realmMasteryFinal",
+          "primordiaAllChaosTeam"
+        ],
+        "scalingBucket": "utility"
       },
       "Arg5": {
         "kind": "fixed",
         "value": "1"
+      },
+      "Arg6": {
+        "kind": "fixed",
+        "value": "50",
+        "suffix": "%"
       }
     },
     "lore": "The knight had sworn to guard those dear to him with this lance. Now it pierces his chest, yet only to keep danger at bay—his final vow fulfilled.",
@@ -346,7 +365,7 @@
     "acquisitionSource": "Clear Psyche Deepdive: Eadem Omnia",
     "realm": "AEQUOR",
     "lineupToken": "j",
-    "descriptionTemplate": "Draw [Arg1] {plural:[Arg1]|card|cards} with the lowest Arithmetica Cost from the Draw Pile. If the Realm includes {Aequor}, gain [Arg2] {Tentacle DMG}.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Draw [Arg1] {plural:[Arg1]|card|cards} with the lowest Arithmetica Cost from the Draw Pile. If the Realm includes {Aequor}, gain [Arg2] {Tentacle DMG}. Aurita: The next {Gland Division} this turn activates 2 additional times.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "fixed",
@@ -364,7 +383,8 @@
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "offensive"
+        "scalingBucket": "offensive",
+        "baseRounding": "none"
       }
     },
     "lore": "Glass tank. Fish tank. Palace.\n\nCall it whatever you like. It is a small paradise where Aurita's friends reside, free from Dissolution and suffering.",
@@ -390,7 +410,7 @@
     "acquisitionSource": "Clear Psyche Deepdive: Blood and Sand",
     "realm": "CARO",
     "lineupToken": "k",
-    "descriptionTemplate": "Grant a chosen Awakener [Arg2] Aliemus. Gain [Arg3] {STR}. If the Realm includes {Caro}, consume 10% of your HP to increase {Embryo Fusion} by +[Arg4].\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Grant a chosen Awakener [Arg2] Aliemus. Gain [Arg3] {STR}. If the Realm includes {Caro}, consume 10% of your HP to increase {Embryo Fusion} by +[Arg4]. Uvhash: Subsequent uses of {Hymn of Blood and Sand} this battle gain an additional 1× {STR} multiplier.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg2": {
         "kind": "computed",
@@ -416,13 +436,14 @@
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "offensive"
+        "scalingBucket": "offensive",
+        "baseRounding": "none"
       },
       "Arg4": {
         "kind": "computed",
         "formulaKey": "primordiaPosseScaled",
         "baseFormula": "fixed",
-        "baseValue": 20,
+        "baseValue": 40,
         "rounding": "ceil",
         "inputs": [
           "realmMasteryFinal",
@@ -454,7 +475,7 @@
     "acquisitionSource": "Clear Psyche Deepdive: Twisted Core",
     "realm": "ULTRA",
     "lineupToken": "m",
-    "descriptionTemplate": "Gain [Arg4] Arithmetica. Choose an Awakener; create [Arg1] of their Basic Strike and [Arg1] of their Basic Defense. The copies have {Exhaust} and {Fleeting}. If the Realm includes {Ultra}, gain [Arg2] Temp. {STR} and [Arg3] Temp. {Alert}.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Gain [Arg4] Arithmetica. Choose an Awakener; create [Arg1] of their Basic Strike and [Arg1] of their Basic Defense. The copies have {Exhaust} and {Fleeting}. If the Realm includes {Ultra}, gain [Arg2] Temp. {STR} and [Arg3] Temp. {Alert}. Erica: Her next Strike and next Defense this turn each activate once more.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "fixed",
@@ -472,7 +493,8 @@
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "offensive"
+        "scalingBucket": "offensive",
+        "baseRounding": "none"
       },
       "Arg3": {
         "kind": "computed",
@@ -512,7 +534,7 @@
     "acquisitionSource": "Clear Psyche Deepdive: Feast of Flames",
     "realm": "ULTRA",
     "lineupToken": "q",
-    "descriptionTemplate": "Gain [Arg1] {Counter} and temporarily inflict [Arg2] {STR▼} on all enemies. If in an {Ultra Round}, trigger 100% {Counter} against all enemies instead of inflicting {STR▼}.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Gain [Arg1] {Counter} and temporarily inflict [Arg2] {STR▼} on all enemies. If in an {Ultra Round}, trigger 100% {Counter} against all enemies instead of inflicting {STR▼}. Wanda: Gain 2 stacks of {Dreamlure}.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
@@ -526,7 +548,8 @@
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "offensive"
+        "scalingBucket": "offensive",
+        "baseRounding": "none"
       },
       "Arg2": {
         "kind": "computed",
@@ -540,7 +563,8 @@
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "utility"
+        "scalingBucket": "utility",
+        "baseRounding": "none"
       }
     },
     "lore": "The feast has reached its peak. The queen of Cambrian laughed heartily, raising her glass to you amidst the revelry and D-Slime.",
@@ -566,7 +590,7 @@
     "acquisitionSource": "Clear Psyche Deepdive: Sculpted Like a Song",
     "realm": "AEQUOR",
     "lineupToken": "n",
-    "descriptionTemplate": "Gain [Arg1] Arithmetica, and gain [Block:Arg2] Shield at next turn start. If your Tentacle Stance is {Surging Tides}, instead spawn [Arg3] {plural:[Arg3]|Tentacle|Tentacles}.",
+    "descriptionTemplate": "Gain [Arg1] Arithmetica. At the start of your next turn, gain [Block:Arg2] Shield. If your current Realm is {Aequor} and you are in the {Surging Tides} stance, you no longer gain Shield; instead, generate [Arg3] {plural:[Arg3]|Tentacle|Tentacles}. \"Sanga\": Before the next time you play a Command Card for Sanga from your hand, it gains {Prepare} and {Retain}.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "fixed",
@@ -574,13 +598,18 @@
       },
       "Arg2": {
         "kind": "computed",
-        "formulaKey": "scaled",
+        "formulaKey": "primordiaPosseScaled",
         "baseFormula": "esotericResearchDepth",
+        "rounding": "ceil",
         "multiplier": 0.1,
         "inputs": [
           "accountLevel",
-          "ownedPosseCount"
-        ]
+          "ownedPosseCount",
+          "realmMasteryFinal",
+          "primordiaAllChaosTeam"
+        ],
+        "scalingBucket": "utility",
+        "baseRounding": "none"
       },
       "Arg3": {
         "kind": "fixed",
@@ -610,17 +639,21 @@
     "acquisitionSource": "Clear Psyche Deepdive: Pale Descendant",
     "realm": "CARO",
     "lineupToken": "o",
-    "descriptionTemplate": "Inflict [Arg2] {Poison} on the highest HP enemy, and gain [Block:Arg1] Shield. If {Devour} has been triggered this turn, trigger that enemy's 50% {Poison} instead of gaining Shield.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Inflict [Arg2] {Poison} on the enemy with the highest HP and gain [Block:Arg1] Shield. If {Devour} has triggered this turn, also trigger 50% of that enemy's {Poison}. Agrippa: The next time {Reluctant Alms} activates this turn, it grants Shield 2 additional times.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
-        "formulaKey": "scaled",
+        "formulaKey": "primordiaPosseScaled",
         "baseFormula": "esotericResearchDepth",
+        "rounding": "floor",
         "multiplier": 0.06,
         "inputs": [
           "accountLevel",
-          "ownedPosseCount"
-        ]
+          "ownedPosseCount",
+          "realmMasteryFinal",
+          "primordiaAllChaosTeam"
+        ],
+        "scalingBucket": "utility"
       },
       "Arg2": {
         "kind": "computed",
@@ -634,7 +667,8 @@
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "offensive"
+        "scalingBucket": "offensive",
+        "baseRounding": "none"
       }
     },
     "lore": "The lake in Cambrian Valley shimmers with crystal-clear waters.\n\nThe clamor of the maze gradually fades away, leaving only you and the newly freed girl to savor this tranquil moment.",
@@ -660,7 +694,7 @@
     "acquisitionSource": "Clear Psyche Deepdive: One Step Away",
     "realm": "CHAOS",
     "lineupToken": "p",
-    "descriptionTemplate": "Search your Draw Pile for [Arg1] {plural:[Arg1]|card|cards} to put into hand, and reduce their Arithmetica Cost by [Arg2].",
+    "descriptionTemplate": "Search the Draw Pile for [Arg1] {plural:[Arg1]|card|cards} to add to hand and reduce their Arithmetica Cost by [Arg2]. Ramona: Timeworn: Gain 1 stack of {Negentropy}.",
     "descriptionArgs": {
       "Arg1": {
         "kind": "fixed",
@@ -694,7 +728,7 @@
     "acquisitionSource": "Clear Special Ops: Phantom of the Rainy Town",
     "realm": "ULTRA",
     "lineupToken": "v",
-    "descriptionTemplate": "Gain [Arg1] {STR} and create [Arg2] {derived:Insight}. If in an {Ultra Round}, instead create [Arg3] {derived:Insight}.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Gain [Arg1] {STR} and add [Arg2] {derived:Insight} to your hand. During an {Ultra Round}, add [Arg3] {derived:Insight} to your hand instead. Daffodil: The next time {Skull Reaver} activates this turn, it deals [Arg4]% more Final DMG.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
@@ -708,7 +742,8 @@
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "offensive"
+        "scalingBucket": "offensive",
+        "baseRounding": "none"
       },
       "Arg2": {
         "kind": "fixed",
@@ -717,6 +752,11 @@
       "Arg3": {
         "kind": "fixed",
         "value": "2"
+      },
+      "Arg4": {
+        "kind": "fixed",
+        "value": "100",
+        "suffix": "%"
       }
     },
     "lore": "A breeze lifts her long hair, and the reflection of the grey sea of fog briefly appears before vanishing into thin air. Before you stands the same elegant and composed her. But you know, it is not an illusion.",
@@ -742,7 +782,7 @@
     "acquisitionSource": "Clear Special Ops: The Magic of Storytelling",
     "realm": "CHAOS",
     "lineupToken": "w",
-    "descriptionTemplate": "Draw 1 card; if the drawn card is a Command or {Rouse} card, reduce its Arithmetica Cost to 0 and grant its Awakener [Arg1] Aliemus. Otherwise, discard that card and repeat this process.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Draw 1 card; if the drawn card is a Command or {Rouse} Card, reduce its Arithmetica Cost to 0 and grant its Awakener [Arg1] Aliemus. Otherwise, discard that card and repeat this process. Lily: Gain {Endure} equal to 20% of Max HP.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
@@ -780,35 +820,37 @@
     "acquisitionSource": "Clear Special Ops: Tribute to the Rose",
     "realm": "CARO",
     "lineupToken": "u",
-    "descriptionTemplate": "Draw 2 cards and gain [Arg1] Temp. {STR}. If the Realm includes {Caro}, consume 10% of your HP to gain another [Arg2] Temp. {STR}, and another [Arg2] Temp. {STR} for each {Embryo} in your hand.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Gain [Arg1] Temp. {STR} and draw 2 cards. If the current Realm is {Caro}, lose 10% of your current HP and gain an additional [Arg2] Temp. {STR}, plus another [Arg2] Temp. {STR} for each {Embryo} in your hand. Sorel: The next time {Elegance of Rose} activates this turn, it hits 4 additional times.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
         "formulaKey": "primordiaPosseScaled",
         "baseFormula": "esotericResearchDepth",
         "rounding": "ceil",
-        "multiplier": 0.045,
+        "multiplier": 0.05,
         "inputs": [
           "accountLevel",
           "ownedPosseCount",
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "offensive"
+        "scalingBucket": "offensive",
+        "baseRounding": "none"
       },
       "Arg2": {
         "kind": "computed",
         "formulaKey": "primordiaPosseScaled",
         "baseFormula": "esotericResearchDepth",
         "rounding": "ceil",
-        "multiplier": 0.015,
+        "multiplier": 0.025,
         "inputs": [
           "accountLevel",
           "ownedPosseCount",
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "offensive"
+        "scalingBucket": "offensive",
+        "baseRounding": "none"
       }
     },
     "lore": "The graceful rose has achieved her complete victory.\n\nShe has returned to the noble rose surrounded by the crowd like stars around the moon, with only the gaze directed at you proclaiming the secret adventure experienced with you at the opera house.",
@@ -834,7 +876,7 @@
     "acquisitionSource": "Clear Special Ops: The Color of Blood",
     "realm": "CARO",
     "lineupToken": "r",
-    "descriptionTemplate": "Gain [Arg1] {STR}. Until your next turn, whenever you take Active DMG, gain Delayed Shield equal to [Arg2]% of that DMG. If the Realms includes {Caro}, instead accumulate {Crimson Furnace} equal to 10% of that DMG.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Gain [Arg1] {STR}. Until your next turn, whenever you take Active DMG, gain Delayed Shield equal to [Arg2]% of that DMG. If the Realms includes {Caro}, instead accumulate {Crimson Furnace} equal to 10% of that DMG. Salvador: The next {End of Suffering} this turn activates once more.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
@@ -848,7 +890,8 @@
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "offensive"
+        "scalingBucket": "offensive",
+        "baseRounding": "none"
       },
       "Arg2": {
         "kind": "fixed",
@@ -879,7 +922,7 @@
     "acquisitionSource": "Clear Psyche Deepdive: The Fall of Giant",
     "realm": "AEQUOR",
     "lineupToken": "s",
-    "descriptionTemplate": "Gain 1 Arithmetica and [Arg1] {STR}, then grant a chosen Awakener [Arg2] Aliemus. If your Tentacle Stance is {Raging Waves}, instead gain +[Arg3] Temporary Crit. Rate & Crit. DMG.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Gain 1 Arithmetica and [Arg1] {STR}, then grant a chosen Awakener [Energy:Arg2] Aliemus. If the Realm is {Aequor} and your Tentacle Stance is {Raging Waves}, instead gain +[Arg3] Temporary Crit. Rate & Crit. DMG. Goliath: His Active DMG this turn also inflicts 30% {Bleed}.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
@@ -893,7 +936,8 @@
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "offensive"
+        "scalingBucket": "offensive",
+        "baseRounding": "none"
       },
       "Arg2": {
         "kind": "computed",
@@ -911,7 +955,7 @@
         "kind": "computed",
         "formulaKey": "primordiaPosseScaled",
         "baseFormula": "fixed",
-        "baseValue": 15,
+        "baseValue": 30,
         "rounding": "ceil",
         "inputs": [
           "realmMasteryFinal",
@@ -944,7 +988,7 @@
     "acquisitionSource": "Clear Special Ops: Serene Fission",
     "realm": "CHAOS",
     "lineupToken": "t",
-    "descriptionTemplate": "Increase Realm Mastery by [Arg1]. Grant a chosen Awakener [Energy:Arg2] Aliemus.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Increase Realm Mastery by [Arg1]. Grant a chosen Awakener [Energy:Arg2] Aliemus. 24: Draw 2 of 24's Command Cards.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
@@ -992,7 +1036,7 @@
     "acquisitionSource": "Clear Operation: Faded Legacy - Ch. 7 - Desire's Flow",
     "realm": "CARO",
     "lineupToken": "G",
-    "descriptionTemplate": "Choose a non-Derived Command Card in hand and create a Basic Copy of it. The copy has {Exhaust}. Grant its Awakener [Arg1] Aliemus.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Choose a non-Derived Command Card in hand and create a Basic Copy of it. The copy has {Exhaust}. Grant its Awakener [Arg1] Aliemus. Thais: Gain [Arg2] {plural:[Arg2]|stack|stacks} of {Crimson Frenzy}.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
@@ -1005,6 +1049,10 @@
           "primordiaAllChaosTeam"
         ],
         "scalingBucket": "utility"
+      },
+      "Arg2": {
+        "kind": "fixed",
+        "value": "30"
       }
     },
     "lore": "She will pass the Lone Seed to your tongue.\nThe strength of blood, the faith of inheritance, the courage to transcend, and deep affection... she entrusts everything to you.",
@@ -1030,8 +1078,13 @@
     "acquisitionSource": "Clear Special Ops: Elworth's Returnee",
     "realm": "CARO",
     "lineupToken": "E",
-    "descriptionTemplate": "Choose an Awakener; draw 2 of their Command Cards.",
-    "descriptionArgs": {},
+    "descriptionTemplate": "Choose an Awakener; draw 2 of their Command Cards. Helot and Helot: Catena: Grant [Arg1] {plural:[Arg1]|stack|stacks} of {Temporary Enhance} to one {derived:Bloodthirsty Flail} and one {Shattering Strike} in hand.",
+    "descriptionArgs": {
+      "Arg1": {
+        "kind": "fixed",
+        "value": "35"
+      }
+    },
     "lore": "The towering mountains of the frigid glacier devour the valiant warriors and mad beasts, covering the remnants of stories with pure white snow.\nBut when spring comes next year, faint signs of life will finally traverse the blizzard. The mountains have long prepared for this awakening.",
     "hasCharacterBonus": false,
     "characterBonusFor": null
@@ -1055,7 +1108,7 @@
     "acquisitionSource": "Clear Dreamscape: Desecrate",
     "realm": "AEQUOR",
     "lineupToken": "C",
-    "descriptionTemplate": "Draw 2 cards. Gain 2 Arithmetica. All Awakeners lose 5 Aliemus. If your Tentacle Stance is {Tranquil Sea}, inflict [Arg1] {Poison} on all enemies. Inflict 3× that much {Poison} instead in Boss Battles.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Draw 2 cards. Gain 2 Arithmetica. All Awakeners lose 5 Aliemus. If your Tentacle Stance is {Tranquil Sea}, inflict [Arg1] {Poison} on all enemies. Inflict 3× that much {Poison} instead in Boss Battles. Miryam: Add 1 {Obsession} to your hand.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
@@ -1069,7 +1122,8 @@
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "offensive"
+        "scalingBucket": "offensive",
+        "baseRounding": "none"
       }
     },
     "lore": "The High Priestess of Lemuria never expects a response from the ocean.\n\nShe offers everything to the ocean, which has nothing to do with the ocean.",
@@ -1095,7 +1149,7 @@
     "acquisitionSource": "Clear Special Ops: Rose's Abode",
     "realm": "ULTRA",
     "lineupToken": "A",
-    "descriptionTemplate": "Choose one of four {Poetry Pages} that haven't been chosen; reset after all {Poems} have been chosen.",
+    "descriptionTemplate": "Choose one of four {Poetry Pages} that haven't been chosen; reset after all {Poetry Pages} have been chosen. Horla: Trigger one additional page based on her {Emotion}: Moon's Anthem for {Anger}, Rain's Dirge for Sorrow, Floral Hymn for Joy, or Wind's Psalm for {Fear}.",
     "descriptionArgs": {},
     "lore": "Pray, accept my poem, this offering of spring to the garden.\nIn our desolate lives, the roses dwell in deep red.",
     "hasCharacterBonus": false,
@@ -1120,13 +1174,13 @@
     "acquisitionSource": "Clear Special Ops: Happy Hunting!",
     "realm": "CHAOS",
     "lineupToken": "D",
-    "descriptionTemplate": "Create 1 {Shining Octahedron Dice} and gain [Arg1] Temporary Crit. Rate.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Create 1 {derived:Shining Octahedron Dice} and gain [Arg1] Temporary Crit. Rate. Ryker: The next {All-in!} gains +1 to its die roll and DMG count, stacking up to 3 times.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
         "formulaKey": "primordiaPosseScaled",
         "baseFormula": "fixed",
-        "baseValue": 15,
+        "baseValue": 25,
         "rounding": "ceil",
         "inputs": [
           "realmMasteryFinal",
@@ -1157,7 +1211,7 @@
     "acquisitionSource": "Clear Operation: Faded Legacy - Ch. 8 - Last Symphony",
     "realm": "CHAOS",
     "lineupToken": "I",
-    "descriptionTemplate": "If the Arithmetica Cost of the next card you play this turn is 3 or more, gain 2 Arithmetica. Otherwise, draw 2 cards. If this is the {ordinal:4th} time this Posse was unleashed this battle, instead create 4 {derived:Insight}.",
+    "descriptionTemplate": "If the Arithmetica Cost of the next card you play this turn is 3 or more, gain 2 Arithmetica. Otherwise, draw 2 cards. If this is the {ordinal:4th} time this Posse was unleashed this battle, instead create 4 {derived:Insight}. Hameln: Trigger {derived:Symphony of Harmony} once.",
     "descriptionArgs": {},
     "lore": "Notes gather into a surging sea of stars, the theme dances in the grand deep space.\nClose your eyes and listen. Listen to the end of the universe, listen to the climax of the universe.",
     "hasCharacterBonus": false,
@@ -1180,7 +1234,7 @@
     "acquisitionSource": "Clear Operation: Faded Legacy - Ch. 9 - A Long Dream's End",
     "realm": "CHAOS",
     "lineupToken": "H",
-    "descriptionTemplate": "{Discover} 1 out of 3 random Posses, choose 1 and trigger its effect, and gain [Arg1] Keyflare.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "{Discover} 1 out of 3 random Posses, choose 1 and trigger its effect, and gain [Arg1] Keyflare. Tawil: The next {Omnifex Convergence} {Discovers} 5 additional Skills, stacking up to 3 times.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
@@ -1216,7 +1270,7 @@
     "acquisitionSource": "Clear Operation: Astral Reign - Ch. 1 - Return to the Big Smoke",
     "realm": "CHAOS",
     "lineupToken": "J",
-    "descriptionTemplate": "Grant a chosen Awakener [Arg1] Aliemus, and inflict [Arg2] {Poison} on each enemy. For each 1% of HP each enemy is missing, trigger 1% of their {Poison}, up to 50%.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Grant a chosen Awakener [Energy:Arg1] Aliemus, and inflict [Arg2] {Poison} on each enemy. For each 1% of HP each enemy is missing, trigger 1% of their {Poison}, up to 50%. Doll: Inferno: The next {Terminal of Truth and Abyss} grants +[Arg3] Temporary DMG Amplification, stacking up to 3 times.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
@@ -1242,7 +1296,21 @@
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "offensive"
+        "scalingBucket": "offensive",
+        "baseRounding": "none"
+      },
+      "Arg3": {
+        "kind": "computed",
+        "formulaKey": "primordiaPosseScaled",
+        "baseFormula": "fixed",
+        "baseValue": 50,
+        "rounding": "ceil",
+        "inputs": [
+          "realmMasteryFinal",
+          "primordiaAllChaosTeam"
+        ],
+        "suffix": "%",
+        "scalingBucket": "utility"
       }
     },
     "lore": "The Void is a plague brought by the Hidden Truth, erasing all colors and painting everything gray.\nDo not look directly into those mad Eyes; be careful, she may have already infected you.",
@@ -1268,7 +1336,7 @@
     "acquisitionSource": "Clear Psyche Deepdive: Coronation Day",
     "realm": "AEQUOR",
     "lineupToken": "K",
-    "descriptionTemplate": "Choose either {Slumber} or {Arouse}.",
+    "descriptionTemplate": "Choose {Slumber} or {Arouse}. Tulu: When you choose {Arouse}, each stack of {Stellar Protection} consumed increases the Tentacle Command multiplier of the next {Abyss Order} activation this turn by 50%. This bonus stacks up to 5 times.",
     "descriptionArgs": {},
     "lore": "He chose that Crown, and that Crown also chose him.\nThe soul of the new king resonated with the ancient god in an instant. An overwhelming shadow appeared behind him, bringing eternal peace to the nation.",
     "hasCharacterBonus": false,
@@ -1293,13 +1361,13 @@
     "acquisitionSource": "Clear Psyche Deepdive: Passion to Dust",
     "realm": "ULTRA",
     "lineupToken": "B",
-    "descriptionTemplate": "Grant a chosen Awakener [Arg2] Aliemus. The Crit. Rate & Crit. DMG of their Command Cards +[Arg1] this turn. If Liz is in the team, create 1 {derived:Corrupted Flames} with {Exhaust}.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Grant a chosen Awakener [Energy:Arg2] Aliemus. The Crit. Rate & Crit. DMG of their Command Cards +[Arg1] this turn. Liz: create 1 {derived:Corrupted Flames} with {Exhaust}.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
         "formulaKey": "primordiaPosseScaled",
         "baseFormula": "fixed",
-        "baseValue": 15,
+        "baseValue": 25,
         "rounding": "ceil",
         "inputs": [
           "realmMasteryFinal",
@@ -1365,17 +1433,21 @@
     "acquisitionSource": "Clear Operation: Astral Reign - Ch. 2 - Metamorphosis",
     "realm": "ULTRA",
     "lineupToken": "M",
-    "descriptionTemplate": "Recover [Heal:Arg1] HP and gain [Arg2] {STR}. If Clementine is in the team, add 1 additional instance of the following effects to her next Command Card: DMG, Shield, HP Recovery, Aliemus, and Keyflare.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Recover [Heal:Arg1] HP and gain [Arg2] {STR}. Clementine: add 2 additional instances of the following effects to her next Command Card this turn: DMG, Shield, HP Recovery, Aliemus, and Keyflare.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
-        "formulaKey": "scaled",
+        "formulaKey": "primordiaPosseScaled",
         "baseFormula": "esotericResearchDepth",
+        "rounding": "floor",
         "multiplier": 0.07,
         "inputs": [
           "accountLevel",
-          "ownedPosseCount"
-        ]
+          "ownedPosseCount",
+          "realmMasteryFinal",
+          "primordiaAllChaosTeam"
+        ],
+        "scalingBucket": "utility"
       },
       "Arg2": {
         "kind": "computed",
@@ -1389,7 +1461,8 @@
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "offensive"
+        "scalingBucket": "offensive",
+        "baseRounding": "none"
       }
     },
     "lore": "She has healed countless patients, guiding them toward rebirth, and everything now is just a psychological therapy.\nThe only special thing is that the patient is herself.",
@@ -1415,17 +1488,21 @@
     "acquisitionSource": "Clear Psyche Deepdive: Final Steersmanship",
     "realm": "AEQUOR",
     "lineupToken": "N",
-    "descriptionTemplate": "Gain [Block:Arg1] Shield. Draw [Arg2] {plural:[Arg2]|card|cards}. If Corposant is on the team, place 1 {derived:Pilot} into hand.",
+    "descriptionTemplate": "Gain [Block:Arg1] Shield. Draw [Arg2] {plural:[Arg2]|card|cards}. Corposant: place 1 {derived:Pilot} into hand.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
-        "formulaKey": "scaled",
+        "formulaKey": "primordiaPosseScaled",
         "baseFormula": "esotericResearchDepth",
+        "rounding": "floor",
         "multiplier": 0.06,
         "inputs": [
           "accountLevel",
-          "ownedPosseCount"
-        ]
+          "ownedPosseCount",
+          "realmMasteryFinal",
+          "primordiaAllChaosTeam"
+        ],
+        "scalingBucket": "utility"
       },
       "Arg2": {
         "kind": "fixed",
@@ -1455,7 +1532,7 @@
     "acquisitionSource": "Clear Dreamscape: Beyond the Skies: Part I",
     "realm": "ULTRA",
     "lineupToken": "O",
-    "descriptionTemplate": "Grant a chosen Awakener [Energy:Arg3] Aliemus. Draw [Arg2] {plural:[Arg2]|card|cards} with the lowest Arithmetica Cost from the Draw Pile. If Castor is in the team, increase his Temp. DMG Amplification by [Arg1].\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Grant a chosen Awakener [Energy:Arg3] Aliemus. Draw [Arg2] {plural:[Arg2]|card|cards} with the lowest Arithmetica Cost from the Draw Pile. Castor: increase his Temp. DMG Amplification by [Arg1]. His next {derived:Onyx Plume} can trigger the {Cleansing Feathers} Talent.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
@@ -1508,7 +1585,7 @@
     "acquisitionSource": "Clear Operation: Astral Reign - Ch. 3 - Ossuary Gala",
     "realm": "CARO",
     "lineupToken": "S",
-    "descriptionTemplate": "{Steal} [Arg1] {STR} from all enemies. If Doresain is in the team, he gains 1 {Corpse}.",
+    "descriptionTemplate": "{Steal} [Arg1] {STR} from all enemies. Doresain: he gains 1 {Corpse}.",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
@@ -1544,7 +1621,7 @@
     "acquisitionSource": "Clear Psyche Deepdive: Everburning Vex",
     "realm": "CHAOS",
     "lineupToken": "R",
-    "descriptionTemplate": "Gain 1 Arithmetica and [Arg1] Temp. DMG Amplification. If Kathigu-Ra is in the team, draw 1 of her Command Cards and apply 1 stack of {Fiamma} to it.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Gain 1 Arithmetica and [Arg1] Temp. DMG Amplification. Kathigu-Ra: draw 1 of her Command Cards and apply 1 stack of {Fiamma} to it.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
@@ -1583,7 +1660,7 @@
     "acquisitionSource": "Clear Dreamscape: Beyond the Skies: Part II",
     "realm": "ULTRA",
     "lineupToken": "V",
-    "descriptionTemplate": "Draw 1 card and reduce its Arithmetica Cost by 1. If a Command Card is drawn, its Awakener gains +[Arg1] Temporary Crit. DMG. If Pollux is in the team, gain [Arg2] {plural:[Arg2]|stack|stacks} of {Sin Mark}.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Draw 1 card and reduce its Arithmetica Cost by 1. If a Command Card is drawn, its Awakener gains +[Arg1] Temporary Crit. DMG. Pollux: gain [Arg2] {plural:[Arg2]|stack|stacks} of {Sin Mark}.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
@@ -1653,7 +1730,7 @@
         "kind": "computed",
         "formulaKey": "primordiaPosseScaled",
         "baseFormula": "fixed",
-        "baseValue": 20,
+        "baseValue": 50,
         "rounding": "ceil",
         "inputs": [
           "realmMasteryFinal",
@@ -1686,7 +1763,7 @@
     "acquisitionSource": "Clear Psyche Deepdive: Ghastly Canvas",
     "realm": "CARO",
     "lineupToken": "U",
-    "descriptionTemplate": "Grant a chosen Awakener [Arg1] Aliemus, and shuffle 1 {derived:Insight} into the Draw Pile. If Pickman is in the team, he gains 1 stack of {Creativity}.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Grant a chosen Awakener [Energy:Arg1] Aliemus, and shuffle 1 {derived:Insight} into the Draw Pile. Pickman: {Discover} 1 {overlay:Created Imagery} and shuffle it into the Draw Pile.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
@@ -1722,17 +1799,21 @@
     "acquisitionSource": "Clear Dreamscape: See You, Neverland",
     "realm": "OTHER",
     "lineupToken": "W",
-    "descriptionTemplate": "Gain [Block:Arg1] Shield and Temporary {STR} equal to 10% of your current Shield.",
+    "descriptionTemplate": "Gain [Block:Arg1] Shield and Temporary {STR} equal to 10% of your current Shield.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
-        "formulaKey": "scaled",
+        "formulaKey": "primordiaPosseScaled",
         "baseFormula": "esotericResearchDepth",
+        "rounding": "floor",
         "multiplier": 0.15,
         "inputs": [
           "accountLevel",
-          "ownedPosseCount"
-        ]
+          "ownedPosseCount",
+          "realmMasteryFinal",
+          "primordiaAllChaosTeam"
+        ],
+        "scalingBucket": "utility"
       }
     },
     "lore": "Everything beautiful, complete, and soft leads to one's downfall, and you choose to become your own executioner, personally severing your soul from the warm bed of dreams.\nAfter piercing through the false veil, you look back, and those smiling faces are frozen within pale lines, waiting for your true return.",
@@ -1756,7 +1837,7 @@
     "acquisitionSource": "Clear Operation: Astral Reign - Ch. 4 - Paradise",
     "realm": "AEQUOR",
     "lineupToken": "X",
-    "descriptionTemplate": "Gain 1 Arithmetica, and inflict 5 stacks of {Birth Ritual} on all enemies. If Murphy: Fauxborn is in the team, draw 1 {Waltz of Lemuria}.",
+    "descriptionTemplate": "Gain 1 Arithmetica, and inflict 5 stacks of {Birth Ritual} on all enemies. Murphy: Fauxborn: draw 1 {Waltz of Lemuria}.",
     "descriptionArgs": {},
     "lore": "The Apostle of the Sea kneels devoutly at the Maiden's feet, offering a kiss of fidelity—she has traveled too far on the wrong course.",
     "hasCharacterBonus": true,
@@ -1781,11 +1862,15 @@
     "acquisitionSource": "Clear Special Ops: Celestial Aria",
     "realm": "OTHER",
     "lineupToken": "Y",
-    "descriptionTemplate": "Return 1 Command Card from the Discard Pile to your hand. The next Ramona Command Card played this turn takes effect [Arg1] {plural:[Arg1]|time|times}.",
+    "descriptionTemplate": "Return 1 Command Card from the Discard Pile to your hand and grant it [Arg2] {plural:[Arg2]|stack|stacks} of {Temporary Enhance}. The next Ramona Command Card played this turn takes effect [Arg1] {plural:[Arg1]|time|times}.",
     "descriptionArgs": {
       "Arg1": {
         "kind": "fixed",
         "value": "2"
+      },
+      "Arg2": {
+        "kind": "fixed",
+        "value": "10"
       }
     },
     "lore": "Countless longings transform into shooting stars, rushing to your reunion once again.",
@@ -1811,7 +1896,7 @@
     "acquisitionSource": "Clear Multiverse Link: Baptism of Silver and Blood",
     "realm": "CHAOS",
     "lineupToken": "Z",
-    "descriptionTemplate": "Draw 2 \"Strike\" s. If Mouchette is in the team, reduce their Arithmetica Cost by 1.",
+    "descriptionTemplate": "Draw 2 \"Strike\" s. Mouchette: reduce their Arithmetica Cost by 1.",
     "descriptionArgs": {},
     "lore": "She is Mouchette, the vanguard of the A.U.G.E. from a distant realm. Having endured a baptism of silver and blood within this world, she has been forged anew. This badge, imbued with the essence of \"home,\" stands as the eternal witness to her journey across the dimensions.",
     "hasCharacterBonus": true,
@@ -1836,17 +1921,22 @@
     "acquisitionSource": "Clear Psyche Deepdive: Whispers Behind the Fan",
     "realm": "CARO",
     "lineupToken": "2",
-    "descriptionTemplate": "Gain 1 Arithmetica and inflict [Exhaustion:Arg1] Temp. {STR▼} on all enemies. If Xu is in the team, also inflict 1 stack of {Spellbound} on all enemies.",
+    "descriptionTemplate": "Gain 1 Arithmetica and inflict [Exhaustion:Arg1] Temp. {STR▼} on all enemies. Xu: also inflict 1 stack of {Spellbound} on all enemies.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
-        "formulaKey": "scaled",
+        "formulaKey": "primordiaPosseScaled",
         "baseFormula": "esotericResearchDepth",
+        "rounding": "ceil",
         "multiplier": 0.041,
         "inputs": [
           "accountLevel",
-          "ownedPosseCount"
-        ]
+          "ownedPosseCount",
+          "realmMasteryFinal",
+          "primordiaAllChaosTeam"
+        ],
+        "scalingBucket": "utility",
+        "baseRounding": "none"
       }
     },
     "lore": "The secluded manor holds too many secrets—of power, of obsession, of desire.\nOf the glimpse the evil deity casts upon the mortal world, brimming with love both \"delighted\" and \"twisted.\"",
@@ -1870,7 +1960,7 @@
     "acquisitionSource": "Clear Special Ops: Spring Festival Express",
     "realm": "OTHER",
     "lineupToken": "3",
-    "descriptionTemplate": "Gain 1 Arithmetica and +[Arg1] Temporary Crit. Rate. The first time this is unleashed each battle, inflict [Arg3] {Ancient Embers} on all enemies.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Gain [Arg2] Arithmetica and +[Arg1] Temporary Crit. Rate. The first time this is unleashed each battle, inflict [Arg3] {Ancient Embers} on all enemies.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
@@ -1885,6 +1975,10 @@
         "suffix": "%",
         "scalingBucket": "utility"
       },
+      "Arg2": {
+        "kind": "fixed",
+        "value": "2"
+      },
       "Arg3": {
         "kind": "computed",
         "formulaKey": "primordiaPosseScaled",
@@ -1897,7 +1991,8 @@
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "offensive"
+        "scalingBucket": "offensive",
+        "baseRounding": "none"
       }
     },
     "lore": "Year after year, the blossoms return unchanged;\nSeason after season, I long for our reunion.\n\nThis Spring Festival is so brief, so sweet, like a beautiful dream. My dear, when you stand beside your beloved, hand in hand,\ngazing upon the countless fireworks lighting the sky... pray, do not forget the devotion of this humble heart.",
@@ -1923,7 +2018,7 @@
     "acquisitionSource": "Clear Psyche Deepdive: No More the Shore",
     "realm": "AEQUOR",
     "lineupToken": "5",
-    "descriptionTemplate": "Grant a chosen Awakener [Arg1] Aliemus, and all other Awakeners [Arg2] Aliemus. If Vortice is in the team, she performs her {Pursuit}: {derived:Vortex! Shell!}\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Grant a chosen Awakener [Energy:Arg1] Aliemus, and all other Awakeners [Energy:Arg2] Aliemus. Vortice: she performs her {Pursuit}: {derived:Vortex! Shell!}\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
@@ -1971,17 +2066,21 @@
     "acquisitionSource": "Clear Operation: Astral Reign - Ch. 5 - Fated Theater",
     "realm": "ULTRA",
     "lineupToken": "1",
-    "descriptionTemplate": "Gain [Block:Arg1] Shield and +[Arg2] Temporary DMG Amplification. If Arachne is in the party, draw 1 {Eternal Weave} and reduce its Arithmetica Cost by 1.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Gain [Block:Arg1] Shield and +[Arg2] Temporary DMG Amplification. Arachne: draw 1 {skill:skill.arachne.eternal-weave|Eternal Weave} and reduce its Arithmetica Cost by 1.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
-        "formulaKey": "scaled",
+        "formulaKey": "primordiaPosseScaled",
         "baseFormula": "esotericResearchDepth",
+        "rounding": "floor",
         "multiplier": 0.08,
         "inputs": [
           "accountLevel",
-          "ownedPosseCount"
-        ]
+          "ownedPosseCount",
+          "realmMasteryFinal",
+          "primordiaAllChaosTeam"
+        ],
+        "scalingBucket": "utility"
       },
       "Arg2": {
         "kind": "computed",
@@ -2020,17 +2119,21 @@
     "acquisitionSource": "Clear Multiverse Link: Forgotten Seed of Love",
     "realm": "CARO",
     "lineupToken": "4",
-    "descriptionTemplate": "Gain [Block:Arg1] Shield. Draw 2 \"Skill\" cards and grant them {Perception Warp}. Saya: gains 1 stack of {Gynoecium.}",
+    "descriptionTemplate": "Gain [Block:Arg1] Shield. Draw 2 \"Skill\" cards and grant them {Perception Warp}. Saya: gain 1 stack of {Gynoecium}.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
-        "formulaKey": "scaled",
+        "formulaKey": "primordiaPosseScaled",
         "baseFormula": "esotericResearchDepth",
+        "rounding": "floor",
         "multiplier": 0.06,
         "inputs": [
           "accountLevel",
-          "ownedPosseCount"
-        ]
+          "ownedPosseCount",
+          "realmMasteryFinal",
+          "primordiaAllChaosTeam"
+        ],
+        "scalingBucket": "utility"
       }
     },
     "lore": "Bloom, bloom, dyeing the entire world in colors of joy.\nThat is an ancient healing, an eternal bliss—Saya's final gift to the new world about to be unveiled.",
@@ -2056,7 +2159,7 @@
     "acquisitionSource": "Clear Psyche Deepdive: Ebwynnos Evermore",
     "realm": "AEQUOR",
     "lineupToken": "6",
-    "descriptionTemplate": "Temporary Crit. DMG +[Arg1], temporarily reduce all enemies' {STR▼} by [Arg2]. If Pontos is in the party, gain 1 stack of {Pack Hunt}.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Temporary Crit. DMG +[Arg1], temporarily reduce all enemies' {STR▼} by [Arg2]. Pontos: gain 1 stack of {Pack Hunt}.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
@@ -2083,7 +2186,8 @@
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "utility"
+        "scalingBucket": "utility",
+        "baseRounding": "none"
       }
     },
     "lore": "Let us recount the tale of your life—a story that shall echo no more.\nLike the sea surging into the abyss, to slumber there for all eternity.",
@@ -2109,7 +2213,7 @@
     "acquisitionSource": "Clear Psyche Deepdive: Till the Cetus Falls",
     "realm": "CHAOS",
     "lineupToken": "7",
-    "descriptionTemplate": "Gain [Arg2] {STR}. Choose 1 Awakener to Steal up to [Arg1] Aliemus from other Awakeners. If Lotan: Cetarchon is in the team, the next \"Strike\" of Lotan: Cetarchon takes effect 1 additional time.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Gain [Arg2] {STR}. Choose 1 Awakener to Steal up to [Arg1] Aliemus from other Awakeners. Lotan: Cetarchon: the next \"Strike\" of Lotan: Cetarchon takes effect 1 additional time.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "fixed",
@@ -2127,7 +2231,8 @@
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "offensive"
+        "scalingBucket": "offensive",
+        "baseRounding": "none"
       }
     },
     "lore": "The storm shatters to ruin. The storm never looks back.",
@@ -2168,7 +2273,8 @@
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "utility"
+        "scalingBucket": "utility",
+        "baseRounding": "none"
       }
     },
     "hasCharacterBonus": false,
@@ -2228,17 +2334,21 @@
     "classification": "PRIMORDIAL_MEMORY",
     "equippable": false,
     "collectible": false,
-    "descriptionTemplate": "Restore [Heal:Arg1] HP",
+    "descriptionTemplate": "Restore [Heal:Arg1] HP\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
-        "formulaKey": "scaled",
+        "formulaKey": "primordiaPosseScaled",
         "baseFormula": "esotericResearchDepth",
+        "rounding": "floor",
         "multiplier": 0.08,
         "inputs": [
           "accountLevel",
-          "ownedPosseCount"
-        ]
+          "ownedPosseCount",
+          "realmMasteryFinal",
+          "primordiaAllChaosTeam"
+        ],
+        "scalingBucket": "utility"
       }
     },
     "hasCharacterBonus": false,
@@ -2276,7 +2386,8 @@
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "offensive"
+        "scalingBucket": "offensive",
+        "baseRounding": "none"
       }
     },
     "hasCharacterBonus": false,
@@ -2314,7 +2425,8 @@
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "offensive"
+        "scalingBucket": "offensive",
+        "baseRounding": "none"
       }
     },
     "hasCharacterBonus": false,
@@ -2352,7 +2464,8 @@
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "offensive"
+        "scalingBucket": "offensive",
+        "baseRounding": "none"
       }
     },
     "hasCharacterBonus": false,
@@ -2376,17 +2489,21 @@
     "classification": "PRIMORDIAL_MEMORY",
     "equippable": false,
     "collectible": false,
-    "descriptionTemplate": "Gain [Block:Arg1] Shield.",
+    "descriptionTemplate": "Gain [Block:Arg1] Shield.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
-        "formulaKey": "scaled",
+        "formulaKey": "primordiaPosseScaled",
         "baseFormula": "esotericResearchDepth",
+        "rounding": "floor",
         "multiplier": 0.1,
         "inputs": [
           "accountLevel",
-          "ownedPosseCount"
-        ]
+          "ownedPosseCount",
+          "realmMasteryFinal",
+          "primordiaAllChaosTeam"
+        ],
+        "scalingBucket": "utility"
       }
     },
     "hasCharacterBonus": false,
@@ -2452,13 +2569,17 @@
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
-        "formulaKey": "scaled",
+        "formulaKey": "primordiaPosseScaled",
         "baseFormula": "esotericResearchDepth",
+        "rounding": "floor",
         "multiplier": 0.104,
         "inputs": [
           "accountLevel",
-          "ownedPosseCount"
-        ]
+          "ownedPosseCount",
+          "realmMasteryFinal",
+          "primordiaAllChaosTeam"
+        ],
+        "scalingBucket": "utility"
       },
       "Arg2": {
         "kind": "computed",
@@ -2498,17 +2619,21 @@
     "acquisitionSource": "Clear Psyche Deepdive: The Pentameron",
     "realm": "CHAOS",
     "lineupToken": "0",
-    "descriptionTemplate": "Gain [Block:Arg1] Shield, gain [Arg2] {STR}. If Ogier: Oathbound is in the team, Ogier: Oathbound gains [Arg3] Aliemus and gains 1 stack of {Undertow}.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Gain [Block:Arg1] Shield, gain [Arg2] {STR}. Ogier: Oathbound: Ogier: Oathbound gains [Energy:Arg3] Aliemus and gains 1 stack of {Undertow}.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
-        "formulaKey": "scaled",
+        "formulaKey": "primordiaPosseScaled",
         "baseFormula": "esotericResearchDepth",
+        "rounding": "floor",
         "multiplier": 0.085,
         "inputs": [
           "accountLevel",
-          "ownedPosseCount"
-        ]
+          "ownedPosseCount",
+          "realmMasteryFinal",
+          "primordiaAllChaosTeam"
+        ],
+        "scalingBucket": "utility"
       },
       "Arg2": {
         "kind": "computed",
@@ -2522,7 +2647,8 @@
           "realmMasteryFinal",
           "primordiaAllChaosTeam"
         ],
-        "scalingBucket": "offensive"
+        "scalingBucket": "offensive",
+        "baseRounding": "none"
       },
       "Arg3": {
         "kind": "computed",
@@ -2562,7 +2688,7 @@
     "acquisitionSource": "Clear Psyche Deepdive: The Diaries of a Princess",
     "realm": "CHAOS",
     "lineupToken": "xb",
-    "descriptionTemplate": "Recover [Heal:Arg1] HP. Choose 1 Awakener to gain [Arg2] Aliemus. If Vivian is on the team, the {derived:derived.vivian.cauldron|Cauldron} countdown -1.\nScaling guide: {Primordia Mastery Scaling}",
+    "descriptionTemplate": "Recover [Heal:Arg1] HP. Choose 1 Awakener to gain [Energy:Arg2] Aliemus. Vivian: the {derived:derived.vivian.cauldron|Cauldron} countdown -1.\nScaling guide: {Primordia Mastery Scaling}",
     "descriptionArgs": {
       "Arg1": {
         "kind": "computed",
@@ -2611,7 +2737,7 @@
     "acquisitionSource": "Clear Operation: Astral Reign - Ch. 7 - Advent of the Divine Realm",
     "realm": "AEQUOR",
     "lineupToken": "xc",
-    "descriptionTemplate": "Choose 1 Non-Derived Command Card in your Hand. Its Arithmetica Cost is reduced by [Arg1], and it gains {Retain} and {Prepare 1} until played. \"Tulu: Godking\": While on the field: \"Tulu: Godking\" gains [Arg4] Aliemus, and the next [Arg2] {Resonance} Effects of Tulu: Godking this turn are doubled. When leaving the field: The next {Stars Surge} deals +3 hits.",
+    "descriptionTemplate": "Choose 1 Non-Derived Command Card in your hand. Its Arithmetica Cost is reduced by [Arg1], and it gains {Retain} and {Prepare 1} until played. \"Tulu: Godking\": While on the field: \"Tulu: Godking\" gains [Arg4] Aliemus, and the next [Arg2] {Resonance} effects of Tulu: Godking this turn are doubled. When leaving the field: The next {Stars Surge} deals +3 hits.",
     "descriptionArgs": {
       "Arg1": {
         "kind": "fixed",

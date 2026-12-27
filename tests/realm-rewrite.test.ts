@@ -57,9 +57,8 @@ describe('realm rewrites', () => {
   it('notes Propagation: Caro without naming Saya in the code', () => {
     const gaps = gapsFor(['Saya', 'Thais', 'Pickman', 'Faint'])
     expect(gaps.some((g) => /Propagation: Caro/.test(g))).toBe(true)
-    // The warning has to name the embryo interaction, since that is the whole
-    // reason Sorel is kept off Propagation teams.
-    expect(gaps.some((g) => /Embryo Fusion threshold/.test(g))).toBe(true)
+    // 2.7 rules: the warning names Crimson Frenzy, the realm's Exalt buff.
+    expect(gaps.some((g) => /Crimson Frenzy/.test(g))).toBe(true)
   })
 
   it('still flags a diluted Primordia: Chaos lineup and its sustain need', () => {

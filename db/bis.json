@@ -44,6 +44,38 @@
         "notes": "Alt cov: Pulse. Alt SR: Critical Point (boss no mobs), Analysis of Death (mobs)."
       },
       {
+        "variant": "Aequor DPS",
+        "wheels": [
+          {
+            "tier": "BIS_SSR",
+            "wheelId": "wheel-0008",
+            "wheelName": "Bloody Feast"
+          },
+          {
+            "tier": "BIS_SR",
+            "wheelId": "wheel-0079",
+            "wheelName": "Cursed Binding"
+          }
+        ],
+        "covenants": [
+          {
+            "covenantId": "covenant-0004",
+            "covenantName": "Crimson Pulse"
+          },
+          {
+            "covenantId": "covenant-0012",
+            "covenantName": "Ring of Chamber 36"
+          }
+        ],
+        "preferredStats": [
+          "Crit Rate",
+          "Crit DMG",
+          "Keyflare",
+          "DMG AMP"
+        ],
+        "notes": "For teams with an Aequor teammate."
+      },
+      {
         "variant": "Support",
         "wheels": [
           {
@@ -129,13 +161,13 @@
         "wheels": [
           {
             "tier": "BIS_SSR",
-            "wheelId": "wheel-0024",
-            "wheelName": "Grace Through Pain"
+            "wheelId": "wheel-0055",
+            "wheelName": "Blade of the Titan"
           },
           {
             "tier": "ALT_SSR",
-            "wheelId": "wheel-0055",
-            "wheelName": "Blade of the Titan"
+            "wheelId": "wheel-0024",
+            "wheelName": "Grace Through Pain"
           },
           {
             "tier": "ALT_SSR",
@@ -146,6 +178,11 @@
             "tier": "ALT_SSR",
             "wheelId": "wheel-0025",
             "wheelName": "Will Unyielding"
+          },
+          {
+            "tier": "BIS_SR",
+            "wheelId": "wheel-0083",
+            "wheelName": "Analysis of Death"
           },
           {
             "tier": "BIS_SR",
@@ -553,13 +590,13 @@
         "wheels": [
           {
             "tier": "BIS_SSR",
-            "wheelId": "wheel-0024",
-            "wheelName": "Grace Through Pain"
+            "wheelId": "wheel-0055",
+            "wheelName": "Blade of the Titan"
           },
           {
             "tier": "ALT_SSR",
-            "wheelId": "wheel-0055",
-            "wheelName": "Blade of the Titan"
+            "wheelId": "wheel-0024",
+            "wheelName": "Grace Through Pain"
           },
           {
             "tier": "BIS_SR",
@@ -1838,6 +1875,14 @@
             "covenantName": "Deus Ex Machina"
           },
           {
+            "covenantId": "covenant-0002",
+            "covenantName": "Re-evolution"
+          },
+          {
+            "covenantId": "covenant-0006",
+            "covenantName": "Burial Ground's Sighs"
+          },
+          {
             "covenantId": "covenant-0003",
             "covenantName": "Scarlet Embrace"
           }
@@ -2542,6 +2587,10 @@
         ],
         "covenants": [
           {
+            "covenantId": "covenant-0024",
+            "covenantName": "Mare Cogitans"
+          },
+          {
             "covenantId": "covenant-0020",
             "covenantName": "Steppenwolf"
           },
@@ -2985,13 +3034,13 @@
         "wheels": [
           {
             "tier": "BIS_SSR",
-            "wheelId": "wheel-0042",
-            "wheelName": "Twisted Knight Ballad"
+            "wheelId": "wheel-0055",
+            "wheelName": "Blade of the Titan"
           },
           {
             "tier": "ALT_SSR",
-            "wheelId": "wheel-0055",
-            "wheelName": "Blade of the Titan"
+            "wheelId": "wheel-0042",
+            "wheelName": "Twisted Knight Ballad"
           },
           {
             "tier": "BIS_SR",
@@ -3665,12 +3714,12 @@
         ],
         "covenants": [
           {
-            "covenantId": "covenant-0024",
-            "covenantName": "Mare Cogitans"
-          },
-          {
             "covenantId": "covenant-0005",
             "covenantName": "Twisted Twins: Black"
+          },
+          {
+            "covenantId": "covenant-0024",
+            "covenantName": "Mare Cogitans"
           },
           {
             "covenantId": "covenant-0001",

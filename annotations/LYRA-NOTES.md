@@ -1394,3 +1394,20 @@ Additive; handbook picks stay first.
 - Covenants += Re-evolution, Ring of Chamber 36 ("all Aliemus Regen covenants apply"). The new Pursuit set was only worth it at E0 per the log, so not added.
 - Notes += exploration tips: relics raise Theophany ATK/DEF (gold/cursed x2), card levels carry over, only STR/Alert/Counter/DMG Amp carry into phase 2, Stars Surge is one Pursuit so temporary DMG Amp does nothing, Prepare triggers on discard.
 - Breakpoints unchanged (E1, E3, OE). The log calls E1 the only must-have; floor stays E0 per handbook (support build is E0).
+
+## 2026-12-24 — 2.7 kit text refresh + handbook sync (Dec 12–24)
+**SKeyDB text refresh** (game data 2.7.0.13, `node scripts/oneoff-refresh-text.mjs`): 472 records. Real kit changes for about 40 awakeners, including Agrippa (multi-hit cards, new Soulforge Exalt shield/poison), Alva (Shield→DMG 2→3 per point, Endless Justice shield scales with discards), Aurita, Daffodil, Doresain (Netherward Path 50→80% ATK), Faros, Helot, Jenkin (Crit DMG stack cap 5→10), Lily, Liz, Lotan, Sorel (Carousel 20→30% ATK, Embryo +10→+20), Thais, Tulu (Aliemus Regen scaling doubled, The Promised Day triples temp STR/Tentacle DMG), Wanda (STR▼ 16→24% DEF, new Soulforge Counter), and Crimson Frenzy hooks on Aigis/Faint/Helot: Catena/Pickman/Thais. Horla E-name "Blossoms and Verses", Wanda E-name "Venus and Fur".
+- Realm talents (Saya, Caraboo, Arachne, Murphy: Fauxborn, Vortice, Pontos, Tulu: Godking, Vivian, Lotan: Cetarchon, Ogier: Oathbound) now ship as a one-line pointer to an overlay. Appended the overlay rules (SKeyDB `overlays/overlay.global.*`) to each talent's text so the popup still shows the realm rules. **Re-running the refresh script strips this again**; re-append after any refresh.
+- Propagation: Caro changed: Crimson Frenzy (Exalt buff stacks) and Crimson Furnace (stored HP → Corrosion) replace Propagation Fiesta. Realm notes in lib/filter.ts rewritten for all four rewrites; realm-rewrite test now checks for Crimson Frenzy. The old "Sorel kept off Propagation" rationale is gone; Sorel's guide now lists Saya as a support.
+- lib/template.tsx: `{skill:id|Label}` directive renders as a keyword chip (new in 2.7 text).
+- Annotation notes still describe kits in general terms; none quoted the changed numbers, so no note edits were needed for the buffs alone.
+
+**Handbook guides:**
+- Vortice, Saya, Mouchette, Arachne, Hameln, Jenkin: notes rewritten from the overhauled guides.
+- Breakpoints: Arachne E2/E3 → E3 (guide E0, E3). Saya E1 → E1, E3, OE. Clementine E2, OE → E2, E3, OE, AA (support stopping points now E3/OE/AA).
+- Synergies added: Vortice+Salvador, Sorel+Vivian, Mouchette+Thais/GLotan, Vivian+Doresain, Arachne+GHelot/Pollux/GOgier, Jenkin+Pickman. Removed (dropped from the guides): Arachne−Castor, GRamona−GLotan/Thais. Vivian−Sanga kept (text still names Sanga).
+- Posses: Mouchette From the Mist Realm; Hameln Symphony Fourth only; Tawil The Gated Answer first.
+- BiS: Alva DPS, Mouchette and Pollux now lead with Blade of the Titan + Analysis of Death (Grace Through Pain / Twisted Knight Ballad kept as ALT_SSR). Aigis covenants += Re-evolution, Burial Ground's Sighs (Petrify build). Castor DPS leads with Mare Cogitans. Vivian: Twisted Twins: Black before Mare Cogitans. "24": new "Aequor DPS" variant (Bloody Feast + Cursed Binding, Crimson Pulse + Ring of Chamber 36); the generator still picks the first DPS variant.
+- Early-game wheel swaps (GRamona, Pandia → Critical Point) not tracked; bis.json only holds Astral Reign picks.
+
+**Tier lists** (13 changes via /tmp/tierdiff.py): Jenkin endgame DPS B→A; Pandia, Uvhash C→B; Ramona: Timeworn A→B; Nymphaea B→C; new endgame DPS C: Agrippa, Faros, Lily (OE), Ramona. Saya endgame support S→A; Agrippa endgame support B; Clementine support S now at E3; Mouchette newbie support C (E2). Endgame-ranked count 55 → 57. Handbook wheel tier list not consumed by the app.

@@ -171,10 +171,11 @@ describe('endgame tier lists', () => {
     const graded = Object.values(tiers).filter(
       (t) => t.endgameDpsRank || t.endgameSupportRank
     )
-    // 55 as of 2026-12-06: Pandia joined. 54 on 2026-12-01 (Tulu: Godking), 53 on 2026-11-30 (Karen, Vivian).
+    // 57 as of 2026-12-24: Agrippa and Faros joined. Lily and Ramona also gained
+    // endgame DPS grades but already had endgame support grades. 55 on 2026-12-06: Pandia joined. 54 on 2026-12-01 (Tulu: Godking), 53 on 2026-11-30 (Karen, Vivian).
     // Hameln, Salvador and Pontos picked up endgame DPS grades on top of
     // support grades they already had, so they do not move the count.
-    expect(graded.length).toBe(55)
+    expect(graded.length).toBe(57)
 
     const caecus = tiers[awakenerIdByName('Caecus')]
     expect(caecus.supportRank).toBe('B')

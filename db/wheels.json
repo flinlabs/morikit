@@ -209,15 +209,15 @@
     "ownerAwakenerId": "awakener-0046",
     "ownerAwakenerName": "Sorel",
     "lineupToken": "xc",
-    "descriptionTemplate": "{Team Unique}: For every instance of DMG dealt by the wielder, there is a [StateArg3]% chance for the wielder to gain 2% Temporary Crit. DMG. After the wielder releases Exalt, they deal Active DMG 3 times to a random enemy equal to [StateArg1]% of the wielder's ATK. If the current realm is {Caro}, for every {Embryo} {Devoured}, {Embryo Fusion} +[Blood:StateArg2].",
+    "descriptionTemplate": "{Team Unique}: For every instance of DMG dealt by the wielder, there is a [StateArg3]% chance for the wielder to gain 2% Temporary Crit. DMG. After the wielder releases Exalt, they deal Active DMG 3 times to a random enemy equal to [StateArg1]% of the wielder's ATK. If the current realm is {Caro}, each {Embryo} {Devoured} grants {Embryo Fusion} equal to [Blood:StateArg2]% of its maximum.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
         "values": [
           "15",
-          "20",
-          "25",
-          "30"
+          "30",
+          "45",
+          "60"
         ],
         "suffix": "%"
       },
@@ -343,7 +343,6 @@
     },
     "lore": "She once questioned countless times in the dead of night: Why must she endure this endless pain?\nNo one answered.\nHer hoarse whispers turned into fragments, never reaching the ears of any god.\nHer pain festered, turning into pus and brewing deeper hatred.\nOne day, she noticed black liquid oozing from the people around her, resembling her own blood.\nThey quickly descended into madness, just like her.\nPerhaps it was their pain; she watched coldly, feeling a faint sense of satisfaction.\nBut if that was pain, hadn't she long been consumed by the darkness?\nShe approached the lingering blackness and unexpectedly found freedom.\nYet the freedom brought no relief; she was like a demon exiled to Hell for millennia, her desires corroded by hatred.\nHer body bound in shackles, her soul weighed down by lead.\nOnly the eerie screams could cleanse her heavy soul, allowing her to breathe freely.\nCome, taste what I have tasted, and become me.\nShe found red to be a marvelous color.\nShe finally understood: Pain has no reason.\nEither drink it yourself or invite others to share.\nTonight, she poured the bitter wine, inviting the entire town.",
     "searchTags": [
-      "Draw",
       "Hand Limit",
       "Crit DMG"
     ],
@@ -369,15 +368,15 @@
     "ownerAwakenerId": "awakener-0002",
     "ownerAwakenerName": "Agrippa",
     "lineupToken": "xA",
-    "descriptionTemplate": "{Team Unique}: The wielder's Shield Generation +[StateArg3]%. The wielder's \"Defense\" s inflict {Poison} equal to [StateArg1]% of their DEF on the enemy with the highest HP. If the current Realm is {Caro}, whenever {Poison} is inflicted on an enemy, increase {Embryo Fusion} by +[Blood:StateArg2], up to 3 times per turn.",
+    "descriptionTemplate": "{Team Unique}: The wielder's Shield Generation +[StateArg3]%. The wielder's \"Defense\" s inflict {Poison} equal to [StateArg1]% of their DEF on the enemy with the highest HP. If the current Realm is {Caro}, whenever {Poison} is inflicted on an enemy, increase {Embryo Fusion} by +[Blood:StateArg2], up to 3 times per turn. Increase the wielder's {Embryo Fusion} generation by 10%.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
         "values": [
           "12",
-          "16",
-          "20",
-          "24"
+          "32",
+          "52",
+          "72"
         ],
         "suffix": "%"
       },
@@ -430,15 +429,15 @@
     "ownerAwakenerId": "awakener-0051",
     "ownerAwakenerName": "Uvhash",
     "lineupToken": "0",
-    "descriptionTemplate": "{Team Unique}: The Crit. Rate & Crit. DMG of the wielder's Exalt each +[StateArg2]%.\nAfter the wielder Exalts, gain {STR} equal to [StateArg1]% of their CON. If {Devour} was triggered, gain {STR} one more time.",
+    "descriptionTemplate": "{Team Unique}: The Crit. Rate & Crit. DMG of the wielder's Exalt each +[StateArg2]%.\nAfter the wielder Exalts, gain {STR} equal to [StateArg1]% of their CON. If {Devour} was triggered, gain {STR} one more time. The wielder also gains 1% Crit. Rate and Crit. DMG.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
         "values": [
-          "3",
-          "4",
-          "5",
-          "6"
+          "6",
+          "8",
+          "10",
+          "12"
         ],
         "suffix": "%"
       },
@@ -532,7 +531,7 @@
     "ownerAwakenerId": "awakener-0016",
     "ownerAwakenerName": "Faint",
     "lineupToken": "C",
-    "descriptionTemplate": "{Team Unique}: At battle start, gain {Counter} equal to [StateArg1]% of the wielder's DEF. After triggering {Death Resistance}, gain up to 2 stacks of \"Cradle\" in total: Shield gained from and HP recovered by all allies +[StateArg2]%, remove 1 stack at turn end. If the current Realm is {Caro}, after triggering {Death Resistance}, {Embryo Fusion} +[Blood:StateArg3].",
+    "descriptionTemplate": "{Team Unique}: At battle start, gain {Counter} equal to [StateArg1]% of the wielder's DEF. After triggering {Death Resistance}, gain up to 2 stacks of {Cradle} in total: Shield gained from and HP recovered by all allies +[StateArg2]%, remove 1 stack at turn end. If the current Realm is {Caro}, after triggering {Death Resistance}, {Embryo Fusion} +[Blood:StateArg3].",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -662,7 +661,7 @@
     "ownerAwakenerId": "awakener-0040",
     "ownerAwakenerName": "Pickman",
     "lineupToken": "yc",
-    "descriptionTemplate": "{Team Unique}: The wielder's Aliemus Generation and {STR} Generation +[StateArg1]%. After unleashing Exalt, the Final DMG, Shield, and HP Recovery from the next Exalt released by other Awakeners this turn +[StateArg2]%. If this Exalt triggered {Devour}, the wielder gains [StateArg3] Aliemus.",
+    "descriptionTemplate": "{Team Unique}: The wielder's Aliemus Generation and {STR} Generation +[StateArg1]%. After unleashing Exalt, the Final DMG, Shield, and HP Recovery from Exalts released by other Awakeners this turn +[StateArg2]%. If this Exalt triggered {Devour}, the wielder gains [StateArg3] Aliemus.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -1009,20 +1008,20 @@
     "ownerAwakenerId": "awakener-0043",
     "ownerAwakenerName": "Ryker",
     "lineupToken": "xJ",
-    "descriptionTemplate": "{Team Unique}: At battle start, the Crit. Rate of the wielder's Command Cards +[StateArg1]% for each Relic acquired.\nAfter the wielder Exalts, roll a 4-sided die; they gain +X% Temp. Crit. DMG & X Aliemus, where X is [StateArg2] times the result. If the result is 4 or higher, also grant other Awakeners half of this effect.",
+    "descriptionTemplate": "{Team Unique}: At battle start, the Crit. Rate of the wielder's Command Cards +[StateArg1]% for each Relic acquired.\nAfter the wielder Exalts, roll a 4-sided die; they gain +X% Temp. Crit. DMG & X Aliemus, where X is [StateArg2] {plural:[StateArg2]|time|times} the result. If the result is 4 or higher, also grant other Awakeners half of this effect.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "fixed",
-        "value": "3",
+        "value": "4",
         "suffix": "%"
       },
       "StateArg2": {
         "kind": "scaling",
         "values": [
           "3",
-          "4",
           "5",
-          "6"
+          "6",
+          "8"
         ]
       }
     },
@@ -1054,7 +1053,7 @@
     "ownerAwakenerId": "awakener-0001",
     "ownerAwakenerName": "24",
     "lineupToken": "n",
-    "descriptionTemplate": "{Team Unique}: The Base DMG of the wielder's Exalt +[StateArg1]%.\nAt the start of investigation, the wielder gains \"Scholar Persona\". After the wielder Exalts, they switch between Scholar and Jester Personas.\nScholar: The wielder gains [StateArg2] Aliemus at the end of each turn.\nJester: The wielder's Crit. Rate & Crit. DMG +[StateArg3]% at the end of each turn.",
+    "descriptionTemplate": "{Team Unique}: The Base DMG of the wielder's Exalt +[StateArg1]%.\nAt the start of investigation, the wielder gains {Scholar Persona}. After the wielder Exalts, they switch between Scholar and Jester Personas.\n{overlay:overlay.24.scholar-persona|Scholar}: The wielder gains [StateArg2] Aliemus at the end of each turn.\n{overlay:overlay.24.jester-persona|Jester}: The wielder's Crit. Rate & Crit. DMG +[StateArg3]% at the end of each turn.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "fixed",
@@ -1109,7 +1108,7 @@
     "ownerAwakenerId": "awakener-0036",
     "ownerAwakenerName": "Nautila",
     "lineupToken": "7",
-    "descriptionTemplate": "{Team Unique}: The wielder's Shield Generation +[StateArg1]%. At turn start, {Retain} [StateArg2]% of unbroken Shield, up to [StateArg3]% of Max HP.",
+    "descriptionTemplate": "{Team Unique}: The wielder's Shield Generation +[StateArg1]%. At turn start, retain [StateArg2]% of unbroken Shield, up to [StateArg3]% of Max HP.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -1227,15 +1226,15 @@
     "ownerAwakenerId": "awakener-0039",
     "ownerAwakenerName": "Pandia",
     "lineupToken": "xd",
-    "descriptionTemplate": "{Team Unique}: The wielder's {Counter} Generation +[StateArg3]%. Whenever an enemy attacks, gain Temporary {STR} equal to [StateArg1]% of the wielder's ATK for each hit. After the wielder Exalts, gain {Counter} equal to [StateArg2]% of the wielder's ATK.",
+    "descriptionTemplate": "{Team Unique}: The wielder's {Counter} Generation +[StateArg3]%. Whenever an enemy deals Active or {Tentacle DMG}, gain Temporary {STR} equal to [StateArg1]% of the wielder's ATK for each hit. After the wielder Exalts, gain {Counter} equal to [StateArg2]% of the wielder's ATK.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
         "values": [
-          "5",
-          "6",
           "7",
-          "8"
+          "8",
+          "9",
+          "10"
         ],
         "suffix": "%"
       },
@@ -1243,9 +1242,9 @@
         "kind": "scaling",
         "values": [
           "9",
-          "11",
           "13",
-          "15"
+          "16",
+          "20"
         ],
         "suffix": "%"
       },
@@ -1490,7 +1489,9 @@
       "Shield",
       "Hand Limit",
       "Keyflare",
-      "Aliemus"
+      "Aliemus",
+      "Crit Rate",
+      "Crit DMG"
     ],
     "isMythic": false,
     "isNWheel": false,
@@ -1623,25 +1624,25 @@
     "ownerAwakenerId": "awakener-0030",
     "ownerAwakenerName": "Liz",
     "lineupToken": "t",
-    "descriptionTemplate": "{Team Unique}: The wielder's Active DMG +an amount equal to the wielder's ATK ×[StateArg3]%. After playing or discarding 1 of the wielder's Command Cards, deal {Poison} equal to the wielder's ATK ×[StateArg1]% to a random enemy once. After the {Ultra Round} ends, there is a [StateArg2]% chance to trigger 100% {Poison} on all enemies.",
+    "descriptionTemplate": "{Team Unique}: The wielder's Active DMG +an amount equal to the wielder's ATK ×[StateArg3]%. After playing or discarding 1 of the wielder's Command Cards, deal {Poison} equal to the wielder's ATK ×[StateArg1]% to all enemies once. At {Ultra Round} end, trigger [StateArg2]% of all enemies' {Poison}.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
         "values": [
           "7.5",
-          "9",
-          "10.5",
-          "12"
+          "13",
+          "18.5",
+          "24"
         ],
         "suffix": "%"
       },
       "StateArg2": {
         "kind": "scaling",
         "values": [
-          "55",
-          "70",
-          "85",
-          "100"
+          "125",
+          "150",
+          "175",
+          "200"
         ],
         "suffix": "%"
       },
@@ -1683,7 +1684,7 @@
     "ownerAwakenerId": "awakener-0012",
     "ownerAwakenerName": "Daffodil",
     "lineupToken": "l",
-    "descriptionTemplate": "{Team Unique}: Gain [StateArg1] Black Sigils each time an enemy dies. After the wielder kills an enemy, the wielder's Crit. DMG in this stage permanently +[StateArg2]%, stacking up to 5 stacks. Each time the wielder triggers the {Leap} effect, increase the Final DMG dealt by the wielder this turn by [StateArg3]%, stacking up to 3 stacks.",
+    "descriptionTemplate": "{Team Unique}: Gain [StateArg1] {plural:[StateArg1]|Black Sigil|Black Sigils} each time an enemy dies. After the wielder kills an enemy, the wielder's Crit. DMG in this stage permanently +[StateArg2]%, stacking up to 5 stacks. {Turn Unique}: after the wielder triggers the {Leap} effect, increase the Final DMG dealt by the wielder this turn by [StateArg3]%.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "fixed",
@@ -1702,10 +1703,10 @@
       "StateArg3": {
         "kind": "scaling",
         "values": [
-          "2",
-          "3",
-          "4",
-          "5"
+          "6",
+          "9",
+          "12",
+          "15"
         ],
         "suffix": "%"
       },
@@ -1821,9 +1822,9 @@
         "kind": "scaling",
         "values": [
           "9",
-          "11",
           "13",
-          "15"
+          "16",
+          "20"
         ],
         "suffix": "%"
       },
@@ -1831,9 +1832,9 @@
         "kind": "scaling",
         "values": [
           "13",
-          "17",
-          "21",
-          "25"
+          "19",
+          "24",
+          "30"
         ],
         "suffix": "%"
       }
@@ -1968,7 +1969,7 @@
     "ownerAwakenerId": "awakener-0025",
     "ownerAwakenerName": "Jenkin",
     "lineupToken": "2",
-    "descriptionTemplate": "{Team Unique}: After the wielder deals Active DMG, there is a [StateArg1]% chance to draw 1 of their Command Cards and reduce its Arithmetica Cost by 1. This effect activates only once per turn.",
+    "descriptionTemplate": "{Team Unique}: After the wielder deals Active DMG, their Command Cards gain [StateArg2]% Base DMG this turn, up to 10 stacks. Each such hit also has a [StateArg1]% chance to draw 1 of their Command Cards and reduce its Arithmetica Cost by 1. The draw and cost reduction can trigger once per turn.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -1979,12 +1980,21 @@
           "30"
         ],
         "suffix": "%"
+      },
+      "StateArg2": {
+        "kind": "scaling",
+        "values": [
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "suffix": "%"
       }
     },
     "lore": "The girl opens her eyes to find herself in darkness.\n\"Hey!\" she shouts, \"Is anyone there?\"\nThe echo wavers and fades in the space with no visible boundaries as she takes a deep breath and shouts again, \"Sister, Brown, Westie!\"\n\"Is anyone there—\"\nA louder question than before drifts away and slowly returns. A few strands of bluish light seem to be drawn in by the echo from afar, formed by countless hovering, dust-like particles, winding through the air like serpents, rising and falling like waves. A continuous stream of light passes by the girl standing still, quickly turning the entire realm into a sea of stars, the tiny particles swishing through the girl's fingers and hair, leaving no trace.\n\"What is this...?\"\nThe glowing dust undulates slightly around her, offering no response.\n\"I remember the wax museum, I remember my sister, I... seem to have died. Is this heaven?\" She looks around, \"Why is there not even an angel here? It can't be hell, can it!\"\nHer voice falls beside her ear, and this time, even the echo does not appear again.\nAn inexplicable sense of loneliness arises from deep within her heart, and in a daze, she feels as if she has returned to before she met her sister and Brown. The foul odor from the dark sewer permeates, she is cold and hungry, yet unable to leave because someone pushed her down and a large barrel pressed down on top of the sewer.\nShe slaps her face and steps forward.\nThe dust parts in front of her, then gathers behind her. Lift a leg, set it down, lift a leg, set it down. She keeps walking and walking, unsure how long she has been walking or how far. Ahead of her are more dust and darkness, and behind her, whether the direction she came from or the path she had walked, has already left no trace until —\n\"Awake succeeded, Jenkin, Jenkin, can you hear me?\"",
     "searchTags": [
-      "Arithmetica",
-      "Draw"
+      "Arithmetica"
     ],
     "isMythic": false,
     "isNWheel": false,
@@ -2033,6 +2043,7 @@
     },
     "lore": "A.F.@1/@1/@2\n\n08:00\n\nAssemble parts numbered 107 to 133.\n\nC-type components just need this final adjustment, and once completed, they'll be used as the energy core for the automaton \"Tick-tock Man.\" \n\nI wanted to assemble it personally, but @2 said the supervisor needs to learn to trust their coworkers.\n\nHow shameless! It's obviously her who checks the parts until midnight.\n\n-------\n\nA.F.@1/@1/@2\n\n00:21\n\nThe MF311000 motor has been assembled; the gears fit, and the pipes flow freely. Currently, all skills are functioning normally. Final adjustments are about to commence.\n\n13:07\n\nSpecial energy S has been connected. The MF311000 motor is running well and fits perfectly with the EA307850 artificial body, which is functioning normally.\n\n@2 is quite optimistic. She thinks we can go farther this time than before. I reminded her not to forget what happened during the fifth awakening attempt, and she just plugged her ears and said she couldn't hear. If I hadn't reacted quickly then, the flames from the self-igniting energy core would have scorched her hair.\n\nShe really should experience the feeling of being bald—maybe that way, she'd learn to be cautious.\n\n-------\n\nA.F.@1/@1/@2\n\n14:55\n\nFinal preparations completed. Energy ready. Containment device activated. Containment state: good. The torso will be installed after awakening is completed.\n\n15:00\n\nCommenced the 13th activation attempt of \"Tick-tock Man.\" \n\n15:05\n\nThe torso EA307853 is operating normally, and the MF311000 motor is functioning correctly. The neck joint of \"Tick-tock Man\" is moving well, and the head components are operating normally.\n\n15:15\n\n\"Tick-tock Man\" successfully executed blinking, gaze-following, and mouth-opening commands. The motor exhibits a heating phenomenon, but it remains within acceptable limits.\n\nPreparing to install the limbs. May the heavens bless us for success this time.\n\n18:07\n\nWhile executing walking commands, the motor core melted, and the circuits burned out. Special energy S remained intact.\n\n@2 is very protective of this special energy. Even I am forbidden to touch it. I think I can understand—it truly is a mysterious object. It looks just like ordinary metallic silver and doesn't seem capable of energy storage, yet it can power the automaton, and such high temperatures haven't damaged it. It's simply incredible.\n\nIf this thing could be mass-produced or extensively mined...\n\nPerhaps I should find a day to ask her again. I don't know how much longer she'll spend on this automaton. If one day she herself turns into an automaton, I wouldn't be surprised.",
     "searchTags": [
+      "Alert",
       "STR Up",
       "Shield",
       "Strike",
@@ -2119,7 +2130,7 @@
     "ownerAwakenerId": "awakener-0008",
     "ownerAwakenerName": "Castor",
     "lineupToken": "ya",
-    "descriptionTemplate": "{Team Unique}: Hand Limit +2. <Italic:(Does not stack with other Wheels.)> The wielder's Base DMG and Shield Generation +[StateArg1]%.\nObtain [StateArg2] Aliemus upon entering the {Ultra Round}.\nRelease {Annihilation} to grant all Awakeners Temporary Crit. DMG +[StateArg3]%. 3-turn cooldown.",
+    "descriptionTemplate": "{Team Unique}: Hand Limit +2. Effects of the same type cannot stack. The wielder's Base DMG and Shield Generation +[StateArg1]%.\nObtain [StateArg2] Aliemus upon entering the {Ultra Round}.\n{Annihilation Charge}: grant all Awakeners Temporary Crit. DMG +[StateArg3]%.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -2357,15 +2368,15 @@
     "realm": "NEUTRAL",
     "mainstatKey": "CRIT_RATE",
     "lineupToken": "yF",
-    "descriptionTemplate": "{Team Unique}: After unleashing a Posse, the wielder's Crit. Rate is temporarily+[StateArg1]%.",
+    "descriptionTemplate": "{Team Unique}: After unleashing a Posse, the wielder's Crit. Rate is temporarily +[StateArg1]%.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
         "values": [
           "20",
-          "25",
           "30",
-          "35"
+          "40",
+          "50"
         ],
         "suffix": "%"
       }
@@ -2394,7 +2405,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "SIGIL_YIELD",
     "lineupToken": "yE",
-    "descriptionTemplate": "{Team Unique}: After resetting stock at \"D-Mark\" and {Ashen Ruins}, the wielder gains [StateArg1] Aliemus.",
+    "descriptionTemplate": "{Team Unique}: After resetting stock at {D-Mark} and {Ashen Ruins}, the wielder gains [StateArg1] Aliemus.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -2430,7 +2441,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "DEATH_RESISTANCE",
     "lineupToken": "yM",
-    "descriptionTemplate": "{Team Unique}: Your first purchase of an \"Orison\" in the \"D-Mark\" store or your first purchase of a discounted item in the {Ashen Ruins} has a [StateArg1]% chance to cost 0 Black Sigils. This can trigger only once per Exploration.",
+    "descriptionTemplate": "{Team Unique}: Your first purchase of an {Orison} in the {D-Mark} store or your first purchase of a discounted item in the {Ashen Ruins} has a [StateArg1]% chance to cost 0 Black Sigils. This can trigger only once per Exploration.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -2464,7 +2475,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "KEYFLARE_REGEN",
     "lineupToken": "yN",
-    "descriptionTemplate": "{Team Unique}: At the start of exploration, add 1 card {5: Countdown} to the deck. {5: Countdown}: Draw 1 card after played, shuffle the next {Countdown} into the Discard Pile, {Destroy}. {0: Countdown}: Draw 3 cards, gain 3 Arithmetica, and have a [StateArg1]% chance to shuffle {5: Countdown} into the Discard Pile, {Retain}, {Destroy}.",
+    "descriptionTemplate": "{Team Unique}: At the start of exploration, add 1 card {5: Countdown} to the deck. {5: Countdown}: Draw 1 card after this card is played, shuffle the next {Countdown} into the Discard Pile, {Destroy}. {0: Countdown}: Draw 3 cards, gain 3 Arithmetica, and have a [StateArg1]% chance to shuffle {5: Countdown} into the Discard Pile, {Retain}, {Destroy}.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -2502,7 +2513,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "CRIT_DMG",
     "lineupToken": "yV",
-    "descriptionTemplate": "{Team Unique}: After exploration starts, shuffle 1 {derived:Stakes of Wisdom} into the Draw Pile. {derived:Stakes of Wisdom}: Cost 1 Arithmetica. Shuffle all Command Cards in hand randomly into the Draw Pile. Shuffled Command Cards have a [StateArg1]% chance to take effect 1 additional time when played next, and for each Command Card shuffled in, all Awakeners gain 2 Aliemus. {Retain}. {Exhaust}. {Innate}.",
+    "descriptionTemplate": "{Team Unique}: After exploration starts, shuffle 1 {derived:Stakes of Wisdom} into the Draw Pile. {derived:Stakes of Wisdom}: Cost 1 Arithmetica. Shuffle all Command Cards in hand randomly into the Draw Pile. Shuffled Command Cards have a [StateArg1]% chance to take effect 1 additional time when played next, and for each Command Card shuffled in, all Awakeners gain 5 Aliemus. {Retain}. {Exhaust}. {Innate}.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -2548,7 +2559,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "KEYFLARE_REGEN",
     "lineupToken": "x0",
-    "descriptionTemplate": "{Team Unique}: If the wielder is the Awakener \"Ramona,\" the Affinity gained upon completing the stage +[StateArg1]%.",
+    "descriptionTemplate": "{Team Unique}: If the wielder is \"Ramona\" the Affinity gained from successful investigations +[StateArg1]%.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "fixed",
@@ -2577,7 +2588,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "KEYFLARE_REGEN",
     "lineupToken": "yQ",
-    "descriptionTemplate": "{Team Unique}: If the wielder is the Awakener \"Ramona: Timeworn,\" the Affinity gained by other Awakeners upon completing the stage +[StateArg1]%, but the wielder does not gain any Affinity.",
+    "descriptionTemplate": "{Team Unique}: If the wielder is \"Ramona: Timeworn\" the Affinity gained by other Awakeners from successful investigations +[StateArg1]%, but the wielder does not gain any Affinity.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "fixed",
@@ -2608,7 +2619,7 @@
     "ownerAwakenerId": "awakener-0050",
     "ownerAwakenerName": "Tulu",
     "lineupToken": "B",
-    "descriptionTemplate": "{Team Unique}: At the start of each battle, the wielder gains [StateArg1] Aliemus.\nWhenever another Awakener Exalts, the wielder gains [StateArg2] Aliemus.\nIf the current Realm is {Aequor}, after the wielder Exalts, gain {Tentacle DMG} equal to [StateArg3]% of their ATK.",
+    "descriptionTemplate": "{Team Unique}: The wielder's Command Tentacle effect is increased by [StateArg4]%, and they gain [StateArg1] Aliemus at the start of battle. Whenever another Awakener unleashes Exalt, the wielder gains [StateArg2] Aliemus. If the current Realm is {Aequor} after the wielder unleashes Exalt, they deal {Tentacle DMG} equal to [StateArg3]% of their ATK.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -2635,6 +2646,16 @@
           "3",
           "4",
           "5"
+        ],
+        "suffix": "%"
+      },
+      "StateArg4": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -2737,7 +2758,7 @@
     "ownerAwakenerId": "awakener-0017",
     "ownerAwakenerName": "Faros",
     "lineupToken": "v",
-    "descriptionTemplate": "{Team Unique}: The wielder's \"Strike\" s have a [StateArg1]% chance to generate 1 Arithmetica and trigger 10% of each enemy's {Poison}. This effect triggers only once each turn.\nIf the Realm includes {Aequor}, this effect also triggers 1 Tentacle attack.",
+    "descriptionTemplate": "{Team Unique}: The wielder's \"Strike\" s have a [StateArg1]% chance to generate 1 Arithmetica and trigger 10% of each enemy's {Poison}. If the current Realm is {Aequor} command 1 Tentacle to attack an enemy when this effect triggers. This effect can only trigger once per turn.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -2852,7 +2873,7 @@
     "ownerAwakenerId": "awakener-0005",
     "ownerAwakenerName": "Aurita",
     "lineupToken": "9",
-    "descriptionTemplate": "{Team Unique}: Whenever one of the wielder's cards is played, they gain 1 Aliemus.\nAt battle start, gain {STR} equal to [StateArg1]% of the wielder's ATK. If the current Realm is {Aequor}, also gain {Tentacle DMG} equal to [StateArg2]% of their ATK.\nAt the start of each following turn, gain {STR} equal to [StateArg3]% of the wielder's ATK. If the current Realm is {Aequor}, also gain {Tentacle DMG} equal to [StateArg4]% of their ATK.",
+    "descriptionTemplate": "{Team Unique}: Each time the wielder plays a card, they gain 1 Aliemus. At turn start, gain {STR} equal to [StateArg1]% of the wielder's ATK. In the {Aequor Realm}, also gain the same amount of {Tentacle DMG}.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -2867,32 +2888,11 @@
       "StateArg2": {
         "kind": "scaling",
         "values": [
-          "3",
-          "4",
-          "5",
-          "6"
-        ],
-        "suffix": "%"
-      },
-      "StateArg3": {
-        "kind": "scaling",
-        "values": [
-          "2.1",
-          "2.4",
-          "2.7",
-          "3"
-        ],
-        "suffix": "%"
-      },
-      "StateArg4": {
-        "kind": "scaling",
-        "values": [
-          "1.1",
-          "1.4",
-          "1.7",
-          "2"
-        ],
-        "suffix": "%"
+          "6",
+          "7",
+          "8",
+          "9"
+        ]
       }
     },
     "lore": "When Aurita was born, the impact of the great flood on the city had completely faded, but in the remote towns, people were still struggling to survive.\n\nThe flood made people begin to fear the sea and rivers; those who could leave had already departed, and those who remain in this small fishing village are mostly women and children who find it difficult to establish themselves elsewhere.\nIn this dull and quiet place, Aurita is the only child.\n\nShe stubbornly believes in the fairy tales her grandmother told her—that her parents have returned to the sea, waiting for Aurita to grow up. Once she grows up, they will all be reunited and become a happy family again.\n\nWhen she was still unable to speak, it felt as if she had once slept in a warm embrace, but Aurita can no longer remember many things about her parents.\nHowever, as a child who grew up in a silent place, Aurita does not understand \"loneliness\" or \"desolation\"; she has her own group of friends.\n\nUnlike those adults who were terrified by the flood, Aurita has never feared the sea.\nAs a resident of the Ocean King's domain, she naturally has to befriend the sea.\nAurita learns to play with the \"locals\".\nShe mimics the way clams move and dances, learning from clownfish as they swim through the seagrass.\nShe lies on the shellback of a leatherback turtle, drifting away from the land with the waves.\nIn the sea, bathed in moonlight, she plays with a swarm of jellyfish.\n\nShe is joy, she is imagination, she is a sprite.\n\nShe is a dream.",
@@ -2973,7 +2973,7 @@
     "ownerAwakenerId": "awakener-0032",
     "ownerAwakenerName": "Miryam",
     "lineupToken": "xK",
-    "descriptionTemplate": "{Team Unique}: The wielder's Aliemus Generation +[StateArg1]%, and {Poison} Infliction +[StateArg2]%.\nAfter the wielder deals Active DMG, all Awakeners gain Temporary Crit. DMG equal to [StateArg3]% of the wielder's Base Crit. DMG， up to 1 time per turn.\nIf the Realm includes {Aequor}, Tentacle Limit +1, and spawn 1 Tentacle at battle start.",
+    "descriptionTemplate": "{Team Unique}: The wielder's Aliemus Generation +[StateArg1]%, and {Poison} Infliction +[StateArg2]%.\nAfter the wielder deals Active DMG, all Awakeners gain Temporary Crit. DMG equal to [StateArg3]% of the wielder's Base Crit. DMG, up to 1 time per turn.\nIf the Realm includes {Aequor}, Tentacle Limit +1, and spawn 1 Tentacle at battle start.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -3010,6 +3010,7 @@
     "searchTags": [
       "Poison",
       "Aliemus",
+      "Tentacle Generation",
       "Crit DMG"
     ],
     "isMythic": false,
@@ -3040,9 +3041,9 @@
         "kind": "scaling",
         "values": [
           "6",
-          "8",
-          "10",
-          "12"
+          "12",
+          "18",
+          "24"
         ],
         "suffix": "%"
       },
@@ -3050,9 +3051,9 @@
         "kind": "scaling",
         "values": [
           "1.5",
-          "2",
-          "2.5",
-          "3"
+          "3",
+          "4.5",
+          "6"
         ],
         "suffix": "%"
       }
@@ -3083,7 +3084,7 @@
     "ownerAwakenerId": "awakener-0009",
     "ownerAwakenerName": "Celeste",
     "lineupToken": "f",
-    "descriptionTemplate": "{Team Unique}: The wielder's HP Recovery +[StateArg1]%.\nWhen the wielder Exalts, recover [StateArg2]% of missing HP at the start of next turn.",
+    "descriptionTemplate": "{Team Unique}: The wielder's HP Recovery +[StateArg1]%.\nWhen the wielder Exalts, recover [StateArg2]% of missing HP at the start of the next turn.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -3194,7 +3195,7 @@
     "ownerAwakenerId": "awakener-0055",
     "ownerAwakenerName": "Vortice",
     "lineupToken": "yT",
-    "descriptionTemplate": "{Team Unique}: At the start of each battle, the wielder gains Aliemus equal to [StateArg1]% of their Base Aliemus.\nThe Final DMG dealt by the wielder's Exalt increases by a percentage equal to [StateArg2]% of their Base Aliemus.\nUpon switching to the {Raging Waves} stance, gain Temp. Realm Mastery equal to [StateArg3]% of current Realm Mastery. 3-turn cooldown.",
+    "descriptionTemplate": "{Team Unique}: At the start of each battle, the wielder gains Aliemus equal to [StateArg1]% of their Base Aliemus.\nThe Final DMG dealt by the wielder's Exalt increases by a percentage equal to [StateArg2]% of their Base Aliemus.\n{Raging Waves Charge}: gain Temporary Realm Mastery equal to [StateArg3]% of current Realm Mastery. This {Raging Waves} activation also benefits from the increase.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -3252,7 +3253,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "ALIEMUS_REGEN",
     "lineupToken": "xs",
-    "descriptionTemplate": "{Team Unique}: After a normal battle, you can choose to forgo an Orison and increase Max HP by [StateArg1]%. Takes effect up to 2 times. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\"",
+    "descriptionTemplate": "{Team Unique}: After a normal battle, you can choose to forgo an {Orison} and increase Max HP by [StateArg1]%. Takes effect up to 2 times. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\" In {Astral Reign}, also increase the Origin set count by 1.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -3286,7 +3287,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "KEYFLARE_REGEN",
     "lineupToken": "xr",
-    "descriptionTemplate": "{Team Unique}: The number of Relic Slots becomes 3, with one being a Cursed Relic Slot. Purchasing a Cursed Relic grants [StateArg1] Black Sigils. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\"",
+    "descriptionTemplate": "{Team Unique}: In the {D-Mark} store, the number of Relic choices becomes 3, with one being a Cursed Relic. Purchasing a Cursed Relic grants [StateArg1] {plural:[StateArg1]|Black Sigil|Black Sigils}. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\"",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -3322,7 +3323,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "CRIT_RATE",
     "lineupToken": "xq",
-    "descriptionTemplate": "{Team Unique}: After each stage starts, all Awakeners gain [StateArg1] Aliemus. At the start of a Boss Battle, draw 2 cards. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\"",
+    "descriptionTemplate": "{Team Unique}: After each stage starts, all Awakeners gain [StateArg1] Aliemus. At the start of a Boss Battle, draw 2 cards. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\" In {Astral Reign}, also increase the Potential set count by 1.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -3336,7 +3337,6 @@
     },
     "lore": "Offer love and death to the world.",
     "searchTags": [
-      "Draw",
       "Aliemus"
     ],
     "isMythic": false,
@@ -3359,7 +3359,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "SIGIL_YIELD",
     "lineupToken": "xp",
-    "descriptionTemplate": "{Team Unique}: D-Mark Store refresh attempts +1, refresh cost reduced by [StateArg1] Black Sigils. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\"",
+    "descriptionTemplate": "{Team Unique}: {D-Mark} Store refresh attempts +1, refresh cost reduced by [StateArg1] {plural:[StateArg1]|Black Sigil|Black Sigils}. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\" In {Astral Reign}, also increase the Dominion set count by 1.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -3392,7 +3392,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "DMG_AMP",
     "lineupToken": "xo",
-    "descriptionTemplate": "{Team Unique}: Reduce the cost of {Rouse} cards in D-Mark Store by [StateArg1] Black Sigils. the wielder's {Rouse} card gains {Innate}. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\"",
+    "descriptionTemplate": "{Team Unique}: Reduce the cost of {Rouse} Cards in {D-Mark} Store by [StateArg1] {plural:[StateArg1]|Black Sigil|Black Sigils}. the wielder's {Rouse} Card gains {Innate}. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\" In {Astral Reign}, also increase the Execution set count by 1.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -3425,7 +3425,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "DEATH_RESISTANCE",
     "lineupToken": "xn",
-    "descriptionTemplate": "{Team Unique}: After each battle ends, the Awakener with the lowest Aliemus gains [StateArg1] Aliemus. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\"",
+    "descriptionTemplate": "{Team Unique}: After each battle ends, the Awakener with the lowest Aliemus gains [StateArg1] Aliemus. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\" In {Astral Reign}, also increase the Corrosion set count by 1.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -3461,7 +3461,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "CRIT_RATE",
     "lineupToken": "xm",
-    "descriptionTemplate": "{Team Unique}: Recover [StateArg1]% of lost HP after walking a new Tile. After using an Emergency Gnosis, increase all Awakeners' Crit. Rate and Crit. DMG by 100%. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\"",
+    "descriptionTemplate": "{Team Unique}: Recover [StateArg1]% of lost HP after walking a new Tile. After using an {Emergency Gnosis}, increase all Awakeners' Crit. Rate and Crit. DMG by 100%. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\" In {Astral Reign}, also increase the Discernment set count by 1.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -3500,7 +3500,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "REALM_MASTERY",
     "lineupToken": "xu",
-    "descriptionTemplate": "{Team Unique}: After each stage starts, gain [StateArg1] Keyflare. At the start of a Boss Battle, gain 2 Arithmetica. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\"",
+    "descriptionTemplate": "{Team Unique}: After each stage starts, gain [StateArg1] Keyflare. At the start of a Boss Battle, gain 2 Arithmetica. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\" In {Astral Reign}, also increase the Decay set count by 1.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -3537,7 +3537,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "DEATH_RESISTANCE",
     "lineupToken": "xt",
-    "descriptionTemplate": "{Team Unique}: After the Boss Battle starts, consume up to 50 Black Sigils, with each point of Black Sigil consumed granting [StateArg1]% {Death Resistance}. In the {Astral Reign}, the effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\"",
+    "descriptionTemplate": "{Team Unique}: After the Boss Battle starts, consume up to 50 Black Sigils, with each point of Black Sigil consumed granting [StateArg1]% {Death Resistance}. In the {Astral Reign}, the effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\" In {Astral Reign}, also increase the Blood Sacrifice set count by 1.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -3574,7 +3574,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "DMG_AMP",
     "lineupToken": "xl",
-    "descriptionTemplate": "{Team Unique}: After a normal battle ends, the number of available {Orisons} becomes 4. {Orisons} on the wielder's cards has a [StateArg1]% chance to upgrade to Advanced. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\"",
+    "descriptionTemplate": "{Team Unique}: After a normal battle ends, the number of available {Orisons} becomes 4. {Orisons} on the wielder's cards has a [StateArg1]% chance to upgrade to Advanced. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\" In {Astral Reign}, also increase the Argent set count by 1.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -3608,7 +3608,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "KEYFLARE_REGEN",
     "lineupToken": "xi",
-    "descriptionTemplate": "{Team Unique}: Rest Areas provide an additional option: {Destroy} up to 3 Symptom Cards, obtain [StateArg1] Black Sigils. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\"",
+    "descriptionTemplate": "{Team Unique}: Rest Areas provide an additional option: Destroy up to 3 {overlay:overlay.global.symptom-card-type|Symptom Cards}, obtain [StateArg1] {plural:[StateArg1]|Black Sigil|Black Sigils}. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\" In {Astral Reign}, also increase the Overflow set count by 1.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -3644,7 +3644,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "REALM_MASTERY",
     "lineupToken": "xj",
-    "descriptionTemplate": "{Team Unique}: Symptom Cards can be sold for [StateArg1] Black Sigils. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\".",
+    "descriptionTemplate": "{Team Unique}: {overlay:overlay.global.symptom-card-type|Symptom Cards} can be sold for [StateArg1] {plural:[StateArg1]|Black Sigil|Black Sigils}. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\". In {Astral Reign}, also increase the Confluence set count by 1.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -3680,7 +3680,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "CRIT_DMG",
     "lineupToken": "g",
-    "descriptionTemplate": "{Team Unique}: Increases the HP Recovery at Rest Areas by [StateArg1]%. After choosing to recover HP, add 2 {derived:Insight} cards to the deck. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\"",
+    "descriptionTemplate": "{Team Unique}: Increases the HP Recovery at Rest Areas by [StateArg1]%. After choosing to recover HP, add 2 {derived:Insight} cards to the deck. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\" In {Astral Reign}, also increase the Intertwine set count by 1.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -3717,7 +3717,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "CRIT_DMG",
     "lineupToken": "i",
-    "descriptionTemplate": "{Team Unique}: After each battle ends, gain [StateArg1] Keyflare. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\"",
+    "descriptionTemplate": "{Team Unique}: After each battle ends, gain [StateArg1] Keyflare. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\" In {Astral Reign}, also increase the Ultra set count by 1.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -3753,7 +3753,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "SIGIL_YIELD",
     "lineupToken": "xv",
-    "descriptionTemplate": "{Team Unique}: Vision +1 during exploration, gain [StateArg1] Black Sigil after the map is fully revealed. At the start of Boss Battles, {Weakness} and {Vulnerable} all enemies for 1 turn. In the {Astral Reign}, the effect is changed to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\"",
+    "descriptionTemplate": "{Team Unique}: Vision +1 during exploration, gain [StateArg1] {plural:[StateArg1]|Black Sigil|Black Sigils} after the map is fully revealed. At the start of Boss Battles, {Weakness} and {Vulnerable} all enemies for 1 turn. In the {Astral Reign}, the effect is changed to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\" In {Astral Reign}, also increase the Aequor set count by 1.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -4083,7 +4083,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "CRIT_DMG",
     "lineupToken": "xH",
-    "descriptionTemplate": "{Team Unique}: After the wielder releases Exalt, all allies' Crit. Rate + [StateArg1]% this turn.",
+    "descriptionTemplate": "{Team Unique}: After the wielder releases Exalt, all allies' Crit. Rate +[StateArg1]% this turn.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -4120,7 +4120,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "DEATH_RESISTANCE",
     "lineupToken": "xI",
-    "descriptionTemplate": "{Team Unique}: After playing a Symptom Card, the wielder gains [StateArg1] Aliemus. This effect triggers up to 2 times per turn. After playing a Command Card, the wielder gains 1 Aliemus.",
+    "descriptionTemplate": "{Team Unique}: After playing a {overlay:overlay.global.symptom-card-type|Symptom Card}, the wielder gains [StateArg1] Aliemus. This effect triggers up to 2 times per turn. Each time the wielder plays a Command Card, they gain 1 Aliemus.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -4193,7 +4193,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "CRIT_DMG",
     "lineupToken": "U",
-    "descriptionTemplate": "{Team Unique}: After dealing Active DMG, the wielder's Crit. Rate + [StateArg1]%. After a critical hit, the Crit. Rate gained from this effect is reset.",
+    "descriptionTemplate": "{Team Unique}: After dealing Active DMG, the wielder's Crit. Rate +[StateArg1]%. After a critical hit, the Crit. Rate gained from this effect is reset.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -4439,7 +4439,7 @@
     "ownerAwakenerId": "awakener-0029",
     "ownerAwakenerName": "Lily",
     "lineupToken": "xM",
-    "descriptionTemplate": "{Team Unique}: The wielder's Shield Generation and {Poison} Infliction +[StateArg1]%. Upon triggering {Death Resistance}, all Awakeners gain [StateArg2]% Temporary Crit. Rate and Crit. DMG.",
+    "descriptionTemplate": "{Team Unique}: The wielder's Shield Generation and {Poison} Infliction +[StateArg1]%. Upon triggering {Death Resistance}, all Awakeners gain [StateArg2]% Temporary Crit. Rate and Crit. DMG. If equipped by Lily, Affinity gained from successful investigations increases by [StateArg3]%. This Affinity bonus doubles during \"The Magic of Stories\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -4458,6 +4458,16 @@
           "11",
           "13",
           "15"
+        ],
+        "suffix": "%"
+      },
+      "StateArg3": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -4492,7 +4502,7 @@
     "ownerAwakenerId": "awakener-0052",
     "ownerAwakenerName": "Wanda",
     "lineupToken": "xN",
-    "descriptionTemplate": "{Team Unique}: The wielder's Shield Generation and {Counter} Generation +[StateArg1]%. When attacked, there is a [StateArg2]% chance for all Awakeners to gain 1 Aliemus.",
+    "descriptionTemplate": "{Team Unique}: The wielder's Shield Generation and {Counter} Generation +[StateArg1]%. When attacked, there is a [StateArg2]% chance for all Awakeners to gain 1 Aliemus. If equipped by Wanda, Affinity gained from successful investigations increases by [StateArg3]%. This Affinity bonus doubles during \"Feast of Flames\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -4511,6 +4521,16 @@
           "80",
           "90",
           "100"
+        ],
+        "suffix": "%"
+      },
+      "StateArg3": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -4543,7 +4563,7 @@
     "ownerAwakenerId": "awakener-0044",
     "ownerAwakenerName": "Salvador",
     "lineupToken": "xO",
-    "descriptionTemplate": "{Team Unique}: At turn end, the wielder gains [StateArg1] Aliemus. When taking Active and {Tentacle DMG}, gain Shield equal to [StateArg2]% of the DMG at the start of next turn. If the current Realm is {Caro}, gain {Crimson Furnace} equal to [StateArg2]% of the DMG instead.",
+    "descriptionTemplate": "{Team Unique}: At turn end, the wielder gains [StateArg1] Aliemus. When taking Active and {Tentacle DMG}, gain Shield equal to [StateArg2]% of the DMG at the start of the next turn. If the current Realm is {Caro}, gain {Crimson Furnace} equal to [StateArg2]% of the DMG instead. If equipped by Salvador, Affinity gained from successful investigations increases by [StateArg3]%. This Affinity bonus doubles during \"Soul Shepherd\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "fixed",
@@ -4556,6 +4576,16 @@
           "2",
           "2.5",
           "3"
+        ],
+        "suffix": "%"
+      },
+      "StateArg3": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -4587,7 +4617,7 @@
     "ownerAwakenerId": "awakener-0001",
     "ownerAwakenerName": "24",
     "lineupToken": "xP",
-    "descriptionTemplate": "{Team Unique}: The wielder switches to the Silver Cod Persona after exploration begins. They will switch between the Silver Cod and Cat Personas after using Exalt.\nSilver Cod: Gain [StateArg1] Keyflare after dealing Active DMG. Cat: Gain a Temporary Crit. DMG increase of +[StateArg2]% after dealing Active DMG. These effects share a maximum of 5 triggers per turn.",
+    "descriptionTemplate": "{Team Unique}: The wielder switches to the {Silver Cod Persona} after exploration begins. They will switch between the Silver Cod and Cat Personas after using Exalt.\n{overlay:overlay.24.silver-cod-persona|Silver Cod}: Gain [StateArg1] Keyflare after dealing Active DMG. {overlay:overlay.24.cat-persona|Cat}: Gain a Temporary Crit. DMG increase of +[StateArg2]% after dealing Active DMG. These effects share a maximum of 5 triggers per turn. If equipped by 24, Affinity gained from successful investigations increases by [StateArg3]%. This Affinity bonus doubles during \"Manifold Healing\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -4605,6 +4635,16 @@
           "2",
           "3",
           "4"
+        ],
+        "suffix": "%"
+      },
+      "StateArg3": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -4636,7 +4676,7 @@
     "ownerAwakenerId": "awakener-0019",
     "ownerAwakenerName": "Helot: Catena",
     "lineupToken": "xZ",
-    "descriptionTemplate": "{Team Unique}: The wielder's Base DMG +[StateArg1]%. At battle start, the wielder gains 25 stacks of \"Snow\". Playing a card grants 2 Aliemus and removes 1 stack. Once all \"Snow\" stacks are removed, the wielder gains [StateArg2]% Crit. Rate.",
+    "descriptionTemplate": "{Team Unique}: The wielder's Base DMG +[StateArg1]%. At battle start, the wielder gains 25 stacks of {overlay:overlay.global.snow-stacks|Snow}. Each time the wielder plays a card, they gain 2 Aliemus and remove 1 stack. Once all stacks are removed, the wielder gains [StateArg2]% Crit. Rate for the rest of the battle. If equipped by Helot: Catena, Affinity gained from successful investigations increases by [StateArg3]%. This Affinity bonus doubles during \"Til the Snow Melts\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -4655,6 +4695,16 @@
           "14",
           "17",
           "20"
+        ],
+        "suffix": "%"
+      },
+      "StateArg3": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -4686,7 +4736,7 @@
     "ownerAwakenerId": "awakener-0032",
     "ownerAwakenerName": "Miryam",
     "lineupToken": "xQ",
-    "descriptionTemplate": "{Team Unique}: After battle start, gain {STR} equal to [StateArg1]% of the wielder's ATK. If the current realm is {Aequor}, also increase {Tentacle DMG} by [StateArg2]% of the wielder's ATK.",
+    "descriptionTemplate": "{Team Unique}: After battle start, gain {STR} equal to [StateArg1]% of the wielder's ATK. If the current realm is {Aequor}, also increase {Tentacle DMG} by [StateArg2]% of the wielder's ATK. If equipped by Miryam, Affinity gained from successful investigations increases by [StateArg3]%. This Affinity bonus doubles during \"Abyss Sacrifice\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -4705,6 +4755,16 @@
           "6",
           "7",
           "8"
+        ],
+        "suffix": "%"
+      },
+      "StateArg3": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -4736,7 +4796,7 @@
     "ownerAwakenerId": "awakener-0048",
     "ownerAwakenerName": "Thais",
     "lineupToken": "xS",
-    "descriptionTemplate": "{Team Unique}: After the wielder releases Exalt, they gain {STR} equal to [StateArg1]% of the wielder's ATK. If the current Realm is {Caro}, after releasing Exalt, {Embryo Fusion} +[Blood:StateArg2].",
+    "descriptionTemplate": "{Team Unique}: After the wielder releases Exalt, they gain {STR} equal to [StateArg1]% of the wielder's ATK. If the current Realm is {Caro}, after releasing Exalt, {Embryo Fusion} +[Blood:StateArg2]. If equipped by Thais, Affinity gained from successful investigations increases by [StateArg3]%. This Affinity bonus doubles during \"Carnal Desires\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -4756,6 +4816,16 @@
           "8",
           "10"
         ]
+      },
+      "StateArg3": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
+        ],
+        "suffix": "%"
       }
     },
     "lore": "The girl, reborn from black blood, lifted the sacred blood seed of the Mother Tree amid the desert's thousand-year sandstorms.\n\n\"As long as this seed survives in the world, the tree's bloodline will not end.\"\n\nThen a thousand years passed.\n\nThis seed traveled with the tree's descendants, witnessing glory and ruin, displacement and loss, dying and rising again.\n\nFinally, as the mighty river turned into thick black blood, it completed its final inheritance.\n\nIt was a fiery and tangled kiss, filled with unfulfilled desires and unspoken parting sorrows, enveloping the new heir together with the warm heartbeat.\n\nThat agate-like color, that jade-like sheen, will outlast the black end, pulsing with life.\n\nThen, the first seed of the new world will rise from the ground under her blessing, growing into a colossal tree that covers the sky.",
@@ -4785,7 +4855,7 @@
     "ownerAwakenerId": "awakener-0024",
     "ownerAwakenerName": "Horla",
     "lineupToken": "xR",
-    "descriptionTemplate": "{Team Unique}: At battle start, draw 1 Command Card of the wielder and have a [StateArg1]% chance to reduce its Arithmetica Cost by 1. Each time {Death Resistance} is triggered, this effect is repeated once.",
+    "descriptionTemplate": "{Team Unique}: At battle start, draw 1 Command Card of the wielder and have a [StateArg1]% chance to reduce its Arithmetica Cost by 1. Each time {Death Resistance} is triggered, this effect is repeated once. If equipped by Horla, Affinity gained from successful investigations increases by [StateArg2]%. This Affinity bonus doubles during \"Before Spring Fades\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -4796,13 +4866,22 @@
           "100"
         ],
         "suffix": "%"
+      },
+      "StateArg2": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
+        ],
+        "suffix": "%"
       }
     },
     "lore": "Since her poems became popular in Cité, her friends have been even more diligent in bringing her flowers.\n\"There's no need for so many flowers, Colette. It's just too wasteful.\"\nToday's roses are piled up with those from yesterday, the day before, and the day before that. The old flowers have even started to rot due to overcrowding.\n\"How can it be wasteful? We agreed before to exchange my flowers for your poems.\"\nColette shook her head, looking at her somewhat awkwardly.\nYes, exchanging flowers for poems—that was their agreement. She could sense that something seemed to have changed, but she was unwilling to think further.\nShe continued to write poetry, day and night. Once, her poems flowed effortlessly from her pen, but now, her writing has become somewhat labored.\nThe looks on her friends' faces as they bring flowers have started to feel increasingly unfamiliar. As she gazes at the quickly decaying roses filling her room and smells their rotten scent, she genuinely feels regret and melancholy.\nBut she has never stopped her pen from moving.\n\"I will use the flowers that grow from this land to buy us clothes and food. One day, I will even buy the house up there!\"\n\"Everyone has something they were born to do. I was born to work for this garden, for that house... and you, you were born to write poetry.\"\n\"I believe in you, Horla! From today onwards, I will keep all your poems safe. In the future, I will exchange my flowers for your poems!\"\nFlowers and poetry are the promises they make to each other.\nShe will never stop her pen.",
     "searchTags": [
       "Arithmetica",
-      "Death Resistance",
-      "Draw"
+      "Death Resistance"
     ],
     "isMythic": false,
     "isNWheel": false,
@@ -4826,7 +4905,7 @@
     "ownerAwakenerId": "awakener-0046",
     "ownerAwakenerName": "Sorel",
     "lineupToken": "xU",
-    "descriptionTemplate": "{Team Unique}: The wielder's DMG Dealt +[StateArg1]% of the wielder's ATK. If the current Realm is {Caro}, each time {Devour} is triggered, the wielder's DMG Dealt is further increased by 3% of the wielder's ATK.",
+    "descriptionTemplate": "{Team Unique}: The wielder's DMG Dealt +[StateArg1]% of the wielder's ATK. If the current Realm is {Caro}, each time {Devour} is triggered, the wielder's DMG Dealt is further increased by 3% of the wielder's ATK. If equipped by Sorel, Affinity gained from successful investigations increases by [StateArg3]%. This Affinity bonus doubles during \"Epistle to the Rose\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -4841,6 +4920,16 @@
       "StateArg2": {
         "kind": "fixed",
         "value": "3"
+      },
+      "StateArg3": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
+        ],
+        "suffix": "%"
       }
     },
     "lore": "It slithers through the vast chaos, only occasionally casting a fleeting glance at the beings crawling in the world.\n\nThose who catch its eye, like Sorel, are offered \"Contract terms\" that are hard to refuse. \nThose coarse and tedious, it strips of their flesh, leaving behind an eye that can no longer weep.\nThese eyes are also known as \"the favoured ones.\" \n\nThey flicker in and out in the cave, filled with both hope and despair, awaiting His Summon.\nYet a thousand years pass, ten thousand years pass, the favoured ones remain forgotten in the shadows.\n\n\"Then... you must have been left behind for some reason. What is your mission?\" \n\"We are waiting.\" \n\"Waiting for what?\" \n\"Just waiting.\" \n\"Will it cause pain?\" \n\"On the contrary. The love of the adult fills us entirely. Because that's the only thing we can do.\" \n\"Only by understanding this can one become a true believer.\"",
@@ -4866,7 +4955,7 @@
     "ownerAwakenerId": "awakener-0034",
     "ownerAwakenerName": "Murphy",
     "lineupToken": "x4",
-    "descriptionTemplate": "{Team Unique}: The wielder's Shield Generation +[StateArg1]%. After unleashing Posse, all Awakeners gain [StateArg2]% Temporary Crit. Rate and Crit. DMG, but incur a {Sacrifice} of 3% of Max HP. If the current Realm is {Aequor}, unleashing Posse also increases {Tentacle DMG} by [StateArg3]% of the wielder's ATK.",
+    "descriptionTemplate": "{Team Unique}: The wielder's Shield Generation +[StateArg1]%. After unleashing Posse, all Awakeners gain [StateArg2]% Temporary Crit. Rate and Crit. DMG, but incur a {Sacrifice} of 3% of Max HP. If the current Realm is {Aequor}, unleashing Posse also increases {Tentacle DMG} by [StateArg3]% of the wielder's ATK. If equipped by Murphy, Affinity gained from successful investigations increases by [StateArg4]%. This Affinity bonus doubles during \"The Stars Are Right\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -4897,12 +4986,23 @@
           "3"
         ],
         "suffix": "%"
+      },
+      "StateArg4": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
+        ],
+        "suffix": "%"
       }
     },
     "lore": "To await \"that moment,\" the girl slept at the bottom of the glacier.\n\nThe deep ice of Elworth froze her body, but it failed to seal away her consciousness.\n\nThat wisp of consciousness belonged to a child—and a mother.\n\nWithin the dark womb of His daughter, the god dreamed an endless dream.\n\nOver those twenty-five years, did she ever think, yearn, or hope for anything?\n\nNo one can answer these questions now.\n\nAs for the girl herself... will she open her heart to those around her?\n\nOnly time and the future will tell.",
     "searchTags": [
       "Tentacle DMG",
       "Shield",
+      "Sacrifice",
       "Crit Rate",
       "Crit DMG"
     ],
@@ -4928,7 +5028,7 @@
     "ownerAwakenerId": "awakener-0043",
     "ownerAwakenerName": "Ryker",
     "lineupToken": "x3",
-    "descriptionTemplate": "{Team Unique}: Increases the wielder's Crit. Rate by [StateArg1]%. Gain [StateArg2] Black Sigil upon killing an enemy, up to 3 times during exploration. After 3 triggers, the wielder's Crit. Rate permanently +[StateArg3]% for the rest of the exploration.",
+    "descriptionTemplate": "{Team Unique}: Increases the wielder's Crit. Rate by [StateArg1]%. Gain [StateArg2] {plural:[StateArg2]|Black Sigil|Black Sigils} upon killing an enemy, up to 3 times during exploration. After 3 triggers, the wielder's Crit. Rate permanently +[StateArg3]% for the rest of the exploration.\n<Italic:If equipped by Ryker, Affinity gained from investigations increases by [StateArg4]%. This Affinity bonus doubles during the \"Detective Handbook\" event.>",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -4956,6 +5056,16 @@
           "4",
           "5",
           "6"
+        ],
+        "suffix": "%"
+      },
+      "StateArg4": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -4987,7 +5097,7 @@
     "ownerAwakenerId": "awakener-0047",
     "ownerAwakenerName": "Tawil",
     "lineupToken": "x5",
-    "descriptionTemplate": "{Team Unique}: After the battle begins, gain Keyflare equal to [StateArg1]% of the wielder's Keyflare Regen. After the first time you release a Posse in each battle, this effect triggers again.",
+    "descriptionTemplate": "{Team Unique}: After the battle begins, gain Keyflare equal to [StateArg1]% of the wielder's Keyflare Regen. After the first time you release a Posse in each battle, this effect triggers again. If equipped by Tawil, Affinity gained from successful investigations increases by [StateArg2]%. This Affinity bonus doubles during \"Gateway of All Realms\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -4996,6 +5106,16 @@
           "300",
           "400",
           "500"
+        ],
+        "suffix": "%"
+      },
+      "StateArg2": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -5026,7 +5146,7 @@
     "ownerAwakenerId": "awakener-0022",
     "ownerAwakenerName": "Hameln",
     "lineupToken": "x2",
-    "descriptionTemplate": "{Team Unique}: At turn end, the wielder gains 5 Aliemus. After the wielder releases Exalt, the next Command Card played by the wielder this turn increases its Crit. Rate, Crit. DMG, Shield, and health recovery by [StateArg1]%.",
+    "descriptionTemplate": "{Team Unique}: At turn end, the wielder gains 5 Aliemus. After the wielder releases Exalt, the next Command Card played by the wielder this turn increases its Crit. Rate, Crit. DMG, Shield, and health recovery by [StateArg1]%. If equipped by Hameln, Affinity gained from successful investigations increases by [StateArg2]%. This Affinity bonus doubles during \"Invisible Symphony\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -5035,6 +5155,16 @@
           "14",
           "17",
           "20"
+        ],
+        "suffix": "%"
+      },
+      "StateArg2": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -5069,7 +5199,7 @@
     "ownerAwakenerId": "awakener-0018",
     "ownerAwakenerName": "Doll: Inferno",
     "lineupToken": "x1",
-    "descriptionTemplate": "{Team Unique}: At battle start, the wielder gains Aliemus equal to [StateArg1]% of the wielder's Aliemus Regen. After the wielder releases Exalt for the first time in each battle, this effect repeats once.",
+    "descriptionTemplate": "{Team Unique}: At battle start, the wielder gains Aliemus equal to [StateArg1]% of the wielder's Aliemus Regen. After the wielder releases Exalt for the first time in each battle, this effect repeats once. If equipped by Doll: Inferno, Affinity gained from successful investigations increases by [StateArg2]%. This Affinity bonus doubles during \"Half Step Away\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -5078,6 +5208,16 @@
           "80",
           "90",
           "100"
+        ],
+        "suffix": "%"
+      },
+      "StateArg2": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -5108,7 +5248,7 @@
     "ownerAwakenerId": "awakener-0050",
     "ownerAwakenerName": "Tulu",
     "lineupToken": "x7",
-    "descriptionTemplate": "{Team Unique}: At battle start, grant the \"Immortal Dominion\" effect to all Command Cards in the Draw Pile with Arithmetica consumption greater than or equal to 3. This card has the {Retain} effect. After being played, all Awakeners temporarily increase their Crit. Rate by [StateArg1]% and remove \"Immortal Dominion.\" If the current Realm is {Aequor}, gain 1 Arithmetica after \"Immortal Dominion\" is removed.",
+    "descriptionTemplate": "{Team Unique}: At battle start, grant the {Undying Reign} effect to the wielder's Command Cards in the Draw Pile with an original Arithmetica Cost of 3 or more. Those cards gain {Retain}. Playing one removes the effect from that card and grants all Awakeners [StateArg1]% Crit. Rate this turn. If the current Realm is {Aequor}, also gain 1 Arithmetica.\n<Italic:If equipped by Tulu, Affinity gained from investigations increases by [StateArg2]%. This Affinity bonus doubles during \"The Sovereign's Return\".>",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -5117,6 +5257,16 @@
           "6",
           "8",
           "10"
+        ],
+        "suffix": "%"
+      },
+      "StateArg2": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -5148,7 +5298,7 @@
     "ownerAwakenerId": "awakener-0014",
     "ownerAwakenerName": "Doresain",
     "lineupToken": "yI",
-    "descriptionTemplate": "{Team Unique}: The wielder's Base DMG +[StateArg1]%. If the current Realm is {Caro}, whenever the wielder kills an enemy, accumulate {Crimson Furnace} equal to [StateArg2]% of the wielder's ATK.",
+    "descriptionTemplate": "{Team Unique}: The wielder's Base DMG +[StateArg1]%. If the current Realm is {Caro}, whenever the wielder kills an enemy, accumulate {Crimson Furnace} equal to [StateArg2]% of the wielder's ATK. If equipped by Doresain, Affinity gained from successful investigations increases by [StateArg3]%. This Affinity bonus doubles during \"Necrotic Aesthetics\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -5167,6 +5317,16 @@
           "12",
           "16",
           "20"
+        ],
+        "suffix": "%"
+      },
+      "StateArg3": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -5194,7 +5354,7 @@
     "ownerAwakenerId": "awakener-0012",
     "ownerAwakenerName": "Daffodil",
     "lineupToken": "x8",
-    "descriptionTemplate": "{Team Unique}: The Base DMG dealt by the first Command Card used by the wielder each turn +[StateArg1]%. If they enter the {Ultra Space}, the wielder gains [StateArg2] Aliemus.",
+    "descriptionTemplate": "{Team Unique}: The Base DMG dealt by the first Command Card used by the wielder each turn +[StateArg1]%. If they enter the {Ultra Space}, the wielder gains [StateArg2] Aliemus. If equipped by Daffodil, Affinity gained from successful investigations increases by [StateArg3]%. This Affinity bonus doubles during \"Phantom of the Rainy Town\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -5214,6 +5374,16 @@
           "7",
           "8"
         ]
+      },
+      "StateArg3": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
+        ],
+        "suffix": "%"
       }
     },
     "lore": "The connection between the witch and the wide-brimmed hat is sometimes like the relationship between the chicken and the egg; it's hard to distinguish whether the hat made the witch or the witch made the hat.\nBut anyway, Daffodil possesses such an elegant wide-brimmed hat.\nThis hat originally belonged to the former shopkeeper, back when Daffodil's name did not yet belong to her. She was merely a confused ghost, subdued and bewildered, like an ignorant beast.\nThe woman who always smiled took her, patiently teaching her, as one would teach a child, little by little, how to be a \"person,\" and the secrets to interacting with others.\nThe bustling port city gathered the richest crystallizations of human culture at that time. The street where the exchange shop is located featured a plethora of shops, covering a vast array of items, and the shopkeeper always seemed to chat with all the shop owners as if they were old friends.\n\"She's really amazing,\" Daffodil thought back then, \"but it's not strange; no one could dislike her.\"\nThe shopkeeper enjoyed shopping, so for the first time in millennia, Daffodil, who had always played the part of a human whose head she had severed, was asked to give her opinion.\n\"Which one do you think looks better? This little top hat or this wide-brimmed hat?\"\nThe woman tried on an array of dazzling hats in front of the mirror. To Daffodil, they were merely props to wrap her body and make herself look more human.\nBut that day, as she watched the shopkeeper wearing the wide-brimmed hat like a giant flower on her head, an image suddenly emerged in her mind of the woman wearing such a hat, and the two of them strolling on the beach.\n\"This one,\" she suddenly said, \"just this one.\"\nThe shopkeeper turned back in surprise, as if she hadn't expected Daffodil to express her preferences so clearly.\n\"Alright, it is indeed a beautiful hat. Since you chose it for me, I will cherish it well.\"\nWhether it was to encourage Daffodil or not, this hat, just as the shopkeeper promised, became a permanent adornment on her head until the final moment when it was handed over to Daffodil by the shopkeeper, along with her smiling head.\n\"What a lovely hat, I will definitely cherish it well.\"\nThe gorgeous purple-black flowers finally bloomed on the new owner's head.",
@@ -5242,7 +5412,7 @@
     "ownerAwakenerId": "awakener-0035",
     "ownerAwakenerName": "Murphy: Fauxborn",
     "lineupToken": "yK",
-    "descriptionTemplate": "{Team Unique}: The wielder's Keyflare Regen, Exalt Final DMG & Shield +[StateArg1]%.",
+    "descriptionTemplate": "{Team Unique}: The wielder's Keyflare Regen, Exalt Final DMG & Shield +[StateArg1]%. If equipped by Murphy: Fauxborn, Affinity gained from successful investigations increases by [StateArg2]%. This Affinity bonus doubles during \"Rites of Divine Birth\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -5251,6 +5421,16 @@
           "6",
           "7",
           "8"
+        ],
+        "suffix": "%"
+      },
+      "StateArg2": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -5282,7 +5462,7 @@
     "ownerAwakenerId": "awakener-0008",
     "ownerAwakenerName": "Castor",
     "lineupToken": "yo",
-    "descriptionTemplate": "{Team Unique}: The wielder's Shield Generation +[StateArg1]%. At turn end, gain Shield equal to [StateArg2]% of the wielder's DEF, which +2% of the wielder's DEF per turn.",
+    "descriptionTemplate": "{Team Unique}: The wielder's Shield Generation +[StateArg1]%. At turn end, gain Shield equal to [StateArg2]% of the wielder's DEF, which +2% of the wielder's DEF per turn. If equipped by Castor, Affinity gained from successful investigations increases by [StateArg3]%. This Affinity bonus doubles during \"Mirrored Prisoner\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -5301,6 +5481,16 @@
           "6",
           "8",
           "10"
+        ],
+        "suffix": "%"
+      },
+      "StateArg3": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -5331,7 +5521,7 @@
     "ownerAwakenerId": "awakener-0041",
     "ownerAwakenerName": "Pollux",
     "lineupToken": "yB",
-    "descriptionTemplate": "{Team Unique}: In the {Ultra Round}: Gain 3 stacks of {Alight}. When the wielder plays a Command Card, consume 1 stack to increase its Final DMG and Shield Generation by [StateArg1]%.",
+    "descriptionTemplate": "{Team Unique}: In the {Ultra Round}: Gain 3 stacks of {Alight}. When the wielder plays a Command Card, consume 1 stack to increase its Final DMG and Shield Generation by [StateArg1]%. If equipped by Pollux, Affinity gained from successful investigations increases by [StateArg2]%. This Affinity bonus doubles during \"Everbright Nightfall\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -5340,6 +5530,16 @@
           "11",
           "13",
           "15"
+        ],
+        "suffix": "%"
+      },
+      "StateArg2": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -5370,7 +5570,7 @@
     "ownerAwakenerId": "awakener-0011",
     "ownerAwakenerName": "Corposant",
     "lineupToken": "yt",
-    "descriptionTemplate": "{Team Unique}: At battle start, gain Shield equal to [StateArg1]% of the wielder's DEF. After triggering {Death Resistance}, trigger this effect again At next turn start.",
+    "descriptionTemplate": "{Team Unique}: At battle start, gain Shield equal to [StateArg1]% of the wielder's DEF. After triggering {Death Resistance}, trigger this effect again At next turn start. If equipped by Corposant, Affinity gained from successful investigations increases by [StateArg2]%. This Affinity bonus doubles during \"Beneath the Tempest\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -5379,6 +5579,16 @@
           "20",
           "25",
           "30"
+        ],
+        "suffix": "%"
+      },
+      "StateArg2": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -5410,7 +5620,7 @@
     "ownerAwakenerId": "awakener-0040",
     "ownerAwakenerName": "Pickman",
     "lineupToken": "yr",
-    "descriptionTemplate": "{Team Unique}: After the wielder unleashes Exalt, they gain 1 stack of {Collaboration}. The next Exalt of other Awakeners this turn can consume {Collaboration}, increasing its Crit. Rate by [StateArg1]%, and the Awakener consuming {Collaboration} gains Aliemus equal to [StateArg1]% the wielder's Aliemus Regen.",
+    "descriptionTemplate": "{Team Unique}: After the wielder unleashes Exalt, they gain 1 stack of {Collaboration}. The next Exalt of other Awakeners this turn can consume {Collaboration}, increasing its Crit. Rate by [StateArg1]%, and the Awakener consuming {Collaboration} gains Aliemus equal to [StateArg1]% the wielder's Aliemus Regen. If equipped by Pickman, Affinity gained from successful investigations increases by [StateArg2]%. This Affinity bonus doubles during \"Dark Side of the Canvas\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -5418,6 +5628,16 @@
           "13",
           "17",
           "21",
+          "25"
+        ],
+        "suffix": "%"
+      },
+      "StateArg2": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
           "25"
         ],
         "suffix": "%"
@@ -5450,7 +5670,7 @@
     "ownerAwakenerId": "awakener-0027",
     "ownerAwakenerName": "Kathigu-Ra",
     "lineupToken": "yC",
-    "descriptionTemplate": "{Team Unique}: The wielder's Base DMG +[StateArg1]%. After playing 5 of the wielder's Command Cards, the wielder gains [StateArg2]% Temporary Crit. Rate. This effect can only trigger once per turn.",
+    "descriptionTemplate": "{Team Unique}: The wielder's Base DMG +[StateArg1]%. After playing 5 of the wielder's Command Cards, the wielder gains [StateArg2]% Temporary Crit. Rate. This effect can only trigger once per turn. If equipped by Kathigu-Ra, Affinity gained from successful investigations increases by [StateArg3]%. This Affinity bonus doubles during \"A Million Suns Descend\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -5469,6 +5689,16 @@
           "14",
           "17",
           "20"
+        ],
+        "suffix": "%"
+      },
+      "StateArg3": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -5499,7 +5729,7 @@
     "ownerAwakenerId": "awakener-0033",
     "ownerAwakenerName": "Mouchette",
     "lineupToken": "yG",
-    "descriptionTemplate": "{Team Unique}: After the first Posse release in each turn, there is a [StateArg1]% chance to draw 1 \"Strike\" of the wielder's.",
+    "descriptionTemplate": "{Team Unique}: After the first Posse release in each turn, there is a [StateArg1]% chance to draw 1 \"Strike\" of the wielder's. If equipped by Mouchette, Affinity gained from successful investigations increases by [StateArg2]%. This Affinity bonus doubles during \"Mist-Shrouded Sacrament\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -5509,11 +5739,20 @@
           "85",
           "100"
         ]
+      },
+      "StateArg2": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
+        ],
+        "suffix": "%"
       }
     },
     "lore": "With reason as a guiding light, one can dispel the mist of life.\n\nOnce upon a time, Mouchette had heard such words.\n\nPerhaps it was a technician from Thoreau Company casually expressing this sentiment while debugging a mist lamp?\nOr maybe it was a quip from a passerby during a visit to the Filingen restaurant?\n\nMouchette had forgotten; all she could clearly remember was the habitual social smile on her face when she heard those words, and the sarcasm hidden behind that smile.\n\n\"Guiding light?\nHa, what an old-fashioned relic.\nPeople use flashlights these days.\"\n\nShe wasn't unaware that it was just a metaphor; she simply scoffed at the idea.\n\nBecause one day, she would die.\nAnd after death, what reason, what mist, would remain—she would be completely liberated from this world.\n\nThat was a reasonable and inevitable conclusion.\nAll she needed to do was enjoy the process before this \"inevitability\" arrived.\n\nBut no one had ever told her that \"inevitability\" could also encounter \"unexpectedness.\"\n\nSimilar mist, similar predicaments, yet there were no mist lamps, no investigation teams, none of the familiar things.\nHer axe could sever the monsters of the world, but it could not cut through the mist born of her own loneliness and confusion.\n\nCan she go back?\nWill she go back?\nWhen can she go back...\n\nOne question after another surfaced from her heart, like an invisible deep water, slowly engulfing her soul.\nAt this moment, the only thought in her mind, the entirety of her thoughts, was—\nMaintain reason.\n\nDon't go insane!\nDon't go insane!\nDon't go insane!\n\nWhether facing the mist of that world, the mist of this world, or the mist within her heart.\n\nFor the sake of returning once more.",
     "searchTags": [
-      "Draw",
       "Strike"
     ],
     "isMythic": false,
@@ -5538,7 +5777,7 @@
     "ownerAwakenerId": "awakener-0054",
     "ownerAwakenerName": "Xu",
     "lineupToken": "yO",
-    "descriptionTemplate": "{Team Unique}: The wielder's Fixed {Poison} Infliction and {Poison} Trigger +[StateArg1]%. The wielder gains [StateArg2] Aliemus the first time they trigger {Resonance} each turn.",
+    "descriptionTemplate": "{Team Unique}: The wielder's Fixed {Poison} Infliction and {Poison} Trigger +[StateArg1]%. The wielder gains [StateArg2] Aliemus the first time they trigger {Resonance} each turn. If equipped by Xu, Affinity gained from successful investigations increases by [StateArg3]%. This Affinity bonus doubles during \"Huangpu Whispers\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -5558,6 +5797,16 @@
           "8",
           "10"
         ]
+      },
+      "StateArg3": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
+        ],
+        "suffix": "%"
       }
     },
     "lore": "That was the second year after my father and I had moved to Shanghai. Evelyne's tearful complaints in her letter left me distraught, and I had already resolved to part ways with her.\n\nShanghai is a land draped in silk and ebony, where every vulture has sensed the chaos stirring in its slumber. Here, paper notes trade for their weight in gold, and whoever commands the shipping routes can move mountains of wealth at a pittance.\n\nYet Evelyne—perhaps driven by the neurosis of her obscure and tainted lineage—clung to her so-called ancestral message. She believed that in the East, sinister deities are worshipped by Their offshoots; that like deep-sea fish, They dangle swaying, delicious bait to lure prey into a slow, imperceptible feast.\n\nShe was wrong. Shanghai bears not the faintest tang of the brine. There is only the pervasive scent of white magnolia—so cloyingly sweet it drowns the senses in equal parts rapture and terror. The very magnolias that ensnared both my father and me.\n\n...Then, I saw her. The instant the woman named \"Xu\" appeared, I knew I could never tear myself away from this ancient soil.\n\nShe made me want to pull her close; she made me want to make her mine; she made me want to @3. She made made MADE Me mE want WANT wAnTwantWANT to SLICE HER, CUT HER, HACK HER forever forEVERFOREVERforever... @2@3@2!!\n\nAh... Why am I here? What am I supposed to take away? Who... am I? It no longer matters. She invited me, and now I sit at the table in that grand mansion.\n\nMy father—as mad now as I—wears a docile smile. A dazzling array of exquisite side dishes fills the table, though the lidded metal tray seems... out of place.\n\nXu sits in the sunset, a golden halo rimming her silhouette against the dying light. Slowly, she lowers her black fan. \n\nShe looks like Evelyne, like my childhood playmate, like a fleeting lover from some hazy romance... like my mother. Her face is as serene and exquisitely sculpted as a gilded temple idol.\n\nI hear no slurping. I smell no copper tang of blood from my father. I only stare, entranced, at that face—then at the pale, slender hand that reaches out, lifts the lid, and selects a choice piece of meat. With two thin wooden sticks, she pinches it up, raising it toward me.\n\nShe calls to me. The rendered animal fat drips onto the corner of my mouth. \"Young sir,\" she says, \"you should eat something.\"\n\nObedient and numb, I open my mouth. The magnolia is already in bloom; it rustles softly, swaying down toward me. \n\n—<Italic:Journal of the Nameless>.",
@@ -5587,7 +5836,7 @@
     "ownerAwakenerId": "awakener-0055",
     "ownerAwakenerName": "Vortice",
     "lineupToken": "yU",
-    "descriptionTemplate": "{Team Unique}: When switching to the {Raging Waves} stance, gain Temporary Realm Mastery equal to [StateArg1]% of your current Realm Mastery. 3-turn cooldown.",
+    "descriptionTemplate": "{Team Unique}: {Raging Waves Charge}: gain Temporary Realm Mastery equal to [StateArg1]% of your current Realm Mastery. This {Raging Waves} activation also benefits from the increase. If equipped by Vortice, Affinity gained from successful investigations increases by [StateArg2]%. This Affinity bonus doubles during \"Call of the Moskstraumen\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -5596,6 +5845,16 @@
           "14",
           "17",
           "20"
+        ],
+        "suffix": "%"
+      },
+      "StateArg2": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -5771,7 +6030,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "DEATH_RESISTANCE",
     "lineupToken": "xT",
-    "descriptionTemplate": "{Team Unique}: Gain [StateArg1] Keyflare at turn end. Gain [StateArg2] Keyflare after triggering {Death Resistance}. Using Emergency Gnosis increases Arithmetica Limit by 3 and allows you to draw 3 cards per turn.",
+    "descriptionTemplate": "{Team Unique}: Gain [StateArg1] Keyflare at turn end. Gain [StateArg2] Keyflare after triggering {Death Resistance}. Using {Emergency Gnosis} increases Arithmetica Limit by 3 and allows you to draw 3 cards per turn.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -5819,7 +6078,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "KEYFLARE_REGEN",
     "lineupToken": "x6",
-    "descriptionTemplate": "{Team Unique}: Upon unleashing Posse, gain [StateArg1]% of the wielder's ATK as {STR} and Shield equal to [StateArg2]% of their DEF. Upon using an Emergency Gnosis, all Awakeners gain [StateArg3] Aliemus at turn end.",
+    "descriptionTemplate": "{Team Unique}: Upon unleashing Posse, gain [StateArg1]% of the wielder's ATK as {STR} and Shield equal to [StateArg2]% of their DEF. Upon using an {Emergency Gnosis}, all Awakeners gain [StateArg3] Aliemus at turn end.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -5877,15 +6136,15 @@
     "realm": "NEUTRAL",
     "mainstatKey": "ALIEMUS_REGEN",
     "lineupToken": "yD",
-    "descriptionTemplate": "{Team Unique}: After the wielder releases Exalt, Exalt Base DMG +[StateArg1]%, Shield and HP Recovery +[StateArg2]%, stacking up to 5 times. During exploration, the Affinity gained by the wielder +[StateArg3]%.",
+    "descriptionTemplate": "{Team Unique}: After the wielder releases Exalt, Exalt Base DMG +[StateArg1]%, Shield and HP Recovery +[StateArg2]%, stacking up to 5 times. The wielder's Affinity gain from successful investigations increases by [StateArg3]%.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
         "values": [
           "7",
-          "8",
-          "9",
-          "10"
+          "10",
+          "13",
+          "16"
         ],
         "suffix": "%"
       },
@@ -5893,9 +6152,9 @@
         "kind": "scaling",
         "values": [
           "2",
-          "3",
           "4",
-          "5"
+          "6",
+          "8"
         ],
         "suffix": "%"
       },
@@ -5935,7 +6194,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "REALM_MASTERY",
     "lineupToken": "yL",
-    "descriptionTemplate": "{Team Unique}: After switching Tentacle Stances, using {Crimson Furnace}, or unleashing {Annihilation}, draw the wielder's Command Card ×1; each effect has a cooldown of 3 turns. After the Exploration, all Awakeners in the team gain +[StateArg1]% Affinity.",
+    "descriptionTemplate": "{Team Unique}: After switching Tentacle Stances, using {Crimson Furnace}, or unleashing {Annihilation}, draw the wielder's Command Card ×1; each effect has a cooldown of 3 turns. After successful investigations, all Awakeners in the team gain +[StateArg1]% Affinity.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -6080,7 +6339,7 @@
     "ownerAwakenerId": "awakener-0035",
     "ownerAwakenerName": "Murphy: Fauxborn",
     "lineupToken": "yn",
-    "descriptionTemplate": "{Team Unique}: Hand Limit +2. <Italic:(Does not stack with other Wheels.)>\nThe wielder's Keyflare Regen and their Exalt's Final DMG & Shield Generation +[StateArg1]%.\nUpon switching to the {Tranquil Sea} stance, the wielder gains [StateArg2] Aliemus. 3-turn cooldown.\nUpon switching to the {Raging Waves} stance, inflict [StateArg3] stacks of {Birth Ritual} on all enemies. 3-turn cooldown.",
+    "descriptionTemplate": "{Team Unique}: Hand Limit +2. <Italic:(Does not stack with other Wheels.)>\nThe wielder's Keyflare Regen and their Exalt's Final DMG & Shield Generation +[StateArg1]%.\n{Tranquil Sea Charge}: the wielder gains [StateArg2] Aliemus.\n{Raging Waves Charge}: inflict [StateArg3] {plural:[StateArg3]|stack|stacks} of {Birth Ritual} on all enemies.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -6140,7 +6399,7 @@
     "ownerAwakenerId": "awakener-0056",
     "ownerAwakenerName": "Arachne",
     "lineupToken": "ys",
-    "descriptionTemplate": "{Team Unique}: The wielder's Shield Generation +[StateArg1]%, and when the wielder uses {Pursuit}, Temporary Amplification +[StateArg2]%, up to 5 times per turn.",
+    "descriptionTemplate": "{Team Unique}: The wielder's Shield Generation +[StateArg1]%, and when the wielder uses {Pursuit}, Temporary Amplification +[StateArg2]%, up to 5 times per turn. If equipped by Arachne, Affinity gained from successful investigations increases by [StateArg3]%. This Affinity bonus doubles during \"Bound Weaver\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -6159,6 +6418,16 @@
           "11",
           "13",
           "15"
+        ],
+        "suffix": "%"
+      },
+      "StateArg3": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -6188,7 +6457,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "ALIEMUS_REGEN",
     "lineupToken": "xB",
-    "descriptionTemplate": "{Team Unique}: After each stage starts, gain [StateArg1] Black Sigils. Relic Capacity +2. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\"",
+    "descriptionTemplate": "{Team Unique}: After each stage starts, gain [StateArg1] {plural:[StateArg1]|Black Sigil|Black Sigils}. Relic Capacity +2. In {Astral Reign}, this effect changes to \"Increases the chance for the wielder's Dimensional Image Relic to appear by 100%.\" In {Astral Reign}, also increase the Caro set count by 1.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -6226,7 +6495,7 @@
     "ownerAwakenerId": "awakener-0010",
     "ownerAwakenerName": "Clementine",
     "lineupToken": "x9",
-    "descriptionTemplate": "{Team Unique}: Increases the wielder's Keyflare Regen by [StateArg1]%. At the start of the first battle, inflict 1 stack of {Weakness} and {Vulnerable} on all enemies.",
+    "descriptionTemplate": "{Team Unique}: Increases the wielder's Keyflare Regen by [StateArg1]%. At the start of the first battle, inflict 1 stack of {Weakness} and {Vulnerable} on all enemies. If equipped by Clementine, Affinity gained from successful investigations increases by [StateArg2]%. This Affinity bonus doubles during \"Buried in Memory\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -6235,6 +6504,16 @@
           "6",
           "8",
           "10"
+        ],
+        "suffix": "%"
+      },
+      "StateArg2": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -6265,7 +6544,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "REALM_MASTERY",
     "lineupToken": "yX",
-    "descriptionTemplate": "{Team Unique}: After the exploration starts, shuffle 1 {Vernal Message} into the deck: Arithmetica Cost 1, gain [StateArg1] Keyflare, permanently transforms into {Sakura Blossoms} after played: Arithmetica Cost 1, gain [StateArg2] Keyflare, after playing it permanently transforms into {Hanafubuki}: Arithmetica Cost 1, gain [StateArg3] Keyflare, permanently transforms into {Ichigo Ichie} after played: Arithmetica Cost 1, choose 1 from 3 random unlocked Posse to immediately unleash and trigger 2 times, permanently transforms into {Vernal Message} after played. All of these cards have {Retain}.",
+    "descriptionTemplate": "{Team Unique}: After the exploration starts, shuffle 1 {Vernal Message} into the deck: Arithmetica Cost 1, gain [StateArg1] Keyflare, permanently transforms into {Sakura Blossoms} after this card is played: Arithmetica Cost 1, gain [StateArg2] Keyflare, after playing it permanently transforms into {Hanafubuki}: Arithmetica Cost 1, gain [StateArg3] Keyflare, permanently transforms into {Ichigo Ichie} after this card is played: Arithmetica Cost 1, choose 1 from 3 random unlocked Posse to immediately unleash and trigger 2 times, permanently transforms into {Vernal Message} after this card is played. All of these cards have {Retain}.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -6334,7 +6613,6 @@
     },
     "lore": "You wander among the nebulae, witnessing the stars fall, one by one.\n\nBurning stars. Shining stars. Freezing stars. Dimming stars. Before you can bid them farewell, they drag their long tails across the vault of heaven and fade away.\nYou cup what remains in your hands. You want to etch every trace of their existence somewhere deep enough to keep.\n\n\nBut it sifts through your fingers, every image and afterimage, through the gaps of thinning memories, out into the boundless darkness of time and space, between one moment and the next.\n\nIt turns out you, too, are merely one falling star among ten thousand.\n\n\nBut you do not stop.\n\nYou will press on, through the long silence after ending, toward the dawn of a new age.\n\nUntil the stars fill the sky once more.",
     "searchTags": [
-      "Arithmetica",
       "Heal",
       "Sigil Yield"
     ],
@@ -6385,6 +6663,7 @@
     "lore": "A dandelion, smaller than a bird, lighter than a breeze.\n\nWhen the dandelion passed through the first wasteland, it asked the tumbleweeds scattered about: How do you reproduce?\nThe tumbleweeds said: \"We let our seeds drift in all directions until they find soil where they can take root.\"\nWandering travelers have no home, the dandelion sighed as it caught another gust of wind and flew away.\n\nWhen the dandelion passed through the second desert, it asked the sparsely scattered cacti: How do you survive?\nThe cacti said: \"We bury our roots deep underground to draw from precious water sources.\"\nLiving tenaciously even in the harshest environments, the dandelion pondered as it departed.\n\nBefore long, the dandelion passed over a city.\nThe city lights emerging in the dark night were the marks of human life.\nAt the end of its long journey, the dandelion's seeds were finally about to drift down upon that land.",
     "searchTags": [
       "Arithmetica",
+      "Corrosion",
       "Embryo Fusion"
     ],
     "isMythic": false,
@@ -6409,7 +6688,7 @@
     "ownerAwakenerId": "awakener-0057",
     "ownerAwakenerName": "Saya",
     "lineupToken": "yR",
-    "descriptionTemplate": "{Team Unique}: After using {Crimson Furnace}, the wielder gains Aliemus equal to [StateArg1]% of Base Aliemus. 3-turn cooldown.",
+    "descriptionTemplate": "{Team Unique}: {Furnace Charge}: the wielder gains Aliemus equal to [StateArg1]% of Base Aliemus. If equipped by Saya, Affinity gained from successful investigations increases by [StateArg2]%. This Affinity bonus doubles during \"Inverted Rebirth\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -6418,6 +6697,16 @@
           "6",
           "8",
           "10"
+        ],
+        "suffix": "%"
+      },
+      "StateArg2": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -6448,7 +6737,7 @@
     "ownerAwakenerId": "awakener-0058",
     "ownerAwakenerName": "Pontos",
     "lineupToken": "yZ",
-    "descriptionTemplate": "{Team Unique}: The wielder's {STR▼} effect +[StateArg1]%. After switching to the {Raging Waves} stance, Temporary Crit. DMG increases by an amount equal to [StateArg1]% of the wielder's Base Crit. DMG, 3-turn cooldown.",
+    "descriptionTemplate": "{Team Unique}: The wielder's {STR▼} effect +[StateArg1]%. {Raging Waves Charge}: Temporary Crit. DMG increases by an amount equal to [StateArg1]% of the wielder's Base Crit. DMG. If equipped by Pontos, Affinity gained from successful investigations increases by [StateArg3]%. This Affinity bonus doubles during \"Ebwynnos Evermore\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -6468,10 +6757,21 @@
           "13",
           "15"
         ]
+      },
+      "StateArg3": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
+        ],
+        "suffix": "%"
       }
     },
     "lore": "The old witch drifted between merchant ships, her figure always cloaked in the shadows of her tattered robe. The compass, she said, would guide people exactly where they were meant to go. The sailors laughed and jeered at her herb-scented nonsense, tossed down five Leonian Florins, and walked away with the exquisite brass trinket.\nLater, they docked at a small harbor town—one that would eventually lose its name.\nPontos loved this story. The compass's owner was charmed by Pontos.\nAfter all, no one could dislike Pontos—he was humorous, cheerful, as carefree as a passing breeze.\nGifted to his beloved nephew, it was meant to be a wonderful keepsake, a key to awaken his yearning for the distant town. Yet, it concealed the boy from him. Pontos would not allow it, nor would he ever permit his nephew's life to take any other course.\nYears passed, and as Pontos wandered through countless moonlit nights, searching for the figure who should have returned to Ebwynnos, this was exactly what he thought.\nOh right, that futile, protective spell had worn off at last. Pontos could finally bring him back.\nPontos knew the old tale well—that the compass guides people exactly where they are meant to go. What he failed to realize, however, was that just as every ship charts its own course, different travelers will inevitably choose different paths.",
     "searchTags": [
+      "STR Down",
       "Crit DMG"
     ],
     "isMythic": false,
@@ -6543,7 +6843,7 @@
     "ownerAwakenerId": "awakener-0058",
     "ownerAwakenerName": "Pontos",
     "lineupToken": "y1",
-    "descriptionTemplate": "{Team Unique}: The wielder's {STR▼} Infliction +[StateArg1]%. For the current exploration, each kill increases the wielder's Fixed Aliemus recovery at turn end by 2, stacking up to [StateArg2] times. After switching to the {Raging Waves} stance, Temporary Crit. DMG increases by an amount equal to [StateArg1]% of the wielder's Base Crit. DMG, 3-turn cooldown.",
+    "descriptionTemplate": "{Team Unique}: The wielder's {STR▼} Infliction +[StateArg1]%. For the current exploration, each kill increases the wielder's Fixed Aliemus recovery at turn end by 2, stacking up to [StateArg2] {plural:[StateArg2]|time|times}. {Raging Waves Charge}: Temporary Crit. DMG increases by an amount equal to [StateArg1]% of the wielder's Base Crit. DMG.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -6567,6 +6867,7 @@
     },
     "lore": "If wishes could truly come true, Pontos would wish for farewells to announce themselves before they arrived.\nHis parents vanished without a trace. On a quiet afternoon, his sister Leisha hired a rickshaw, which later brought them to a long iron behemoth reeking of diesel, rattling and roaring, until it spat him out at a seaside town.\nLeisha never breathed a single word about their parents' whereabouts. After a fierce argument, he stormed off, rushing into the harbor thick with the stench of brine and fish.\nThe sea folk, with unnaturally wide-set eyes, were peddling bizarre fish dredged from the abyss—depths no human strength could ever reach.\n\"Hey, stay back. Those fish might be cursed, just like the creatures that caught them,\" a passerby warned in a hushed tone.\nNo one wanted to see this handsome, newly arrived young man get mixed up in trouble.\nHe offered his habitual easygoing smile, but his gaze was irresistibly drawn to a dark, decaying lure. Right beneath it lay a gaping maw bristling with sharp teeth, ugly and contorted, curving inward in savage disarray. A phantom voice murmured from the depths of his mind, recounting the life of this dead creature.\n<Italic:Down in the lightless deep, it lured, plundered, and stopped at nothing. Its body was a fortress, a living cage, trapping its offspring, its lovers, its enemies, and its prey.>\n<Italic:All the beautiful things in its life were meant to be fleeting, but it held them all fast. It made its own body their vessel, fusing them in an inseparable, eternal embrace.>\nPontos gave his head a sharp shake, looking around in terror amidst a sharp, ringing noise in his ears.\nThe voice receded like a tide. He dismissed the whole episode as a fleeting delusion, silently mocking his own frayed nerves.\nAnd so, entirely unaware, he began his descent into his preordained fate.",
     "searchTags": [
+      "STR Down",
       "Aliemus",
       "Crit DMG"
     ],
@@ -6617,7 +6918,6 @@
     },
     "lore": "Since the day of its birth, It had been trapped in eternal hunger.\nCarcasses of stars cracked between Its teeth; the wreckage of civilizations rotted in Its belly. Its hunger was a curse older than time itself. Again and again It devoured power, driving Its slaves through endless games of power and desire—yet never once did It understand what Its own existence meant.\nUntil the warrior named Lotan came before It.\n\"Leviathan.\"\nIt could not remember the last time Its name had been spoken. Kneeling kings dared not utter it; mad priests could only veil it in hymns.\nBut she spoke It with ease—as if hailing a long-awaited rival.\n\"Your turn.\"\nIt had existed for twelve thousand years. Through that vast eternity, planets were sustenance, living beings mere ants, and even the mightiest warriors no more than fleeting amusements. Nothing had ever sated it. Nothing had ever made it afraid.\nUntil today.\nThis mortal, this warrior, raised her greatblade and struck like a storm.\nThe blade tore through its scales. In its ears echoed the roar of Its birth from the chaos. Its wrath sundered celestial bodies; Its hunger swallowed nebulae whole.\nThe blade severed its claws. It remembered—the goddess in the white veil, who had come before It and torn Its power from Its will.\nAnd the instant the blade pierced Its heart, Leviathan laughed.\nTwelve millennia. Its lost will had finally returned to It—to shatter, conquer, and devour It. Now she would lead It onward, across every domain and into the farther reaches of the cosmos, to conquer every power that dared stand in their way.\nOn that day, the ancient Beast of Chaos was reborn. In the instant It returned to her, It finally understood: both of them had been born of one thing alone—pure, absolute strength.\nStrength itself was the only meaning there had ever been.",
     "searchTags": [
-      "Aliemus",
       "Strike",
       "Crit DMG"
     ],
@@ -6643,7 +6943,7 @@
     "ownerAwakenerId": "awakener-0059",
     "ownerAwakenerName": "Lotan: Cetarchon",
     "lineupToken": "y6",
-    "descriptionTemplate": "{Team Unique}: The wielder's \"Strike\" Crit. DMG +[StateArg1]%.",
+    "descriptionTemplate": "{Team Unique}: The wielder's \"Strike\" Crit. DMG +[StateArg1]%. If equipped by Lotan: Cetarchon, Affinity gained from successful investigations increases by [StateArg2]%. This Affinity bonus doubles during \"Leviathan's Game\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -6652,6 +6952,16 @@
           "30",
           "40",
           "50"
+        ],
+        "suffix": "%"
+      },
+      "StateArg2": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -6681,7 +6991,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "REALM_MASTERY",
     "lineupToken": "y5",
-    "descriptionTemplate": "{Team Unique}: At the start of exploration, add 1 {derived:Mortal Sojourn} to the deck.\n{Mortal Sojourn} (Costs 0 Arithmetica): Inflict Fixed {Corrosion} on all enemies equal to [StateArg1]% of the wielder's ATK plus [Float:StateArg4]% of their Max HP. Then, apply {Perception Warp} to the Command Cards of all other Awakeners on the field, and shuffle 1 {derived:Falling Upward} into the Draw Pile. {Retain}. {Exhaust}",
+    "descriptionTemplate": "{Team Unique}: At the start of exploration, add 1 {derived:Mortal Sojourn} to the deck.\n{Mortal Sojourn} (Costs 0 Arithmetica): Inflict Fixed {Corrosion} on all enemies equal to [StateArg1]% of the wielder's ATK plus [Float:StateArg4]% of the target's Max HP. Then, apply {Perception Warp} to the Command Cards of all other Awakeners on the field, and shuffle 1 {derived:Falling Upward} into the Draw Pile. {Retain}. {Exhaust}",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -6724,7 +7034,11 @@
     "lore": "In the long eons of her vigil, Tawil once set foot upon a mortal realm.\nUnseen, she walked the fringes of the mortal world, quietly observing the deeds of every living thing.\n\nOn an ordinary nightfall, a dense sea of lights in the city's outskirts caught her eye.\nStage settings, songs and dances, vendors hawking pastries, children frolicking, idlers raising cups in hearty toasts. It was the very breath of life, a fleeting moment of respite.\nEnchanted, she could not help but take mortal form.\n\n\"Greetings. One sugar painting, please.\"\n\"Right away, miss. What shall I draw for you?\"\nTawil tilted her head gently. She only remembered to offer the unclaimed coins she had chanced upon, forgetting entirely that she could voice a wish of her own.\n\"If you can't decide, how about I draw one in your likeness? You're as beautiful as a goddess.\"\nTawil smiled and nodded. The vendor called out cheerfully, raised a ladle of melted sugar and began to paint.\n\n<Italic:Drip. Drip.>\nWhat fell upon the stone slab was not honey-colored syrup.\nBut rain—black rain.\nBlack ichor dripped from an unfathomable height, melting open a horrific rift across the sky.\n\nThen, Tawil began to fall upward.\nIt was the world that was sinking. The vendor's smile froze in her memory, then drowned along with all else in the black ocean. All reduced to a mere speck among countless dead stars, fading into a past forever beyond her reach.\nThis was the upheaval she had caused, and the retribution she was meant to bear.\nShe gazed into the distance, silent and still. She simply kept falling upward.\nFor this was the place she was meant to guard—the Silver Gate that \"transcends time and space\".\nHere she would keep watch, for all eternity.",
     "isMythic": true,
     "isNWheel": false,
-    "hasCombatEffect": true
+    "hasCombatEffect": true,
+    "searchTags": [
+      "Corrosion",
+      "Aliemus"
+    ]
   },
   "wheel-0175": {
     "schemaVersion": 3,
@@ -6744,7 +7058,7 @@
     "ownerAwakenerId": "awakener-0060",
     "ownerAwakenerName": "Caraboo",
     "lineupToken": "yi",
-    "descriptionTemplate": "{Team Unique}: The wielder's Exalt generates +[StateArg1]% Base Shield. After the wielder plays a Command Card that inflicts {Weakness}, their next Command Card generates +[StateArg1]% Base Shield. Upon using {Crimson Furnace}, draw the wielder's Skill Card with the highest Arithmetica Cost and {Embryo Fusion} +[StateArg1]. 3-turn cooldown.",
+    "descriptionTemplate": "{Team Unique}: The wielder's Exalt generates +[StateArg1]% Base Shield. After the wielder plays a Command Card that inflicts {Weakness}, their next Command Card generates +[StateArg1]% Base Shield. {Furnace Charge}: draw the wielder's Skill Card with the highest Arithmetica Cost and {Embryo Fusion} +[StateArg1].",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -6785,7 +7099,7 @@
     "ownerAwakenerId": "awakener-0060",
     "ownerAwakenerName": "Caraboo",
     "lineupToken": "yv",
-    "descriptionTemplate": "{Team Unique}: After the wielder plays a Command Card that inflicts {Weakness}, their next Command Card Base Shield +[StateArg1]%.",
+    "descriptionTemplate": "{Team Unique}: After the wielder plays a Command Card that inflicts {Weakness}, their next Command Card Base Shield +[StateArg1]%. If equipped by Caraboo, Affinity gained from successful investigations increases by [StateArg2]%. This Affinity bonus doubles during \"New Moon and Deep Snow\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -6794,6 +7108,16 @@
           "28",
           "34",
           "40"
+        ],
+        "suffix": "%"
+      },
+      "StateArg2": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -6823,7 +7147,7 @@
     "realm": "NEUTRAL",
     "mainstatKey": "SIGIL_YIELD",
     "lineupToken": "y0",
-    "descriptionTemplate": "{Team Unique}: At the start of exploration, add 1 {Soul Synchronization} to your deck.\n{derived:Soul Synchronization} (0 Arithmetica Cost): Gain 1 Arithmetica when played.\n{Retain}: While in hand, this card accumulates Fixed HP Recovery (equal to [StateArg1]% of the wielder's CON) and [StateArg2] Fixed Aliemus per turn. If the wielder takes fatal damage, this card prevents their death, releases all stored HP and Aliemus to them, and is then {Destroyed}.",
+    "descriptionTemplate": "{Team Unique}: At the start of exploration, add 1 {derived:Soul Synchronization} to your deck.\n{derived:Soul Synchronization} (0 Arithmetica Cost): Gain 1 Arithmetica when played.\n{Retain}: While in hand, this card accumulates Fixed HP Recovery (equal to [StateArg1]% of the wielder's CON) and [StateArg2] Fixed Aliemus per turn. If the wielder takes fatal damage, this card prevents their death, releases all stored HP and Aliemus to them, and is then {Destroyed}.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -6857,7 +7181,8 @@
     "lore": "The laboratory stood empty, its precision instruments arranged in perfect order. Only the countless cables broke the stillness, crisscrossing like coiled serpents, slithering along the floor and dangling from the ceiling.\n\nThe signals of thought flowed like an invisible river, but the Genius had long grown accustomed to navigating such currents. The brain was their wellspring; from there they streamed through mechanical conduits and pooled, at last, within this newly wrought vessel.\n\nAs consciousness passed through the channels, long-buried memories surfaced along with it. Family. Mythag. Experiments left unfinished. In that hazy moment, the Genius recalled a time many years ago, when she had not yet shed the shackles of her original flesh. There had been a certain idle student who used to circle her with great interest, eyes bright with the light of curiosity.\n\n\"Do you think an artificial body can house a true soul?\"\n\nMortals were forever imagining things far beyond the reach of their sight. It was a vulgar question. But as a teacher, she had offered a few words in reply, though she did not so much as lift her eyes.\n\n\"Is your own body not, in its way, a manufactured thing? The workings of the heart, the limbs, the five senses—how do they truly differ from a machine?\"\n\n\"Enough. Rather than wasting your time on such wandering thoughts, put in the effort to sharpen that rusting brain of yours. Otherwise, that blood-coursing flesh of yours will only prove more useless still.\"\n\nNow the one who had asked the question was long since buried beneath the sands of time, gone from the world. Only the brain vat that carried her intellect remained, thinking still, and thinking on forever.\n\nWhat the world called a soul was nothing more than the electrochemical activity woven together by some 86 billion neurons. Flesh or machine, the difference in raw material could not change the essential truth: they were only vessels.\n\nYes, mortals were powerless. But she, being a Genius, could do it, and had already done it. Only in this way could the truths of the world be unveiled, could the summit of knowledge be reached.\n\nSight was only light passing through the eye, gathering at last into an image upon the retina.\n\nSmell was only molecules of scent binding to their receptors, tracing chemical pathways across the nerves.\n\nHearing was only sound waves transduced within the cochlea, converted into electrical signals sent upward to the cortex.\n\nThe chamber where the doll now stood was very dim. The faint light wavered, too weak even to cast a shadow. Her eyes were half closed, for she knew that even were she to open them, the scene reflected there would be as it always was, unchanging.\n\nThe room had been swept clean of every speck of dust. The fluids in their jars and vials were sealed tightly away. The body had no need to breathe, still less to draw in this scentless air for the sake of testing its senses.\n\nOnly a single cold, mechanical chime echoed through the empty laboratory:\n\n\"Consciousness synchronization complete. Body activation confirmed.\"\n\nThat was enough.\n\nIt was an inorganic voice, and yet it sounded almost familiar, as though it anchored her to the reality of the material world. Or perhaps it was simply reminding her, in its plain and simple way, that her brief moment of rest was over, and that it was time once again to give herself over to a new round of research.",
     "searchTags": [
       "Arithmetica",
-      "Heal"
+      "Heal",
+      "Aliemus"
     ],
     "isMythic": true,
     "isNWheel": false,
@@ -6942,7 +7267,7 @@
     "ownerAwakenerId": "awakener-0061",
     "ownerAwakenerName": "Ogier: Oathbound",
     "lineupToken": "zb",
-    "descriptionTemplate": "{Team Unique}: The wielder's \"Exalt\" generates +[StateArg1]% Base Shield and Fixed {STR}.",
+    "descriptionTemplate": "{Team Unique}: The wielder's \"Exalt\" generates +[StateArg1]% Base Shield and Fixed {STR}. If equipped by Ogier: Oathbound, Affinity gained from successful investigations increases by [StateArg2]%. This Affinity bonus doubles during \"Should Glory Fade\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -6951,6 +7276,16 @@
           "11",
           "13",
           "15"
+        ],
+        "suffix": "%"
+      },
+      "StateArg2": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
         ],
         "suffix": "%"
       }
@@ -6981,7 +7316,6 @@
     "mainstatKey": "CRIT_RATE",
     "lineupToken": "zc",
     "searchTags": [
-      "Draw",
       "Aliemus",
       "Strike"
     ],
@@ -7068,6 +7402,7 @@
     "lore": "Vivian did not belong among these people, and she had known it from an early age. Their minds turned too slowly, and they worried about far too many things. She could probably have managed the whole tangled business of who was related to whom and who wasn't speaking to whom this week, but those were the least, LEAST important things in the world.\n\nEvery so often, a strange idea would bubble up in her head. The world was one enormous cauldron, and everything else was ingredients for a potion. Distill it, and you got honor. Freeze it, and you got history. Give it a good stir, and you got love. And at the very end, after a very long time, what you had brewed was an eternity of bitterness.\n\nWhy else would everything enjoyable be bad for you, and every reward worth having demand more hardship than anyone could imagine?\n\nThe only sweet, dependable thing in the world was sleep, the easiest minimum wage any living creature could earn.\n\nSo when she was chosen by Aequidan's ancient sacred temple, she wasn't the least bit surprised.\n\nShe disliked dealing with people so much that, naturally, she'd be expected to use the Seer's power to cook up misery.\n\nElixir or Poison. Pick a side. Then, once in your life, you may pick the other.\n\n\"It's a once-in-a-lifetime offer, you know.\"\n\nThe Seer gave a gurgling chuckle from the shadows.\n\nShe chose the Elixir.\n\nThe Seer, now obliged to share Their power with her, leapt into her arms, croaking with fury.\n\n\"You tricked me! You two-faced little fraud! With the gloomy streak you keep tucked away, you should've picked poison without a second thought! You were supposed to spend your whole life wandering further and further down forbidden paths, become a witch whose name sent people running, then stumble across the one person who could redeem your soul, be deeply moved, and finally use your once-in-a-lifetime chance to brew an elixir and save them.\"\n\n\"And then I'd tell you the chance was fake, and you'd both die in despair. That's how it was supposed to go!\"\n\n\"So whichever side I picked, I'd only ever have been able to brew poison?\"\n\n\"Of course not. This is a genuine contract. Even I can't break it.\"\n\n\"Then... that means I don't actually get one chance to brew poison either?\"\n\nThe Seer said nothing. Well, the chance was still there. When someone who had spent her whole life brewing elixirs finally decided to distill a single drop of bitterness...\n\nAh, it would be a magnificent poison, for sure.",
     "searchTags": [
       "STR Up",
+      "Corrosion",
       "Heal"
     ],
     "isMythic": false,
@@ -7095,7 +7430,7 @@
     "ownerAwakenerId": "awakener-0062",
     "ownerAwakenerName": "Vivian",
     "lineupToken": "ze",
-    "descriptionTemplate": "{Team Unique}: The wielder's Fixed {Corrosion} effects +[StateArg1]%, and Fixed HP Recovery from Exalt +[StateArg2]%.",
+    "descriptionTemplate": "{Team Unique}: The wielder's Fixed {Corrosion} effects +[StateArg1]%, and Fixed HP Recovery from Exalt +[StateArg2]%. If equipped by Vivian, Affinity gained from successful investigations increases by [StateArg3]%. This Affinity bonus doubles during \"And Then There Were None\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -7116,10 +7451,21 @@
           "15"
         ],
         "suffix": "%"
+      },
+      "StateArg3": {
+        "kind": "scaling",
+        "values": [
+          "10",
+          "15",
+          "20",
+          "25"
+        ],
+        "suffix": "%"
       }
     },
     "lore": "Zvil never liked Vivian. She hated everything about her big sister, from her boring name, to the fact that she'd had the nerve to be born a few years earlier, let alone her utterly detestable two-faced personality.\n\nZvil couldn't understand how she had ended up with a sister like that. Now and then, after a particularly grueling bout of socializing, Zvil would hear Vivian muttering and grumbling behind her bedroom door. But most of the time, Vivian was so very, very kind and gentle to everyone. Everyone except Zvil.\n\n\"Zvil, my darling little sister.\"\n\nVivian plucked her out of the tree hollow with one hand. Zvil thrashed about like a jumping spider that had made some poor life choices and was waving every leg it had in protest. Red-faced with humiliation and rage, she twisted round and shrieked.\n\n\"I'm never going to those boring lessons again! Not one more word! You're the oldest and the cleverest anyway. I'll end up in some tiny fief, living in some shabby tree hollow, spending my whole life eating, playing in the mud, and sleeping. So why not start now?\"\n\n\"You can't throw a tantrum just because you haven't learned as much at your age as I had at mine. And you certainly can't steal my life's ambition.\"\n\nZvil's eyes went very wide.\n\n\"Hiding in a tree hollow is MY plan. You've been fascinated by tax decrees and laws since you were four. How much of your clothing allowance do you secretly spend on the common folk every year? You truly love them. I truly can't stand them.\"\n\n\"And don't think I'll play favorites. If my siblings want that ridiculously heavy crown... every one of you will have just as many books to chew through and just as much misery to suffer.\"\n\n\"But I'll do everything I can. I'll teach you everything I know. I'll protect you and help you, right up until the day Mother and Father need one of you on that throne, and the best of you is ready for it.\"\n\n\"And when that day comes, I'll dash into my tree hollow, happy as anything, without stopping for a single second, and I will never come out again. You lot will leave everything I need at the entrance on a regular schedule, and then clear off as far as you possibly can.\"\n\n...\n\nMany years later, far from her homeland, Zvil and her people built a small new country that appears in no book anywhere.\n\nSometimes, on autumn afternoons, she would stare at a tree hollow and drift away into thought.\n\nShe always felt she had forgotten something. Of course she had. That black power had made everyone forget that country, and everyone who had stayed behind in that palace.\n\nShe had forgotten a princess named Vivian.\n\nVivian was the worst princess in the world. She was clever, elegant, and gracious.\n\nVivian was the best princess in the world. She was rude, lazy, and did whatever she pleased.\n\nVivian boiled herself down into a pot of soup.",
     "searchTags": [
+      "Corrosion",
       "Heal"
     ],
     "isMythic": false,
@@ -7169,7 +7515,10 @@
     "lore": "Rain and night had wrapped themselves around the city of Londinium. A perfectly ordinary detective from the very bottom rung of the ladder knocked on the door of this room. He had been sent to investigate a suspect, yet in the blink of an eye, he found himself already sitting at the table.\n\nThe dim yellow lamp cast the shadow of an insect onto the wall, its feelers trembling.\n\n\"You know, Doctor, I didn't even want this assignment... but I came anyway. For myself, not for anyone else, damn them all... Yes, that must be it!\"\n\nGlittering dust drifted down through the lamplight like crumbs of a soul, or crumbs of a biscuit that had been dunked in far too much sugar.\n\n\"My boss told me this job would be easy—that pig! He always says that. Last time he said it, my partner died. The time before that, I got two ribs broken!\"\n\nThe butterfly fluttered up and down, dancing, because it longed to confess, longed to let go, longed to be free.\n\n\"Ha! I've interrogated so many suspects who swore they had their reasons. They complained to me, shouted at me, begged me to understand, but who understands my suffering? Doctor, I know you can work wonders. Please, just listen to me a little longer...\"\n\n<Italic:Snap.> Just as the butterfly reached the top of its flight, an invisible blade pierced its wings and made it eternal, frozen at its most beautiful moment. Titled <Italic:A Certain Man's Suffering>, it was a rare piece of art no collector would miss.\n\nClementine simply smiled and listened. The patient, who was still talking and showed no sign of stopping, had no idea that every thought buried deep in his heart, along with a few he had never actually had, was being squeezed out of him down to the very last drop.\n\nNor did he know that his twisted face and his dreadful howl were, at that very moment, being frozen in place, for the person across the table to admire and savor again and again.\n\n...\n\n\"What a delightful session. If any of your colleagues have similar troubles, do send them my way.\"\n\nThat day, Clementine's psychology practice gained a new and rather special butterfly specimen. It would not be the last. The lovingly crafted display cabinet still had plenty of room, enough for more, and more, and more...\n\nThe hunter sat at the table, eyes half-closed and contented. She meant to savor this particular pain for a good long while. She never had to lure anyone. People always delivered their honey-sweet feelings to her in person, and quite often forgot why they had come in the first place.\n\nThe rain kept falling, covering up a great many sounds that shouldn't have been there. But the crisp crack of an insect breaking out of its cocoon, and the hum that called out to chaos, always arrived right on time, weaving together high above the city into a symphony that belonged to her and her kind alone. Every specimen was a song about suffering.",
     "isMythic": true,
     "isNWheel": false,
-    "hasCombatEffect": true
+    "hasCombatEffect": true,
+    "searchTags": [
+      "Discover"
+    ]
   },
   "wheel-0184": {
     "schemaVersion": 3,
@@ -7191,10 +7540,9 @@
     "mainstatKey": "REALM_MASTERY",
     "lineupToken": "zi",
     "searchTags": [
-      "Draw",
       "Sigil Gain"
     ],
-    "descriptionTemplate": "{Team Unique}: After an exploration begins, gain [StateArg1] Black Sigils and generate 1 {derived:Next Time It Rains} to add to your deck.",
+    "descriptionTemplate": "{Team Unique}: After an exploration begins, gain [StateArg1] {plural:[StateArg1]|Black Sigil|Black Sigils} and generate 1 {derived:Next Time It Rains} to add to your deck.",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -7267,6 +7615,7 @@
     },
     "lore": "On the first night He could not sleep, the Godking sat upon His throne and looked down upon Lemuria for a long, long while. \nThe stars turned with the hours, rising at dusk and fading at dawn. \nAcross the land of dreams His people crawled upon the earth, and did not know they were watched. \nO King, who longed above all things to rest, yet never once looked away. \nOf such nights, thousands upon thousands more were still to come.\n\nOn the hundred and first night He could not sleep, the Godking sat upon His throne, holding His weary body upright by will alone. \nThe first of the faithful to make the long journey came before Him and laid stelae of stone at His feet, carved edge to edge with writing. \nThe record of a kingdom long gone—and in it, perhaps, the answer that would let Him close His eyes. \nThe King read the lost words, stele after stele, until the stone had worn to dust under His hands. \n\nNew stelae were brought. Those wore away in their turn. The dust lay in the courts of Lemuria, and no one swept it.\nOn the thousand and first night He could not sleep, the Godking sat upon His throne, His hollow eyes cast down. \nHe no longer hoped for dawn, for every dawn led only to another dawn. \nThe blue stone of the throne had worn to the shape of Him. \nHis one comfort was the living souls who wandered through the dream below: \n\nevery hour He kept His eyes open, they struggled on, searching for some way to endure.\nOn the ten thousand and first night He could not sleep, the Godking sat upon His throne and, softly, blinked. \nIn the dark of that one blink, the dream broke loose and took Him. \nThe heavens fell. The crown shattered. \nAll the days and nights He had kept His watch, thousands upon thousands of them, were undone in a breath. \nO King who may not sleep, Your penance must begin again. \nBefore the new dawn, gather every Silver Core drowned in the black sea. With such nights, reforge the Divine Realm of Your sleepless wish.",
     "searchTags": [
+      "Fixed DMG",
       "Arithmetica"
     ],
     "isMythic": false,
@@ -7294,7 +7643,7 @@
     "ownerAwakenerId": "awakener-0063",
     "ownerAwakenerName": "Tulu: Godking",
     "lineupToken": "zg",
-    "descriptionTemplate": "The Effect of Command Tentacles is increased by [StateArg1]%. The DMG multiplier of Tentacles' automatic attacks is increased by [StateArg2]%. If the wielder is \"Tulu: Godking\" their Affinity gained from investigations is increased by [StateArg3]%. This Affinity bonus doubles during \"To the Other Shore\".",
+    "descriptionTemplate": "The effect of Command Tentacles is increased by [StateArg1]%. The DMG multiplier of Tentacles' automatic attacks is increased by [StateArg2]%. If the wielder is \"Tulu: Godking\" their Affinity gained from successful investigations is increased by [StateArg3]%. This Affinity bonus doubles during \"To the Other Shore\".",
     "descriptionArgs": {
       "StateArg1": {
         "kind": "scaling",
@@ -7376,6 +7725,7 @@
     },
     "lore": "What shape does time take? No one has ever seen it. Perhaps time is a spiral, yearning to return to its origin, yearning to reach its end, forever wandering between the two, searching for a path to the other side. \n\nWhen the hand reaches the next mark, bygone days surge away like flowing water, and all love and hate dissolve into the current. \n\nOne day in the future, we too shall dissolve into the eternal cycle. Yet before that moment arrives—we still harbor Hope, until we reach the other shore.",
     "searchTags": [
+      "Keyflare",
       "Crit DMG"
     ],
     "isMythic": true,

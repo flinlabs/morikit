@@ -421,18 +421,18 @@ interface RealmRewriteRule {
 const REALM_REWRITE_NOTES: Record<RealmRewrite, RealmRewriteRule> = {
   PROPAGATION_CARO: {
     note:
-      'Propagation: Caro active. The first-Devour shield and STR are replaced by Propagation Fiesta stacks, and the Embryo Fusion threshold rises. The team loses standard Devour sustain, and Embryo-count scalers (Sorel) gain less.',
+      'Propagation: Caro active. The team gains 50% DMG Amplification and 10% Max HP. Every Awakener gains Crimson Frenzy stacks that strengthen their next Exalt, and Crimson Furnace stores lost HP to inflict Corrosion.',
   },
   DIVINE_AEQUOR: {
     note:
-      'Benthos: Aequor (Divine Aequor) active. Stances become stronger Benthos versions on a 3-turn cooldown, and Realm Mastery counts as Benthos: Aequor Mastery.',
+      'Benthos: Aequor active. The team gains 50% DMG Amplification, base Tentacle DMG becomes 5% of the team\'s Max HP, and stances become Benthos stances that spend charges.',
   },
   SINGULARITY_ULTRA: {
-    note: 'Singularity: Ultra active. The realm\'s base rules are replaced for the whole team.',
+    note: 'Singularity: Ultra active. The team gains 50% DMG Amplification, and Command Cards gain Singularity Beacon stacks that increase their effects.',
   },
   PRIMORDIA_CHAOS: {
     note:
-      'Primordia: Chaos active. The team starts with 2000 Keyflare, and every Awakener\'s Keyflare Regen is set to the team average, so raise the whole team\'s Keyflare Regen instead of one unit\'s.',
+      'Primordia: Chaos active. The team starts with 2000 Keyflare, the first Gnosis Rouse each turn unleashes the Posse, and every Awakener\'s Keyflare Regen is set to the team average, so raise the whole team\'s Keyflare Regen instead of one unit\'s.',
     wantsPureRealm: true,
     mixedNote:
       'Primordia: Chaos halves both the team DMG Amplification bonus and the Primordia: Chaos Mastery scaling off an all-Chaos lineup, and Indivisible Realm disables their realm\'s Pure Realm / Double Realm Mastery / Double DMG Amplification effects.',

@@ -373,7 +373,9 @@
     "viabilityFloor": "E0",
     "enlightenBreakpoints": [
       "E2",
-      "OE"
+      "E3",
+      "OE",
+      "AA"
     ],
     "keySkillSlots": [],
     "keyTalents": [],
@@ -784,9 +786,7 @@
       "awakener-0027",
       "awakener-0047",
       "awakener-0022",
-      "awakener-0056",
-      "awakener-0059",
-      "awakener-0048"
+      "awakener-0056"
     ],
     "conflictsWith": [],
     "viabilityFloor": "E2",
@@ -874,7 +874,7 @@
     ],
     "isDivineRealm": false,
     "tier": "B",
-    "notes": "Arithmetica printer and card copyist — draws cards, copies card effects, and banks +2 Arithmetica per turn on Rouse. Enables near-infinite combo turns; wants teammates that play many cards.",
+    "notes": "Card draw and Arithmetica support, and the key to the posse Symphony Fourth, which provides +2 cards and Arithmetica and adapts to Command Card teams. Sets up DPS who play many cards in one turn, like Tawil and GLotan, and makes GOgier's Sin-Stained Spear take effect twice to inflict and trigger Corrosion. In Faded Legacy he can loop Memory Rondo for near-infinite combo turns. OE applies Rondino to two cards.",
     "contentNotes": {
       "arc1": "Sets up near-infinite combo turns",
       "arc2": "Falls off due to the per-turn card soft cap"
@@ -977,7 +977,8 @@
       "awakener-0053",
       "awakener-0056",
       "awakener-0062",
-      "awakener-0024"
+      "awakener-0024",
+      "awakener-0040"
     ],
     "conflictsWith": [],
     "viabilityFloor": "E0",
@@ -995,7 +996,7 @@
     ],
     "isDivineRealm": false,
     "tier": "B",
-    "notes": "Multihit crit-buff support — her Exalt and Rouse generate buckets of Crit DMG and Crit Rate for any crit DPS, and her AOE hits pop barriers / tank Chains of Resentment. Can main-DPS but needs high levels or STR buffs versus endgame bosses."
+    "notes": "Multihit DPS and Crit buff support. As a support, her Exalt and Rouse provide large Crit Rate and Crit DMG for any crit DPS, and her 0-cost Exalt cards help trigger Arachne's Pursuits. As a DPS she deals low base damage but scales hard with STR and damage buffs, giving her one of the highest burst ceilings. At low difficulty she wants Corrosion from Vivian, Castor or Saya. At higher difficulty she wants STR from Pickman or Clementine, and Vivian or Arachne for damage multipliers."
   },
   "awakener-0026": {
     "id": "awakener-0026",
@@ -1282,7 +1283,9 @@
       "awakener-0022",
       "awakener-0062",
       "awakener-0042",
-      "awakener-0007"
+      "awakener-0007",
+      "awakener-0048",
+      "awakener-0059"
     ],
     "conflictsWith": [],
     "viabilityFloor": "E2",
@@ -1296,10 +1299,12 @@
       "Strike"
     ],
     "keyTalents": [],
-    "recommendedPosses": [],
+    "recommendedPosses": [
+      "posse-0046"
+    ],
     "isDivineRealm": false,
     "tier": "S",
-    "notes": "Death-defying glass-cannon carry — one of the highest-damage units in the game; melts story with Exalt + Mortal Blast combos. Needs E3 for full damage and loves a Death-Resistance team (her E1 stacks buffs each time DR triggers).",
+    "notes": "Strike combo DPS. Her Exalt, Shining Tornado, adds bonus damage to every Awakener's Strikes that turn, and every 2 Strikes trigger her Pursuit, Dramatic Encounter, which stacks a temporary damage buff when Roused. Play other Awakeners' cards first and finish with Mortal Blast and Shining Crush. Her Rouse generates a Fleeting Mortal Blast to Retain for the burst turn. At E1, each Death Resistance trigger gives her Crit DMG based on her Death Resistance, so an invested Mouchette can stack large Crit DMG early in a boss fight. One of the simplest high-damage carries for new players.",
     "anchorPosse": "posse-0046",
     "keyPairings": [
       {
@@ -1804,7 +1809,8 @@
       "awakener-0028",
       "awakener-0009",
       "awakener-0035",
-      "awakener-0063"
+      "awakener-0063",
+      "awakener-0062"
     ],
     "conflictsWith": [],
     "viabilityFloor": "E0",
@@ -1873,10 +1879,10 @@
     ],
     "keyTalents": [],
     "recommendedPosses": [
+      "posse-0029",
       "posse-0004",
       "posse-0025",
-      "posse-0022",
-      "posse-0029"
+      "posse-0022"
     ],
     "isDivineRealm": false,
     "tier": "A",
@@ -2183,7 +2189,8 @@
       "awakener-0018",
       "awakener-0035",
       "awakener-0060",
-      "awakener-0057"
+      "awakener-0057",
+      "awakener-0044"
     ],
     "conflictsWith": [],
     "viabilityFloor": "E0",
@@ -2201,7 +2208,7 @@
     ],
     "isDivineRealm": true,
     "tier": "S",
-    "notes": "Ramping artillery cannon — builds Vortex Reload (via Reload! and her posse) then unloads a huge AOE Exalt that, at E3 with her wheel, one-shots endgame bosses; also boosts Tentacle DMG and Tranquil Sea shields. Requires her posse Drowned Innocence, Reload! skill levels and Soulforge; likes defensive teammates who stall while she sets up.",
+    "notes": "Stall DPS who deals damage every turn with her Pursuit, Vortex Shell, which triggers whenever you use her posse Drowned Innocence. After Reload!, Vortex Reload makes the Pursuit also trigger when a teammate uses an Exalt. Vortex Shell's damage depends only on her level, Reload! skill level and Soulforge level. At E1 it also deals a percentage of the enemy's Max HP, scaling with Realm Mastery, which makes her strong in high-difficulty content. Her Exalt, Abyssal Vortex Cannon, is a charged AOE hit for mob fights and for removing Fortress. Fits stall teams with Murphy, Celeste, Caraboo or Salvador, and pairs with E3 Saya at higher difficulty. OE makes her next five Pursuits trigger twice.",
     "anchorPosse": "posse-0049",
     "keyPairings": [
       {
@@ -2228,7 +2235,6 @@
     "synergizesWith": [
       "awakener-0012",
       "awakener-0033",
-      "awakener-0008",
       "awakener-0025",
       "awakener-0018",
       "awakener-0020",
@@ -2238,12 +2244,13 @@
       "awakener-0053",
       "awakener-0022",
       "awakener-0027",
-      "awakener-0007"
+      "awakener-0007",
+      "awakener-0019",
+      "awakener-0061"
     ],
     "conflictsWith": [],
     "viabilityFloor": "E0",
     "enlightenBreakpoints": [
-      "E2",
       "E3"
     ],
     "keySkillSlots": [],
@@ -2255,7 +2262,7 @@
     ],
     "isDivineRealm": true,
     "tier": "S",
-    "notes": "Damage amplifier and harbinger of doom — her Rouse and Pursuit multiply the team's command cards, with big DMG-Amp buffs and shields. Final Verdict out-damages many DPS while ignoring shields and invulnerability, trivializing many boss mechanics; best supporting a card-rich DPS but can solo many fights.",
+    "notes": "Support who provides Shields, boosts Command Cards and grants large DMG Amplification. Eternal Weave inflicts Final Verdict, which kills through Shields and damage reduction, and adds Guiding Strings to generate Weaver stacks. Using her Exalt during an Ultra Round or after Annihilation triggers Singularity Warp: each teammate Command Card then spends Weaver to trigger her Pursuit, Infinite Threads, which inflicts Final Verdict and generates temporary Singularity Prism stacks. Her Rouse lets Annihilation take any card from Ultra Space and play it twice. At E3 her Exalt and five Pursuits give +100% Final DMG and over 130% temporary DMG Amplification. At low difficulty, Final Verdict alone can carry fights.",
     "anchorPosse": "posse-0050",
     "leapPriority": "high",
     "leapNote": "Triggers Singularity: Ultra — command cards are buffed, Ultra Round extends the current turn instead of starting a new one, and Annihilation puts the leftmost Ultra-Space card into hand on a 3-turn cooldown.",
@@ -2306,7 +2313,9 @@
     ],
     "viabilityFloor": "E0",
     "enlightenBreakpoints": [
-      "E1"
+      "E1",
+      "E3",
+      "OE"
     ],
     "keySkillSlots": [],
     "keyTalents": [
@@ -2318,7 +2327,7 @@
     ],
     "isDivineRealm": true,
     "tier": "S",
-    "notes": "Divine Caro corrosion nuker and discard-centric setup artist. Viscera Blossoms applies massive Corrosion (≈4x damage multiplier) enabling even weak DPS to clear; she funnels Aliemus and seeds 0-cost card copies whose goo cleans up on discard, making her a natural fit for discard comps. Pairs best with carries that don't rely on specific cards. Exalt costs 200 Aliemus — wants Madness Omen and Aliemus batteries.",
+    "notes": "Corrosion support built around one card, Viscera Blossoms, a 0-cost card that inflicts enough Corrosion to multiply your DPS's damage about 4×. It also discards and draws, which helps trigger Aftershock, so she works best with DPS that don't rely on cards in hand, like Vortice, Sanga and Jenkin. She can also generate a big Shield and copies of teammates' cards, and her OE makes those copies trigger twice. At E1, Sigil Yield increases the Corrosion she inflicts, and it is the only stat worth building on her.",
     "keyPairings": [
       {
         "partnerId": "awakener-0046",
@@ -2641,7 +2650,8 @@
       "awakener-0001",
       "awakener-0029",
       "awakener-0025",
-      "awakener-0027"
+      "awakener-0027",
+      "awakener-0014"
     ],
     "conflictsWith": [],
     "viabilityFloor": "E0",

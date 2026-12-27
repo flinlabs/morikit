@@ -212,8 +212,9 @@ export function segmentTemplate(
       //   {derived:derived.vivian.cauldron|Cauldron}  id|label -> keyword "Cauldron"
       //   {overlay:Ultra Space}                  tooltip ref    -> keyword "Ultra Space"
       //   {ordinal:3rd}                          plain text     -> "3rd"
+      //   {skill:skill.jenkins.get-em-brown|Get 'em, Brown!}  card ref -> keyword label
       const inner = m[3].slice(1, -1);
-      const dm = /^(derived|overlay|ordinal):([\s\S]*)$/.exec(inner);
+      const dm = /^(derived|overlay|ordinal|skill):([\s\S]*)$/.exec(inner);
       if (dm) {
         const body = dm[2];
         const label = body.includes("|") ? body.slice(body.lastIndexOf("|") + 1) : body;
