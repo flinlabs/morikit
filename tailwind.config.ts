@@ -8,6 +8,11 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      // The families are loaded in app/layout.tsx and named in app/globals.css.
+      fontFamily: {
+        sans: ["var(--font-sans)", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        serif: ["var(--font-serif)", "Georgia", "serif"],
+      },
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",
