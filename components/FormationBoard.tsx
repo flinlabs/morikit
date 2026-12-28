@@ -10,6 +10,7 @@ import { wheelTooltip, covenantTooltip, posseEffectText, wheelFacts } from "@/li
 import { KeywordText } from "@/lib/template";
 import { covenantWants, enlightenText, nextStep } from "@/lib/team-card";
 import { nextSlotAfterPick } from "@/lib/awakener-menu";
+import { realmNotes } from "@/lib/realm-notes";
 import AwakenerMenu from "./AwakenerMenu";
 import BoardDetail, { type BoardDetailWhat } from "./BoardDetail";
 import DetailModal, { type DetailTarget } from "./DetailModal";
@@ -44,6 +45,8 @@ export interface PosseInfo {
   name: string;
   realm?: string;
   effect?: string;
+  /** The Awakener this posse has an extra effect for. */
+  bonusFor?: string;
 }
 
 type DrawerKind = "character" | "wheels" | "covenants" | "posses";
@@ -305,6 +308,8 @@ interface AwkLite {
   keyTalents?: string[];
   isDivineRealm?: boolean;
   isLemurian?: boolean;
+  /** The realm this Awakener turns their own into, such as "Benthos: Aequor". */
+  realmRewrite?: string;
 }
 
 const REALM_NAME: Record<string, string> = {
@@ -1006,6 +1011,14 @@ export default function FormationBoard({
 
   const posse = posseId ? posseMeta?.[posseId] : undefined;
 
+  // What the realms on this board switch on or off, for whoever is on it now.
+  const realmLines = realmNotes(
+    slots
+      .map((id) => (id ? byId[id] : undefined))
+      .filter((a): a is AwkLite => !!a)
+      .map((a) => ({ realm: a.realm, realmRewrite: a.realmRewrite }))
+  );
+
   // The menu floats on the side away from the slot it fills. Four cards sit in
   // a row on a wide screen and two below that; a phone gets a sheet instead.
   const fourInARow = () => window.matchMedia("(min-width: 1280px)").matches;
@@ -1231,20 +1244,34 @@ export default function FormationBoard({
         })}
       </div>
 
-      {/* posse bar — prominent, with its icon */}
-      <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-[var(--border)] pt-3">
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-2">
         <PosseBar
           posseId={posseId}
           info={posse}
+          unlocked={posseId ? !!roster.posses[posseId]?.unlocked : undefined}
           editable={editable}
+          onOpen={() => setOpened({ slotIndex: -1, what: { kind: "posse" } })}
           onEdit={() => setPicker({ kind: "posse" })}
         />
         {realmWarning && (
-          <span className="ml-auto text-xs text-[var(--realm-caro)]">
-            Too many realms. A team can't have more than 2 different realms.
+          <span className="text-[14px] font-semibold text-[var(--warn)]">
+            Too many realms. A team can&rsquo;t have more than 2 different realms.
           </span>
         )}
       </div>
+
+      {realmLines.length > 0 && (
+        <div className="mt-2.5">
+          <h3 className="text-[13px] font-semibold leading-[1.4] text-[var(--text)]">
+            Realm effects on this team
+          </h3>
+          {realmLines.map((text) => (
+            <p key={text} className="mt-0.5 text-[13px] leading-[1.45] text-[var(--text-muted)]">
+              {text}
+            </p>
+          ))}
+        </div>
+      )}
 
       {dp && <ItemDrawer {...dp} />}
 
@@ -1286,6 +1313,37 @@ export default function FormationBoard({
 
       {(() => {
         if (!opened) return null;
+        if (opened.what.kind === "posse") {
+          if (!posseId) return null;
+          return (
+            <BoardDetail
+              what={opened.what}
+              slotIndex={-1}
+              posse={{
+                id: posseId,
+                name: posse?.name ?? "Posse",
+                realm: posse?.realm,
+                bonusFor: posse?.bonusFor,
+              }}
+              editable={editable}
+              onClose={() => setOpened(null)}
+              onChange={() => {
+                setOpened(null);
+                setPicker({ kind: "posse" });
+              }}
+              onFullDetails={() => {
+                setOpened(null);
+                setFull({
+                  kind: "posse",
+                  id: posseId,
+                  name: posse?.name ?? "Posse",
+                  realm: posse?.realm ?? "NEUTRAL",
+                  hasCharacterBonus: !!posse?.bonusFor,
+                });
+              }}
+            />
+          );
+        }
         const i = opened.slotIndex;
         const id = slots[i];
         const awk = id ? byId[id] : undefined;
@@ -1474,60 +1532,80 @@ export default function FormationBoard({
   );
 }
 
-/** The team's equipped posse, shown big with its icon and effect. */
+/* The posse under the four cards: its icon and name. A click shows what it
+   does. With none chosen, a click goes straight to the list. */
 function PosseBar({
   posseId,
   info,
+  unlocked,
   editable,
+  onOpen,
   onEdit,
 }: {
   posseId?: string;
   info?: PosseInfo;
+  /** The player has this posse. */
+  unlocked?: boolean;
   editable?: boolean;
+  onOpen: () => void;
   onEdit: () => void;
 }) {
-  const inner = (
-    <>
-      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-[var(--gold)]/40 bg-[var(--bg-2)]">
-        {posseId ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={`/assets/posses/${posseId}.webp`}
-            alt={info?.name ?? "posse"}
-            loading="lazy"
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-lg text-[var(--gold)]">
-            ❀
-          </div>
-        )}
-      </div>
-      <div className="min-w-0 flex-1 text-left">
-        <div className="font-title text-[12px] uppercase tracking-wider text-[var(--text-dim)]">
-          Posse
-        </div>
-        <div className="truncate text-sm font-medium text-[var(--text)]">
-          {info?.name ?? (editable ? "Tap to equip a posse" : "Not equipped")}
-        </div>
-        {info?.effect && (
-          <p className="mt-0.5 text-[12.5px] leading-snug text-[var(--text-muted)]">
-            {info.effect}
-          </p>
-        )}
-      </div>
-    </>
+  const box =
+    "flex min-h-[64px] min-w-0 items-center gap-3 rounded-lg border border-[var(--border)] bg-[var(--panel)] py-1.5 pl-2 pr-4 text-left";
+  const words = (
+    <span className="min-w-0">
+      <span className="block text-[13px] text-[var(--text-muted)]">Posse</span>
+      <span className="block text-[16px] font-semibold leading-[1.25] text-[var(--text)] [overflow-wrap:anywhere]">
+        {info?.name ?? "No posse"}
+      </span>
+      {posseId && unlocked === false && (
+        <span className="block text-[13px] text-[var(--warn)]">Not unlocked.</span>
+      )}
+    </span>
   );
-  if (!editable) {
-    return <div className="flex min-w-0 flex-1 items-center gap-3">{inner}</div>;
+  const icon = posseId ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`/assets/posses/${posseId}.webp`}
+      alt=""
+      className="h-[52px] w-[52px] flex-none object-contain"
+      onError={(e) => {
+        (e.currentTarget as HTMLImageElement).style.visibility = "hidden";
+      }}
+    />
+  ) : (
+    <span className="h-[52px] w-[52px] flex-none rounded border border-dashed border-[var(--border-bright)]" />
+  );
+  if (posseId) {
+    return (
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`Posse: ${info?.name ?? "Posse"}. Open details`}
+        className={`${box} transition-colors hover:border-[var(--text-muted)]`}
+      >
+        {icon}
+        {words}
+      </button>
+    );
+  }
+  if (editable) {
+    return (
+      <button
+        type="button"
+        onClick={onEdit}
+        aria-label="Choose a posse"
+        className={`${box} transition-colors hover:border-[var(--text-muted)]`}
+      >
+        {icon}
+        {words}
+      </button>
+    );
   }
   return (
-    <button
-      onClick={onEdit}
-      title="Change posse"
-      className="flex min-w-0 flex-1 items-center gap-3 rounded-lg border border-transparent p-1 text-left transition hover:border-[var(--border-bright)]"
-    >
-      {inner}
-    </button>
+    <div className={box}>
+      {icon}
+      {words}
+    </div>
   );
 }

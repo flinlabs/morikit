@@ -1,6 +1,7 @@
 import { getAcquisitionCatalog } from '@/lib/db'
 import { getAwakeners, getWheels, getCovenants, getPosses } from "@/lib/db";
 import RosterBuilder, { type Catalog } from "@/components/RosterBuilder";
+import { rewrittenRealm } from "@/lib/realm-notes";
 
 // The DB is read from disk at request time; render dynamically.
 export const dynamic = "force-dynamic";
@@ -29,6 +30,8 @@ export default function Home() {
       // Behind the one-line "what to do next" on a team card.
       keySkillSlots: a.annotation?.keySkillSlots ?? [],
       keyTalents: a.annotation?.keyTalents ?? [],
+      // The realm this Awakener turns their own into, for the realm effects on a team.
+      realmRewrite: rewrittenRealm(a.talents),
     })),
     wheels: Object.values(wheels).map((w) => ({
       id: w.id,
@@ -45,6 +48,7 @@ export default function Home() {
       name: p.name,
       realm: p.realm,
       hasCharacterBonus: p.hasCharacterBonus,
+      characterBonusFor: p.hasCharacterBonus ? p.characterBonusFor ?? undefined : undefined,
     })),
     // Acquisition items, so the Inventory tab can offer counts and the Meta tab
     // can route each recommendation to something that would actually grant it.

@@ -50,9 +50,6 @@ export default function TeamFormation({
     <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)]/40 p-3 sm:p-4">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h3 className="font-title text-sm text-[var(--gold-bright)]">Team {team.rank}</h3>
-        {team.realmNote && (
-          <span className="text-xs text-[var(--realm-caro)]">{team.realmNote}</span>
-        )}
         {typeof team.score === "number" && (
           <span className="ml-auto">
             <TeamScore

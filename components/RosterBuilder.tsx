@@ -82,10 +82,20 @@ export interface Catalog {
     /** Skills worth leveling first, and talents that matter for them. */
     keySkillSlots?: string[];
     keyTalents?: string[];
+    /** The realm this Awakener turns their own into, such as "Benthos: Aequor". */
+    realmRewrite?: string;
   }[];
   wheels: { id: string; name: string; realm: string; rarity: string; mainstatKey?: string; effect?: string }[];
   covenants: { id: string; name: string; mainstat?: string; effect?: string; effect3?: string }[];
-  posses: { id: string; name: string; realm: string; hasCharacterBonus: boolean; effect?: string }[];
+  posses: {
+    id: string;
+    name: string;
+    realm: string;
+    hasCharacterBonus: boolean;
+    /** The Awakener this posse has an extra effect for. */
+    characterBonusFor?: string;
+    effect?: string;
+  }[];
   /** Acquisition items, for the Selectors mini-inventory. */
   acquisitionItems?: AcquisitionItem[];
 }
@@ -708,7 +718,9 @@ export default function RosterBuilder({
   }, [catalog.covenants]);
   const posseMeta = useMemo(() => {
     const m: Record<string, PosseInfo> = {};
-    for (const p of catalog.posses) m[p.id] = { name: p.name, realm: p.realm, effect: p.effect };
+    for (const p of catalog.posses) {
+      m[p.id] = { name: p.name, realm: p.realm, effect: p.effect, bonusFor: p.characterBonusFor };
+    }
     return m;
   }, [catalog.posses]);
 
@@ -1287,9 +1299,6 @@ export default function RosterBuilder({
           )}
           {openTeam && (
             <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--panel)]/40 p-3 sm:p-4">
-              {openTeam.realmNote && (
-                <p className="mb-2 text-xs text-[var(--realm-caro)]">{openTeam.realmNote}</p>
-              )}
               <TeamNotes team={openTeam} />
               <TeamWarnings team={openTeam} />
             </div>

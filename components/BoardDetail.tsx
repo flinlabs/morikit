@@ -1,7 +1,7 @@
 "use client";
 
-/* What opens when something on a team card is clicked: the wheel, the covenant
-   or the member, said in full. The card stays short, and this is where the
+/* What opens when something on a team board is clicked: a wheel, a covenant,
+   a member or the posse, said in full. The card stays short, and this is where the
    detail lives. Changing the thing is an action in here, so a click on a card
    never swaps anything by itself.
 
@@ -12,14 +12,29 @@ import { createPortal } from "react-dom";
 import { useRosterStore } from "@/lib/store";
 import type { EnlightenSlot } from "@/lib/types";
 import { ScaledText } from "@/lib/template";
-import { covenantSetEffects, wheelFacts, wheelMainstatText } from "@/lib/catalog-client";
+import {
+  covenantSetEffects,
+  posseEffectText,
+  wheelFacts,
+  wheelMainstatText,
+} from "@/lib/catalog-client";
 import { covenantPlan, enlightenText, nextStep } from "@/lib/team-card";
 import type { SlotPlan } from "./FormationBoard";
 
 export type BoardDetailWhat =
   | { kind: "wheel"; wheelIndex: number }
   | { kind: "covenant" }
-  | { kind: "awakener" };
+  | { kind: "awakener" }
+  | { kind: "posse" };
+
+/** The posse on the board, for its details. */
+export interface DetailPosse {
+  id: string;
+  name: string;
+  realm?: string;
+  /** The Awakener this posse has an extra effect for. */
+  bonusFor?: string;
+}
 
 interface Member {
   id: string;
@@ -61,6 +76,7 @@ export default function BoardDetail({
   what,
   slotIndex,
   member,
+  posse,
   plan,
   roleLabel,
   pinned,
@@ -74,7 +90,9 @@ export default function BoardDetail({
 }: {
   what: BoardDetailWhat;
   slotIndex: number;
-  member: Member;
+  /** The member the thing belongs to. Not needed for the posse. */
+  member?: Member;
+  posse?: DetailPosse;
   plan?: SlotPlan;
   /** The member's role on this team, in words. */
   roleLabel?: string;
@@ -109,11 +127,11 @@ export default function BoardDetail({
     };
   }, []);
 
-  const e = roster.awakeners[member.id];
+  const e = member ? roster.awakeners[member.id] : undefined;
   const owned = !!e?.owned;
   const slot = (e?.enlightenSlot as EnlightenSlot) ?? "E0";
-  const roleKey = plan?.roleKey ?? member.roles?.[0];
-  const goal = covenantPlan(member.id, roleKey, slot, !!pureChaos);
+  const roleKey = plan?.roleKey ?? member?.roles?.[0];
+  const goal = member ? covenantPlan(member.id, roleKey, slot, !!pureChaos) : undefined;
 
   const wheelLine = (id: string | undefined) => {
     if (!id) return "none";
@@ -137,7 +155,38 @@ export default function BoardDetail({
   let changeLabel = "";
   let fullLabel = "Full details";
 
-  if (what.kind === "wheel") {
+  if (what.kind === "posse") {
+    if (!posse) return null;
+    const keeper = roster.keeperLevel;
+    // The data ends many effects with a pointer to a scaling table, which is not part of the effect.
+    const effect = posseEffectText(posse.id, keeper)?.replace(/\s*Scaling guide:.*$/, "");
+    // Some posses grow with the Keeper's level. Say which level the numbers are for.
+    const grows = posseEffectText(posse.id, 1) !== posseEffectText(posse.id, 60);
+    const unlocked = !!roster.posses[posse.id]?.unlocked;
+    kicker = "Posse";
+    title = posse.name;
+    art = `/assets/posses/${posse.id}.webp`;
+    artClass = "h-[104px] w-[104px]";
+    changeLabel = "Change posse";
+    facts = (
+      <>
+        {REALM_NAME[posse.realm ?? ""] && <p className={muted}>{REALM_NAME[posse.realm ?? ""]}</p>}
+        {posse.bonusFor && (
+          <p className={`${line} font-semibold text-[var(--gold-bright)]`}>
+            Has a bonus for {posse.bonusFor}.
+          </p>
+        )}
+        {!unlocked && <p className={`${line} font-semibold text-[var(--warn)]`}>Not unlocked.</p>}
+      </>
+    );
+    body = effect ? (
+      <Section title="Effect">
+        <p className={line}>{effect}</p>
+        {grows && <p className={muted}>Shown at Keeper level {keeper}.</p>}
+      </Section>
+    ) : null;
+  } else if (what.kind === "wheel") {
+    if (!member) return null;
     const id = plan?.wheelIds?.[what.wheelIndex];
     if (!id) return null;
     const f = wheelFacts(id);
@@ -182,6 +231,7 @@ export default function BoardDetail({
       </Section>
     ) : null;
   } else if (what.kind === "covenant") {
+    if (!member) return null;
     const id = plan?.covenantId;
     if (!id) return null;
     const fx = covenantSetEffects(id);
@@ -227,6 +277,7 @@ export default function BoardDetail({
       </>
     );
   } else {
+    if (!member) return null;
     const sk = e?.skillLevels;
     const tal = e?.talentLevels;
     const next = nextStep({
