@@ -10,6 +10,7 @@ import {
   covenantRoles,
   slotGoals,
   statTiers,
+  substatGoals,
   type CovenantRole,
 } from './covenant-goals'
 import { SUBSTAT_LABEL, type SubstatKey } from './substats'
@@ -321,3 +322,213 @@ export function enteredText(cards: PieceCard[]): string {
 export const SUB_OPTIONS: { value: SubstatKey; label: string }[] = (
   Object.keys(SUBSTAT_LABEL) as SubstatKey[]
 ).map((value) => ({ value, label: SUBSTAT_LABEL[value] }))
+
+/* ---- Advice for each piece ------------------------------------------------ */
+
+/** A sub attribute at this level or above is a roll worth locking. */
+export const KEEP_LEVEL = 4
+
+export type LineVerdict = 'keep' | 'low' | 'reroll' | 'optional'
+export type PieceKind = 'empty' | 'replace' | 'subs' | 'level' | 'reroll' | 'done'
+
+const LINE_TEXT: Record<LineVerdict, string> = {
+  keep: 'Keep',
+  low: 'Low roll',
+  reroll: 'Reroll',
+  optional: 'All-Chaos teams only',
+}
+
+export interface PieceAdvice {
+  slot: CovenantPiece['slot']
+  roman: string
+  /** The first thing this piece needs. */
+  kind: PieceKind
+  /** "Replace", "Add sub attributes", "Raise to +12", "Reroll 2 lines", "Done". Empty for an empty position. */
+  text: string
+  /** How the main attribute suits the build. Empty for an empty position. */
+  main: 'good' | 'works' | 'replace' | ''
+  /** A sentence when the main attribute is not the best one here. */
+  mainNote: string
+  /** What the build wants here, as on the goal: "Crit Rate or Crit DMG", or '' for any. */
+  want: string
+  lines: { verdict: LineVerdict; text: string }[]
+  /** Sub attributes this build has no use for. */
+  rerolls: number
+  needsSubs: boolean
+  needsLevel: boolean
+  /** "Lock Crit DMG, then reroll." Empty when nothing needs rerolling. */
+  rerollText: string
+  /** What that reroll costs in Remembrance Quills. Empty with no line locked. */
+  costText: string
+}
+
+/**
+ * What each of the six positions needs, in the order to deal with it: a piece
+ * with the wrong main attribute is replaced before anything is spent on it,
+ * sub attributes are added before the main attribute is raised, and rerolls
+ * come last.
+ */
+export function pieceAdvice(
+  copy: CovenantCopy,
+  awakenerId: string,
+  build: CovenantRole,
+  slot: EnlightenSlot = 'E0'
+): PieceAdvice[] {
+  const ctx = { enlighten: Math.max(0, SLOT_ORDER.indexOf(slot)) }
+  const wanted = substatGoals(awakenerId, build, ctx)
+  const chaosOnly = covenantEntry(awakenerId)?.pureChaos ?? []
+  const goals = slotGoals(awakenerId, build, ctx)
+
+  return goals.map((g) => {
+    const roman = ROMAN[g.slot - 1]
+    const best = g.filler ? [] : [g.main, ...g.alternates]
+    const want = names(best).join(' or ')
+    const piece = copy.pieces?.find((p) => p.slot === g.slot)
+    if (!piece) {
+      return {
+        slot: g.slot,
+        roman,
+        kind: 'empty',
+        text: '',
+        main: '',
+        mainNote: '',
+        want,
+        lines: [],
+        rerolls: 0,
+        needsSubs: false,
+        needsLevel: false,
+        rerollText: '',
+        costText: '',
+      }
+    }
+
+    const mainKey = piece.mainStatKey as SubstatKey
+    const main = !best.length || best.includes(mainKey) ? 'good' : wanted.includes(mainKey) ? 'works' : 'replace'
+    const mainNote =
+      main === 'works'
+        ? `${want} would be a little better here.`
+        : main === 'replace'
+          ? `${statName(mainKey)} does nothing for this build. A main attribute cannot be changed, so look for a ${want} piece.`
+          : ''
+
+    const verdicts: LineVerdict[] = piece.substats.map((x) => {
+      const key = x.statKey as SubstatKey
+      if (wanted.includes(key)) return x.level >= KEEP_LEVEL ? 'keep' : 'low'
+      return chaosOnly.includes(key) ? 'optional' : 'reroll'
+    })
+    const rerolls = verdicts.filter((v) => v === 'reroll').length
+    const needsSubs = piece.substats.length < 3
+    const needsLevel = (piece.level ?? 0) < 12
+
+    // The lines worth locking: kept ones, the build's higher priority first.
+    const locks = piece.substats
+      .map((x, i) => ({ x, i }))
+      .filter(({ i }) => verdicts[i] === 'keep')
+      .sort(
+        (a, b) =>
+          wanted.indexOf(a.x.statKey as SubstatKey) - wanted.indexOf(b.x.statKey as SubstatKey) ||
+          b.x.level - a.x.level
+      )
+      .slice(0, 2)
+      .map(({ x }) => statName(x.statKey))
+
+    const kind: PieceKind =
+      main === 'replace'
+        ? 'replace'
+        : needsSubs
+          ? 'subs'
+          : needsLevel
+            ? 'level'
+            : rerolls
+              ? 'reroll'
+              : 'done'
+    const text = {
+      empty: '',
+      replace: 'Replace',
+      subs: 'Add sub attributes',
+      level: 'Raise to +12',
+      reroll: `Reroll ${rerolls} ${rerolls > 1 ? 'lines' : 'line'}`,
+      done: 'Done',
+    }[kind]
+    const rerolling = main !== 'replace' && !needsSubs && rerolls > 0
+
+    return {
+      slot: g.slot,
+      roman,
+      kind,
+      text,
+      main,
+      mainNote,
+      want,
+      lines: verdicts.map((verdict) => ({ verdict, text: LINE_TEXT[verdict] })),
+      rerolls,
+      needsSubs,
+      needsLevel,
+      rerollText: !rerolling
+        ? ''
+        : locks.length
+          ? `Lock ${list(locks)}, then reroll.`
+          : 'Reroll with no line locked.',
+      costText: !rerolling
+        ? ''
+        : locks.length === 1
+          ? 'A reroll with 1 line locked costs 1 Remembrance Quill.'
+          : locks.length === 2
+            ? 'A reroll with 2 lines locked costs 10 Remembrance Quills.'
+            : '',
+    }
+  })
+}
+
+/**
+ * The work left on a set, most pressing first, one short sentence each.
+ * Positions that need the same thing share a sentence.
+ */
+export function covenantTodo(advice: PieceAdvice[]): string[] {
+  const todo: string[] = []
+  const romans = (rows: PieceAdvice[]) => list(rows.map((r) => r.roman))
+  const article = (want: string) => (/^[AEIOU]/.test(want) ? 'an' : 'a')
+
+  // Grouped by what the position wants, in the order the positions come.
+  const byWant = (rows: PieceAdvice[], say: (group: PieceAdvice[], want: string) => string) => {
+    for (const want of [...new Set(rows.map((r) => r.want))]) {
+      todo.push(say(rows.filter((r) => r.want === want), want))
+    }
+  }
+
+  byWant(
+    advice.filter((a) => a.kind === 'empty'),
+    (group, want) =>
+      !want
+        ? `Fill ${romans(group)} with any ${group.length > 1 ? 'pieces' : 'piece'}.`
+        : group.length > 1
+          ? `Fill ${romans(group)} with ${want} pieces.`
+          : `Fill ${romans(group)} with ${article(want)} ${want} piece.`
+  )
+  byWant(
+    advice.filter((a) => a.kind === 'replace'),
+    (group, want) =>
+      group.length > 1
+        ? `Replace ${romans(group)} with ${want} pieces.`
+        : `Replace ${romans(group)} with ${article(want)} ${want} piece.`
+  )
+
+  const live = advice.filter((a) => a.kind !== 'empty' && a.kind !== 'replace')
+  const subs = live.filter((a) => a.needsSubs)
+  if (subs.length) todo.push(`Add sub attributes to ${romans(subs)}.`)
+  const level = live.filter((a) => a.needsLevel)
+  if (level.length) todo.push(`Raise ${romans(level)} to +12.`)
+  for (const n of [3, 2, 1]) {
+    const rows = live.filter((a) => !a.needsSubs && a.rerolls === n)
+    if (rows.length) {
+      todo.push(
+        `Reroll ${n} ${n > 1 ? 'lines' : 'line'}${rows.length > 1 ? ' each' : ''} on ${romans(rows)}.`
+      )
+    }
+  }
+
+  if (!todo.length && advice.every((a) => a.kind === 'done')) {
+    todo.push('All six pieces are finished.')
+  }
+  return todo
+}

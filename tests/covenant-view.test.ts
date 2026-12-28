@@ -5,8 +5,10 @@ import {
   covenantGoal,
   covenantList,
   covenantSets,
+  covenantTodo,
   enteredText,
   firstBuild,
+  pieceAdvice,
   pieceCards,
   subValueText,
 } from '@/lib/covenant-view'
@@ -513,5 +515,262 @@ describe('the piece cards', () => {
   it('works without a goal', () => {
     const cards = pieceCards(copyOf(worn()))
     expect(cards.every((c) => c.wants === '' && !c.options.some((o) => o.wanted))).toBe(true)
+  })
+})
+
+describe('advice for each piece', () => {
+  // Kathigu-Ra, DPS: Crit Rate, then Crit DMG, then DMG Amplification, then Keyflare Regen.
+  // Pieces I to III want Crit Rate, IV Keyflare Regen, V and VI DMG Amplification.
+  const who = id('Kathigu-Ra')
+  const feast = setId('Feast from Afar')
+  type R = ReturnType<typeof fullRoster>
+  type Sub = [string, number]
+  const copyOf = (r: R) => wornCovenant(r, who)!.copy
+  const put = (r: R, slot: 1 | 2 | 3 | 4 | 5 | 6, main: string, level: number, subs: Sub[]) =>
+    setCovenantPiece(r, feast, copyOf(r).id, {
+      slot,
+      mainStatKey: main,
+      level,
+      substats: subs.map(([statKey, lv]) => ({ statKey, level: lv })),
+    })
+  const start = () => wearCovenant(fullRoster(), feast, who)
+  const good: Sub[] = [
+    ['CRIT_DMG', 6],
+    ['DMG_AMP', 4],
+    ['KEYFLARE_REGEN', 8],
+  ]
+  const advise = (r: R) => pieceAdvice(copyOf(r), who, 'dps')
+
+  it('has nothing to say about an empty position except what it wants', () => {
+    const a = advise(start())
+    expect(a.every((x) => x.kind === 'empty' && x.text === '')).toBe(true)
+    expect(a.map((x) => x.want)).toEqual([
+      'Crit Rate',
+      'Crit Rate',
+      'Crit Rate',
+      'Keyflare Regen',
+      'DMG Amplification',
+      'DMG Amplification',
+    ])
+  })
+
+  it('calls a piece done at +12 with three sub attributes the build wants', () => {
+    const a = advise(put(start(), 1, 'CRIT_RATE', 12, good))[0]
+    expect(a).toMatchObject({ kind: 'done', text: 'Done', main: 'good', mainNote: '', rerolls: 0 })
+    expect(a.lines.map((l) => l.text)).toEqual(['Keep', 'Keep', 'Keep'])
+    expect(a.rerollText).toBe('')
+  })
+
+  it('says to replace a piece whose main attribute does nothing for the build', () => {
+    const a = advise(put(start(), 4, 'SIGIL_YIELD', 12, good))[3]
+    expect(a).toMatchObject({ kind: 'replace', text: 'Replace', main: 'replace' })
+    expect(a.mainNote).toBe(
+      'Sigil Yield does nothing for this build. A main attribute cannot be changed, so look for a Keyflare Regen piece.'
+    )
+    expect(a.rerollText).toBe('')
+  })
+
+  it('accepts a main attribute from lower in the priority list, with a note', () => {
+    const a = advise(put(start(), 1, 'CRIT_DMG', 12, good))[0]
+    expect(a).toMatchObject({ kind: 'done', main: 'works' })
+    expect(a.mainNote).toBe('Crit Rate would be a little better here.')
+  })
+
+  it('asks for sub attributes first, then the level, then rerolls', () => {
+    const bad: Sub[] = [
+      ['CRIT_DMG', 6],
+      ['SIGIL_YIELD', 8],
+      ['REALM_MASTERY', 2],
+    ]
+    expect(advise(put(start(), 1, 'CRIT_RATE', 3, []))[0]).toMatchObject({
+      kind: 'subs',
+      text: 'Add sub attributes',
+      needsLevel: true,
+    })
+    expect(advise(put(start(), 1, 'CRIT_RATE', 3, bad))[0]).toMatchObject({
+      kind: 'level',
+      text: 'Raise to +12',
+      rerolls: 2,
+    })
+    expect(advise(put(start(), 1, 'CRIT_RATE', 12, bad))[0]).toMatchObject({
+      kind: 'reroll',
+      text: 'Reroll 2 lines',
+    })
+  })
+
+  it('judges each sub attribute by the priority list and its level', () => {
+    const a = advise(
+      put(start(), 1, 'CRIT_RATE', 12, [
+        ['CRIT_DMG', 4],
+        ['KEYFLARE_REGEN', 3],
+        ['ALIEMUS_REGEN', 8],
+      ])
+    )[0]
+    expect(a.lines.map((l) => l.text)).toEqual(['Keep', 'Low roll', 'Reroll'])
+    expect(a.text).toBe('Reroll 1 line')
+  })
+
+  it('names the lines to lock, the higher priority first, and what the reroll costs', () => {
+    const one = advise(
+      put(start(), 1, 'CRIT_RATE', 12, [
+        ['SIGIL_YIELD', 8],
+        ['CRIT_DMG', 5],
+        ['REALM_MASTERY', 8],
+      ])
+    )[0]
+    expect(one.rerollText).toBe('Lock Crit DMG, then reroll.')
+    expect(one.costText).toBe('A reroll with 1 line locked costs 1 Remembrance Quill.')
+
+    const two = advise(
+      put(start(), 1, 'CRIT_RATE', 12, [
+        ['KEYFLARE_REGEN', 8],
+        ['SIGIL_YIELD', 8],
+        ['CRIT_DMG', 4],
+      ])
+    )[0]
+    expect(two.rerollText).toBe('Lock Crit DMG and Keyflare Regen, then reroll.')
+    expect(two.costText).toBe('A reroll with 2 lines locked costs 10 Remembrance Quills.')
+
+    const none = advise(
+      put(start(), 1, 'CRIT_RATE', 12, [
+        ['SIGIL_YIELD', 8],
+        ['CRIT_DMG', 2],
+        ['REALM_MASTERY', 8],
+      ])
+    )[0]
+    expect(none.rerollText).toBe('Reroll with no line locked.')
+    expect(none.costText).toBe('')
+  })
+
+  it('sets a stat that only an all-Chaos team wants apart from the rerolls', () => {
+    const r = wearCovenant(fullRoster(), feast, id('Ogier'))
+    const copy = wornCovenant(r, id('Ogier'))!.copy
+    const withPiece = setCovenantPiece(r, feast, copy.id, {
+      slot: 2,
+      mainStatKey: 'CRIT_RATE',
+      level: 12,
+      substats: [
+        { statKey: 'REALM_MASTERY', level: 8 },
+        { statKey: 'KEYFLARE_REGEN', level: 8 },
+        { statKey: 'KEYFLARE_REGEN', level: 8 },
+      ],
+    })
+    const a = pieceAdvice(wornCovenant(withPiece, id('Ogier'))!.copy, id('Ogier'), 'support')[1]
+    expect(a.lines[0]).toEqual({ verdict: 'optional', text: 'All-Chaos teams only' })
+    expect(a.rerolls).toBe(0)
+  })
+
+  it('follows what changes at E1', () => {
+    const r = wearCovenant(fullRoster(), feast, id('Arachne'))
+    const copy = wornCovenant(r, id('Arachne'))!.copy
+    const withPiece = setCovenantPiece(r, feast, copy.id, {
+      slot: 1,
+      mainStatKey: 'KEYFLARE_REGEN',
+      level: 12,
+      substats: [
+        { statKey: 'REALM_MASTERY', level: 8 },
+        { statKey: 'KEYFLARE_REGEN', level: 8 },
+        { statKey: 'KEYFLARE_REGEN', level: 8 },
+      ],
+    })
+    const c = wornCovenant(withPiece, id('Arachne'))!.copy
+    expect(pieceAdvice(c, id('Arachne'), 'support', 'E0')[0].lines[0].verdict).toBe('reroll')
+    expect(pieceAdvice(c, id('Arachne'), 'support', 'E2')[0].lines[0].verdict).toBe('keep')
+  })
+})
+
+describe('what to do next', () => {
+  const who = id('Kathigu-Ra')
+  const feast = setId('Feast from Afar')
+  type R = ReturnType<typeof fullRoster>
+  type Sub = [string, number]
+  const copyOf = (r: R) => wornCovenant(r, who)!.copy
+  const put = (r: R, slot: 1 | 2 | 3 | 4 | 5 | 6, main: string, level: number, subs: Sub[]) =>
+    setCovenantPiece(r, feast, copyOf(r).id, {
+      slot,
+      mainStatKey: main,
+      level,
+      substats: subs.map(([statKey, lv]) => ({ statKey, level: lv })),
+    })
+  const start = () => wearCovenant(fullRoster(), feast, who)
+  const good: Sub[] = [
+    ['CRIT_DMG', 6],
+    ['DMG_AMP', 4],
+    ['KEYFLARE_REGEN', 8],
+  ]
+  const todo = (r: R) => covenantTodo(pieceAdvice(copyOf(r), who, 'dps'))
+
+  it('groups the empty positions by what they want', () => {
+    expect(todo(start())).toEqual([
+      'Fill I, II and III with Crit Rate pieces.',
+      'Fill IV with a Keyflare Regen piece.',
+      'Fill V and VI with DMG Amplification pieces.',
+    ])
+  })
+
+  it('says any piece where nothing on the position helps, and joins equal stats', () => {
+    const r = wearCovenant(fullRoster(), feast, id('Agrippa'))
+    const t = covenantTodo(pieceAdvice(wornCovenant(r, id('Agrippa'))!.copy, id('Agrippa'), 'dps'))
+    expect(t[0]).toBe('Fill I, II and III with Crit DMG or Crit Rate pieces.')
+    expect(t).toContain('Fill VI with any piece.')
+  })
+
+  it('orders the work: fill, replace, sub attributes, level, then the most rerolls first', () => {
+    let r = start()
+    r = put(r, 1, 'CRIT_RATE', 12, [
+      ['SIGIL_YIELD', 8],
+      ['REALM_MASTERY', 8],
+      ['ALIEMUS_REGEN', 8],
+    ])
+    r = put(r, 2, 'CRIT_RATE', 12, [
+      ['CRIT_DMG', 8],
+      ['REALM_MASTERY', 8],
+      ['DMG_AMP', 8],
+    ])
+    r = put(r, 3, 'CRIT_RATE', 7, good)
+    r = put(r, 4, 'SIGIL_YIELD', 12, good)
+    r = put(r, 5, 'DMG_AMP', 12, [])
+    expect(todo(r)).toEqual([
+      'Fill VI with a DMG Amplification piece.',
+      'Replace IV with a Keyflare Regen piece.',
+      'Add sub attributes to V.',
+      'Raise III to +12.',
+      'Reroll 3 lines on I.',
+      'Reroll 1 line on II.',
+    ])
+  })
+
+  it('shares a sentence between pieces that need the same number of rerolls', () => {
+    let r = start()
+    const bad: Sub[] = [
+      ['CRIT_DMG', 8],
+      ['REALM_MASTERY', 8],
+      ['SIGIL_YIELD', 8],
+    ]
+    for (const slot of [1, 2, 3] as const) r = put(r, slot, 'CRIT_RATE', 12, bad)
+    expect(todo(r)).toContain('Reroll 2 lines each on I, II and III.')
+  })
+
+  it('says so when all six pieces are finished', () => {
+    let r = start()
+    for (const slot of [1, 2, 3] as const) r = put(r, slot, 'CRIT_RATE', 12, good)
+    r = put(r, 4, 'KEYFLARE_REGEN', 12, good)
+    for (const slot of [5, 6] as const) r = put(r, slot, 'DMG_AMP', 12, good)
+    expect(todo(r)).toEqual(['All six pieces are finished.'])
+  })
+
+  it('stays short and plain for every Awakener and build', () => {
+    for (const a of all) {
+      for (const build of covenantRoles(a.id)) {
+        const r = wearCovenant(fullRoster(), feast, a.id)
+        const t = covenantTodo(pieceAdvice(wornCovenant(r, a.id)!.copy, a.id, build))
+        expect(t.length, a.name).toBeGreaterThan(0)
+        expect(t.length).toBeLessThanOrEqual(6)
+        for (const line of t) {
+          expect(line, a.name).toMatch(/^Fill [IV, and]+ with (any pieces?|an? .+ piece|.+ pieces)\.$/)
+          expect(line).not.toMatch(/undefined|—|–|_/)
+        }
+      }
+    }
   })
 })
