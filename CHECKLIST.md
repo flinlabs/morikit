@@ -30,7 +30,7 @@ Curated game-rules reference, queryable by the algorithm and usable as prompt co
 
 - ✅ **Arc 1 / Arc 2 ruleset** — `lib/arc-rules.ts`. Per-arc mechanic flags, rules-change reference, per-unit kit-shift modifiers. Wired into `viability.ts` scoring and the arc-aware Lemurian gate.
 - ✅ **Status / keyword glossary** — `lib/status-glossary.ts`. 44 entries (combat statuses, resources, realm mechanics, card keywords) linked to the role/tag taxonomy.
-- ✅ **Realm mechanics** — encoded in `filter.ts` (realm legality, mixing penalty, realm bonuses) + the glossary (tentacle stances, Ultra Space/Round, Devour, Crimson Furnace, etc.).
+- ✅ **Realm mechanics** — encoded in `filter.ts` (realm legality, the Ultra Round note, realm bonuses) + the glossary (tentacle stances, Ultra Space/Round, Devour, Crimson Furnace, etc.).
 - 🅿️ **Boss / matchup knowledge** — deferred to a future opt-in mode (player selects the boss). Beginners get strong generic D-Tide teams without it. `dzones.json` only carries arc + realm, so this requires curating the Boss Compendium.
 
 ## 3. Algorithm layer (deterministic core) ✅
@@ -40,7 +40,7 @@ The engine. Selects teams and assigns gear with no AI in the loop.
 - ✅ **Roster model + helpers** — `lib/roster.ts`. Owned awakeners/wheels/covenants/posses, enlighten/skill/talent levels, dual-SSR, arc + keeper settings, localStorage persistence.
 - ✅ **DB loaders + read helpers** — `lib/db.ts`. Awakeners/wheels/covenants/posses/dzones, meta-teams, plus by-type/divine/lemurian/by-owner/by-realm/character-bonus helpers.
 - ✅ **Viability scoring** — `lib/viability.ts`. Enlighten/skill/talent/wheel subscores → tiered score; arc-aware (Soulforge weight + per-unit arc kit-shift).
-- ✅ **Realm legality + bonuses/penalties** — `lib/filter.ts`. ≤2 distinct realms (Chaos counts), mixing penalty, realm-bonus math (Chaos exemptions scoped correctly).
+- ✅ **Realm legality + bonuses/penalties** — `lib/filter.ts`. ≤2 distinct realms (Chaos counts), a note for Ultra beside Aequor or Caro (no score change), realm-bonus math (Chaos exemptions scoped correctly).
 - ✅ **Role coverage** — `lib/filter.ts`. Maps team to covered roles + gaps.
 - ✅ **Synergy scoring + requiresCondition** — `lib/filter.ts`. Pairing/synergy bonus; GMurphy Lemurian gate, arc-aware (Astral Reign only).
 - ✅ **Candidate generation** — `generateCandidateTeams` (pinning, preferred realm, min tier, combinations, realm + coverage filters).

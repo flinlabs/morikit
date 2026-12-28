@@ -420,7 +420,7 @@ describe('wheel identity and posse fallback — third screenshot round', () => {
   })
 })
 
-describe('MRMS corrections — Propagation comp, isolated carry, D-Tide tier fill', () => {
+describe('MRMS corrections — Propagation comp, realm support, D-Tide tier fill', () => {
   it('no curated comp puts Saya and Sorel on the same team', async () => {
     // Saya turns the realm into Propagation: Caro, which raises the Embryo
     // Fusion threshold to 200% — and Sorel's Infinite Devour scales with embryo
@@ -455,12 +455,11 @@ describe('MRMS corrections — Propagation comp, isolated carry, D-Tide tier fil
     }
   })
 
-  it('an isolated off-realm carry scores below the same carry with realm support', async () => {
+  it('a carry with no teammate of their realm is neither marked down nor warned about', async () => {
     const { buildCandidateTeam } = await import('@/lib/filter')
     const r: any = fullRoster()
     // Equal investment for everyone involved (all at/above their comfort
-    // floors) so the comparison isolates the realm-support penalty rather
-    // than floor penalties.
+    // floors), so nothing but the lineup differs between the teams.
     for (const n of ['Kathigu-Ra', 'Salvador', 'Saya', 'Thais', 'Horla', 'Clementine', 'Tinct', 'Pollux']) {
       const e = r.awakeners[idByName(n)]
       e.enlightenSlot = 'E3'
@@ -473,18 +472,18 @@ describe('MRMS corrections — Propagation comp, isolated carry, D-Tide tier fil
     const supported = buildCandidateTeam(
       ['Kathigu-Ra', 'Horla', 'Clementine', 'Tinct'].map(idByName), awk, r
     )
-    // Kath is a Chaos carry, exempt from the isolation penalty since Chaos
-    // splashes by design; his endorsed Ultra core is encoded as mutual synergy
-    // edges instead. The penalty itself fires for non-Chaos carries and says
-    // why on the card.
+    // Kath's endorsed Ultra core is encoded as mutual synergy edges. Fielding
+    // a carry without a teammate of their realm is the player's call: it takes
+    // nothing off the score and puts no warning on the card.
     expect(supported.score).toBeGreaterThan(0) // comps are both valid
     void iso
-    const strandedPollux = buildCandidateTeam(
+    const lonePollux = buildCandidateTeam(
       ['Pollux', 'Salvador', 'Saya', 'Thais'].map(idByName), awk, r
     )
     expect(
-      strandedPollux.coverageGaps.some((g) => g.includes('no teammate supports their realm'))
-    ).toBe(true)
+      lonePollux.coverageGaps.some((g) => g.includes('no teammate supports their realm'))
+    ).toBe(false)
+    expect(lonePollux.scoreBreakdown!.map((c) => c.label)).not.toContain('Isolated carry')
   })
 
   it('D-Tide fields an invested Castor+Pollux pair instead of benching it', () => {

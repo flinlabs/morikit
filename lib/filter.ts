@@ -107,6 +107,10 @@ export function withinRealmGates(
   })
 }
 
+/**
+ * Says whether a team fields Ultra beside Aequor or Caro, and gives the note
+ * shown for it. Information only: nothing in the score reads it.
+ */
 export function getMixingPenalty(
   awakenerIds: string[],
   awakeners: Record<string, EnrichedAwakener>
@@ -119,7 +123,7 @@ export function getMixingPenalty(
   if (hasUltra && (hasAequor || hasCaro)) {
     return {
       hasPenalty: true,
-      note: 'Ultra mixed with Aequor/Caro: Ultra Turn effects reduced by 25% (damage, healing, shields, Aliemus gains, Poison/Counter/Bleed). Annihilation is unaffected.',
+      note: 'Ultra with Aequor or Caro on the team: effects in the Ultra Round are reduced by 25%.',
     }
   }
 
@@ -489,7 +493,10 @@ export function buildCandidateTeam(
   }
 
   const synergyBonus = synergScore(awakenerIds, awakeners)
-  const penaltyDeduction = hasPenalty ? 0.1 : 0
+
+  // The realms on a team do not move the score. Fielding Ultra beside Aequor
+  // or Caro, or a main DPS with no teammate of their realm, is the player's
+  // call. What a mix changes in the game is shown as a note (mixingNote).
 
   // Chaos is the designed splash realm: a Chaos member brings team-wide
   // Keyflare/Aliemus generation, +100% Death Resistance, Chaos Memory (double
@@ -512,42 +519,17 @@ export function buildCandidateTeam(
     }
   }
 
-  // Isolated carry: realm payoffs need same-realm enablers. An Ultra carry
-  // with three Caro supports gets Embryo/Corrosion machinery that feeds no
-  // one — the D-Tide leftovers pass was assembling exactly these. A primary
-  // carry with zero same-realm teammates is discounted; Chaos carries are
-  // exempt since Chaos units are designed to operate inside foreign realms.
-  let isolatedCarryPenalty = 0
-  const isolationNotes: string[] = []
-  for (const id of awakenerIds) {
-    const a = awakeners[id]
-    if (a?.annotation?.teamRoles?.[0] !== 'main_dps') continue
-    if (a.realm === 'CHAOS') continue
-    const sameRealmAllies = awakenerIds.filter(
-      (x) => x !== id && awakeners[x]?.realm === a.realm
-    ).length
-    if (sameRealmAllies === 0) {
-      isolatedCarryPenalty += 0.1
-      isolationNotes.push(
-        `${a.name} is the only ${a.realm} member, so no teammate supports their realm mechanics`
-      )
-    }
-  }
-
   const viabilityAverage = viabilitySum / awakenerIds.length
 
   const score =
     viabilityAverage +
     synergyBonus +
     chaosSplashBonus -
-    penaltyDeduction -
-    conditionPenalty -
-    isolatedCarryPenalty
+    conditionPenalty
 
   const allGaps = [
     ...gaps,
     ...conditionWarnings,
-    ...isolationNotes,
   ]
 
   return {
@@ -578,22 +560,10 @@ export function buildCandidateTeam(
           'Flat bonus for one Chaos member alongside another realm. Chaos provides team-wide Keyflare and Aliemus generation, Death Resistance and double-posse effects that the pairing score doesn\'t count.',
       },
       {
-        label: 'Realm mixing',
-        value: -penaltyDeduction,
-        detail:
-          'Penalty for a realm combination the game does not reward. Zero for legal pairings.',
-      },
-      {
         label: 'Unmet conditions',
         value: -conditionPenalty,
         detail:
           'Penalty for a member whose kit needs teammates it doesn\'t have. Currently only Lemurians, who scale off three other Lemurians: -0.2 per missing one.',
-      },
-      {
-        label: 'Isolated carry',
-        value: -isolatedCarryPenalty,
-        detail:
-          'Penalty when a main DPS is the only member of their realm, so no teammate supports their realm mechanics. Chaos DPS are exempt, since Chaos is built to work with other realms.',
       },
     ],
   }
@@ -822,8 +792,6 @@ export function generateCandidateTeams(
     const synergyBonus = Math.min(bonus, 0.7)
     const hasChaos = (realms & 1) !== 0
     const nonChaos = realms & 14
-    const hasPenalty = (nonChaos & 8) !== 0 && (nonChaos & 6) !== 0
-    const penaltyDeduction = hasPenalty ? 0.1 : 0
     const chaosSplashBonus = hasChaos && nonChaos !== 0 ? 0.05 : 0
     let conditionPenalty = 0
     for (let k = 0; k < 4; k++) {
@@ -832,15 +800,8 @@ export function generateCandidateTeams(
       for (let m = 0; m < 4; m++) if (m !== k && uLem[t[m]]) others++
       conditionPenalty += (3 - Math.min(3, others)) * 0.2
     }
-    let isolatedCarryPenalty = 0
-    for (let k = 0; k < 4; k++) {
-      if (!uCarry[t[k]] || uRealm[t[k]] === 1) continue
-      let allies = 0
-      for (let m = 0; m < 4; m++) if (m !== k && uExists[t[m]] && uRealm[t[m]] === uRealm[t[k]]) allies++
-      if (allies === 0) isolatedCarryPenalty += 0.1
-    }
     const viabilityAverage = viabilitySum / 4
-    const score = viabilityAverage + synergyBonus + chaosSplashBonus - penaltyDeduction - conditionPenalty - isolatedCarryPenalty
+    const score = viabilityAverage + synergyBonus + chaosSplashBonus - conditionPenalty
     const rounded = Math.round(score * 100) / 100
     light.push({ awakenerIds: [allIds[t[0]], allIds[t[1]], allIds[t[2]], allIds[t[3]]], score: rounded })
     lightKey.push(Math.round(rounded * 100))

@@ -275,54 +275,95 @@ export function generateTeams(req: GenerateRequest): GenerateResult {
       if (filledThisStep && step.note) warnings.push(step.note)
     }
 
-    // Repair pass — greedy can strand the last board by consuming units a
-    // better partition needed (e.g. two Chaos splashes on one team, leaving
-    // four leftovers spanning three realms). If a board is still empty, un-pick
-    // the most recently filled unpinned board and search that small combined
-    // pool for TWO disjoint valid teams. Bounded: one level of backtracking,
-    // pool is at most 8-12 units, and the result is deterministic.
-    if (picked.some((p) => p === null)) {
+    // Repair pass — greedy can strand a board by consuming units a better
+    // partition needed (e.g. two Chaos splashes on one team, leaving four
+    // leftovers spanning three realms). While a board is still empty, un-pick
+    // one filled unpinned board, then two if one is not enough, and search
+    // that small combined pool for a full set of disjoint valid teams.
+    // Bounded: at most two boards are un-picked, the candidate list is capped,
+    // and the result is deterministic (the best-scoring first team wins).
+    const disjointTeams = (
+      cands: CandidateTeam[],
+      need: number,
+      reusable: Set<string>
+    ): CandidateTeam[] | null => {
+      const ok = cands.filter((c) => {
+        const key = teamKey(c.awakenerIds)
+        return !seen.has(key) || reusable.has(key)
+      })
+      const slot = new Map<string, number>()
+      const rows = ok.map((c) =>
+        c.awakenerIds.map((id) => {
+          if (!slot.has(id)) slot.set(id, slot.size)
+          return slot.get(id)!
+        })
+      )
+      const taken = new Uint8Array(slot.size)
+      const chosen: number[] = []
+      const walk = (start: number): boolean => {
+        if (chosen.length === need) return true
+        for (let i = start; i < rows.length; i++) {
+          const row = rows[i]
+          if (row.some((u) => taken[u])) continue
+          row.forEach((u) => (taken[u] = 1))
+          chosen.push(i)
+          if (walk(i + 1)) return true
+          chosen.pop()
+          row.forEach((u) => (taken[u] = 0))
+        }
+        return false
+      }
+      return walk(0) ? chosen.map((i) => ok[i]) : null
+    }
+
+    for (let attempt = 0; attempt < 5 && picked.some((p) => p === null); attempt++) {
       const emptyIdx = picked.findIndex((p) => p === null)
-      // Last unpinned board, searched from the back.
-      let donorIdx = -1
-      for (let bi = 4; bi >= 0; bi--) {
-        if (picked[bi] && pinnedByBoard[bi].length === 0) {
-          donorIdx = bi
-          break
+      // Filled unpinned boards, searched from the back.
+      const unpinned = [4, 3, 2, 1, 0].filter(
+        (bi) => picked[bi] && pinnedByBoard[bi].length === 0
+      )
+      // The last board alone first, as before; then any single board with a
+      // deeper list; then pairs of boards.
+      const tries: { donors: number[]; depth: number }[] = []
+      if (unpinned.length) tries.push({ donors: [unpinned[0]], depth: 40 })
+      for (const bi of unpinned) tries.push({ donors: [bi], depth: 80 })
+      for (let x = 0; x < unpinned.length; x++) {
+        for (let y = x + 1; y < unpinned.length; y++) {
+          tries.push({ donors: [unpinned[y], unpinned[x]], depth: 500 })
         }
       }
-      if (emptyIdx !== -1 && donorIdx !== -1) {
-        const donor = picked[donorIdx]!
-        donor.awakenerIds.forEach((id) => usedIds.delete(id))
-        const pairPool = generateCandidateTeams(req.roster, awakeners, {
+      let repaired = false
+      for (const { donors, depth } of tries) {
+        const donorTeams = donors.map((bi) => picked[bi]!)
+        const freed = new Set(donorTeams.flatMap((t) => t.awakenerIds))
+        const pool = generateCandidateTeams(req.roster, awakeners, {
           ...poolOptions,
           minViabilityTier: 1,
           relaxCoverage: true,
-          excludeIds: [...(poolOptions.excludeIds ?? []), ...usedIds],
-          maxResults: 40,
+          excludeIds: [
+            ...(poolOptions.excludeIds ?? []),
+            ...[...usedIds].filter((id) => !freed.has(id)),
+          ],
+          maxResults: depth,
         })
-        let repaired = false
-        outer: for (const c1 of pairPool) {
-          if (seen.has(teamKey(c1.awakenerIds)) && teamKey(c1.awakenerIds) !== teamKey(donor.awakenerIds)) continue
-          const c1Set = new Set(c1.awakenerIds)
-          for (const c2 of pairPool) {
-            if (c2 === c1) continue
-            if (c2.awakenerIds.some((id) => c1Set.has(id))) continue
-            picked[donorIdx] = c1
-            picked[emptyIdx] = c2
-            seen.add(teamKey(c1.awakenerIds))
-            seen.add(teamKey(c2.awakenerIds))
-            c1.awakenerIds.forEach((id) => usedIds.add(id))
-            c2.awakenerIds.forEach((id) => usedIds.add(id))
-            repaired = true
-            break outer
-          }
-        }
-        if (!repaired) {
-          // Put the donor back — the greedy result stands.
-          donor.awakenerIds.forEach((id) => usedIds.add(id))
-        }
+        const found = disjointTeams(
+          pool,
+          donors.length + 1,
+          new Set(donorTeams.map((t) => teamKey(t.awakenerIds)))
+        )
+        if (!found) continue
+        freed.forEach((id) => usedIds.delete(id))
+        const boards = [...donors, emptyIdx]
+        found.forEach((team, i) => {
+          picked[boards[i]] = team
+          seen.add(teamKey(team.awakenerIds))
+          team.awakenerIds.forEach((id) => usedIds.add(id))
+        })
+        repaired = true
+        break
       }
+      // No partition fields another board: the greedy result stands.
+      if (!repaired) break
     }
 
     const finalTeams = picked.filter((p): p is CandidateTeam => !!p)

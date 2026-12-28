@@ -40,29 +40,46 @@ describe('score breakdown', () => {
       'Investment',
       'Synergy',
       'Chaos splash',
-      'Realm mixing',
       'Unmet conditions',
-      'Isolated carry',
     ])
     for (const c of candidate.scoreBreakdown ?? []) {
       expect(c.detail.length, `${c.label} has no explanation`).toBeGreaterThan(40)
     }
   })
 
-  it('reports penalties as negative, so the arithmetic reads correctly', () => {
-    // An Ultra carry with no Ultra support trips the isolated-carry penalty.
-    const isolated = [
+  it('takes nothing off for a main DPS with no teammate of their realm', () => {
+    // Pollux is the only Ultra member here. That is the player's call, so it
+    // costs no score and raises no warning.
+    const alone = [
       awakenerIdByName('Pollux'),
       awakenerIdByName('Thais'),
       awakenerIdByName('Pickman'),
       awakenerIdByName('Faint'),
     ]
-    const candidate = buildCandidateTeam(isolated, awakeners, roster)
-    const penalty = candidate.scoreBreakdown!.find((c) => c.label === 'Isolated carry')!
-    expect(penalty.value).toBeLessThan(0)
-    // And it shows up in the player-facing gaps, not only in the arithmetic.
-    // Realms are upper-case in the data; the note interpolates them verbatim.
-    expect(candidate.coverageGaps.some((g) => /only ULTRA member/.test(g))).toBe(true)
+    const candidate = buildCandidateTeam(alone, awakeners, roster)
+    const parts = candidate.scoreBreakdown!
+    expect(parts.find((c) => c.label === 'Isolated carry')).toBeUndefined()
+    const sum = parts.reduce((n, c) => n + c.value, 0)
+    expect(Math.abs(sum - candidate.score)).toBeLessThanOrEqual(0.005 + 1e-9)
+    expect(candidate.coverageGaps.some((g) => /is the only .* member/.test(g))).toBe(false)
+  })
+
+  it('takes nothing off for Ultra beside Aequor or Caro, and still says what the mix changes', () => {
+    const ids = Object.keys(awakeners)
+    const pick = (realm: string, n: number) => ids.filter((id) => awakeners[id].realm === realm).slice(0, n)
+    for (const other of ['AEQUOR', 'CARO']) {
+      const mixed = buildCandidateTeam([...pick('ULTRA', 2), ...pick(other, 2)], awakeners, roster)
+      expect(mixed.scoreBreakdown!.find((c) => c.label === 'Realm mixing')).toBeUndefined()
+      for (const c of mixed.scoreBreakdown!) {
+        if (c.label !== 'Unmet conditions') expect(c.value, c.label).toBeGreaterThanOrEqual(0)
+      }
+      expect(mixed.mixingNote).toBe(
+        'Ultra with Aequor or Caro on the team: effects in the Ultra Round are reduced by 25%.'
+      )
+    }
+    // Ultra with Chaos is not that mix, so it carries no note.
+    const withChaos = buildCandidateTeam([...pick('ULTRA', 2), ...pick('CHAOS', 2)], awakeners, roster)
+    expect(withChaos.mixingNote).toBeUndefined()
   })
 
   it('scores a curated comp well above a thrown-together four', () => {
@@ -94,6 +111,6 @@ describe('score reaches the UI', () => {
     const partial = [awakenerIdByName('Thais'), awakenerIdByName('Clementine')]
     const candidate = buildCandidateTeam(partial, awakeners, roster)
     expect(candidate.score).toBeGreaterThan(0)
-    expect(candidate.scoreBreakdown?.length).toBe(6)
+    expect(candidate.scoreBreakdown?.length).toBe(4)
   })
 })
