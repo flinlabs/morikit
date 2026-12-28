@@ -8,11 +8,10 @@ import type { UserRoster } from '@/lib/types'
 /* ---------------------------------------------------------------------------
    Arc 1 wheel priorities.
 
-   arc-rules.ts has always known that R wheels keep their abilities in Faded
-   Legacy, but the flag never reached assignWheels: Pass 2 ranked SR above R
-   unconditionally and Pass 1.5 handed out idle SSRs first, so the Costco wheels
-   the guides call mandatory for Arc 1 exploration were the last thing the
-   engine would ever equip.
+   R wheels keep their abilities in Faded Legacy, so a support is worth giving
+   one there. It must not cost them an SSR wheel they could hold, though: a
+   support who can wear two SSR or Mythic wheels (one of them owned at +12)
+   keeps both, and the R wheel only takes a slot that no SSR could fill.
 --------------------------------------------------------------------------- */
 
 const awakeners = getAwakeners()
@@ -22,6 +21,18 @@ function rosterInArc(arc: UserRoster['settings']['arcRuleset']): UserRoster {
   const roster = fullRoster()
   return { ...roster, settings: { ...roster.settings, arcRuleset: arc } }
 }
+
+// Every wheel owned, none stacked to +12: nobody may hold two SSR or Mythic
+// wheels, so a support's second slot is open to an R wheel.
+function rosterWithoutPlus12(arc: UserRoster['settings']['arcRuleset']): UserRoster {
+  const roster = rosterInArc(arc)
+  for (const id of Object.keys(roster.wheels)) {
+    roster.wheels[id] = { ...roster.wheels[id], stackLevel: 0 }
+  }
+  return roster
+}
+
+const isHighRarity = (id: string) => ['SSR', 'MYTHIC'].includes(String(wheels[id]?.rarity).toUpperCase())
 
 // A support with no damage-side role — the profile the guides say should be
 // holding R wheels in Faded Legacy.
@@ -46,15 +57,29 @@ describe('Arc 1 R wheels', () => {
     }
   })
 
-  it('puts an R wheel on a support in Faded Legacy', () => {
+  it('keeps two SSR wheels on a support who can hold them in Faded Legacy', () => {
     const assigned = assignWheels(
       awakeners[supportId],
       rosterInArc('FADED_LEGACY'),
       new Set(),
       'keyflare_support'
     )
-    const rarities = assigned.map((a) => wheels[a.wheelId]?.rarity)
-    expect(rarities).toContain('R')
+    expect(assigned).toHaveLength(2)
+    expect(assigned.every((a) => isHighRarity(a.wheelId))).toBe(true)
+  })
+
+  it('puts an R wheel in the slot no SSR could take', () => {
+    const assigned = assignWheels(
+      awakeners[supportId],
+      rosterWithoutPlus12('FADED_LEGACY'),
+      new Set(),
+      'keyflare_support'
+    )
+    expect(assigned).toHaveLength(2)
+    expect(assigned.filter((a) => isHighRarity(a.wheelId))).toHaveLength(1)
+    const priority = assigned.filter((a) => ARC1_PRIORITY_R_WHEEL_IDS.includes(a.wheelId))
+    expect(priority).toHaveLength(1)
+    expect(priority[0].slot).toBe(2)
   })
 
   it('does not put an R wheel on the carry, whose stats do matter', () => {
@@ -98,11 +123,11 @@ describe('Arc 1 R wheels', () => {
   it('explains the Faded Legacy pick on the assignment', () => {
     const assigned = assignWheels(
       awakeners[supportId],
-      rosterInArc('FADED_LEGACY'),
+      rosterWithoutPlus12('FADED_LEGACY'),
       new Set(),
       'keyflare_support'
     )
     const rWheel = assigned.find((a) => wheels[a.wheelId]?.rarity === 'R')
-    expect(rWheel?.arcNote).toMatch(/Faded Legacy/)
+    expect(rWheel?.arcNote).toBe('R wheel. It keeps its effect in Faded Legacy.')
   })
 })

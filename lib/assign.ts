@@ -39,7 +39,6 @@ import { wheelFitScore, type WheelPurposeOverrides } from './wheel-fit'
 import { teamWants, posseFitScore, posseFitReason } from './posse-fit'
 import {
   ARC1_PRIORITY_R_WHEEL_IDS,
-  COSTCO_WHEEL_IDS,
   rWheelsPreferredOnSupports,
 } from './arc-rules'
 
@@ -234,44 +233,6 @@ export function assignWheels(
 
   const isSsrTier = (t: WheelTier): boolean => t === 'BIS_SSR' || t === 'ALT_SSR'
 
-  // Pass 0.5 — Faded Legacy only: one ability-bearing R wheel on each support.
-  //
-  // In Arc 1 an R wheel keeps its full ability, and those abilities are run-
-  // defining: Gluttony's multiplicative Max HP, the Costco trio's Black Sigil
-  // flood and Cursed Relic access, Aged and Epiphany opening fights at full
-  // Keyflare. In Arc 2 every one of them collapses to the same Dimension Image
-  // Relic line, which is exactly why they were nerfed that way.
-  //
-  // This has to run BEFORE the BiS passes, not after. db/bis.json is parsed
-  // from the Mythag Compendium's tables, which are written for Astral Reign —
-  // on a full roster the BiS pass claims both slots with Arc-2 stat sticks and
-  // an R wheel never gets considered at all. Cheri's handbook splits the same
-  // advice into separate "Early Game" and "Astral Reign" columns for exactly
-  // this reason.
-  //
-  // Capped at ONE slot deliberately. Taking both would strip supports that do
-  // need a specific stat or effect to function (Faint's death resistance,
-  // Tawil's Gateway of Truth), so the second slot still falls through to the
-  // normal BiS cascade. All of these are Team Unique, and the shared used-wheel
-  // pool spreads them across the lineup rather than stacking dead copies.
-  if (preferRWheels) {
-    for (const wheelId of ARC1_PRIORITY_R_WHEEL_IDS) {
-      if (out.length >= 1) break
-      if (!getWheelEntry(roster, wheelId).owned) continue
-      if (!isAvailable(wheelId)) continue
-      if (reservedForOther(wheelId)) continue
-      out.push({
-        slot: 1,
-        wheelId,
-        tier: 'GOOD',
-        arcNote: COSTCO_WHEEL_IDS.has(wheelId)
-          ? 'Faded Legacy: "Costco" R wheel. Black Sigil and Cursed Relic access beats raw stats on a support.'
-          : 'Faded Legacy: R wheels keep their effects in this arc and beat stat wheels on supports.',
-      })
-      usedWheelIds.add(wheelId)
-    }
-  }
-
   // Pass 1 — owned BiS wheels of SSR/Mythic tier first.
   assignFromRecs(ranked.filter((r) => isSsrTier(r.tier)))
 
@@ -328,6 +289,33 @@ export function assignWheels(
       if (breaksOverlimit(w.id)) continue
       out.push({ slot: (out.length + 1) as 1 | 2, wheelId: w.id, tier: 'GOOD' })
       usedWheelIds.add(w.id)
+    }
+  }
+
+  // Pass 1.6 — Faded Legacy only: an ability-bearing R wheel on a support, in a
+  // slot no SSR could take.
+  //
+  // In Faded Legacy an R wheel keeps its full ability (Gluttony's Max HP, the
+  // Black Sigil trio, Aged and Epiphany opening fights at full Keyflare). This
+  // used to run BEFORE the SSR passes and always took a support's first slot,
+  // so a developed account never saw a support hold two SSR wheels. It now runs
+  // after them: a support who can legally hold two fitting SSR wheels (one of
+  // them owned at +12, Overlimit Causality) keeps both, and the R wheel takes a
+  // slot only when the alternative for that slot is SR or lower. Still capped
+  // at one R wheel from this list per Awakener.
+  if (preferRWheels && out.length < 2) {
+    for (const wheelId of ARC1_PRIORITY_R_WHEEL_IDS) {
+      if (!getWheelEntry(roster, wheelId).owned) continue
+      if (!isAvailable(wheelId)) continue
+      if (reservedForOther(wheelId)) continue
+      out.push({
+        slot: (out.length + 1) as 1 | 2,
+        wheelId,
+        tier: 'GOOD',
+        arcNote: 'R wheel. It keeps its effect in Faded Legacy.',
+      })
+      usedWheelIds.add(wheelId)
+      break
     }
   }
 
