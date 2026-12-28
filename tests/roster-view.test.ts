@@ -1,9 +1,11 @@
 import { describe, it, expect } from 'vitest'
-import { getAwakeners, getCovenants, getWheels } from '@/lib/db'
+import { getAwakeners, getCovenants, getPosses, getWheels } from '@/lib/db'
 import {
   awakenerGroups,
   copiesText,
   covenantList,
+  posseGroups,
+  posseLine,
   stepCopy,
   stoppingPoint,
   tileLines,
@@ -244,5 +246,66 @@ describe('the copies line on a covenant row', () => {
     expect(copiesText(0)).toBe('Not owned')
     expect(copiesText(1)).toBe('1 copy')
     expect(copiesText(2)).toBe('2 copies')
+  })
+})
+
+/* ---------------------------------------------------------------------------
+   The Posses tab: by realm, then by name.
+--------------------------------------------------------------------------- */
+
+const posses = Object.values(getPosses()).map((p) => ({
+  id: p.id,
+  name: p.name,
+  realm: p.realm as string,
+}))
+
+describe('posse groups', () => {
+  const all = posseGroups({ posses, isOwned: none })
+
+  it('lists the realms in the order Chaos, Aequor, Caro, Ultra, then the posses of no realm', () => {
+    expect(all.map((g) => g.realm)).toEqual(['CHAOS', 'AEQUOR', 'CARO', 'ULTRA', 'NEUTRAL'])
+  })
+
+  it('lists every posse once, by name inside each group', () => {
+    const ids = all.flatMap((g) => g.posses.map((p) => p.id))
+    expect(ids.length).toBe(posses.length)
+    expect(new Set(ids).size).toBe(posses.length)
+    for (const g of all) {
+      const names = g.posses.map((p) => p.name)
+      expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)))
+      if (g.realm !== 'NEUTRAL') expect(g.posses.every((p) => p.realm === g.realm)).toBe(true)
+    }
+  })
+
+  it('keeps every posse outside the four realms in the last group', () => {
+    const four = ['CHAOS', 'AEQUOR', 'CARO', 'ULTRA']
+    const last = all[all.length - 1]
+    expect(last.posses.length).toBe(posses.filter((p) => !four.includes(p.realm)).length)
+    expect(last.posses.length).toBeGreaterThan(0)
+    expect(last.posses.every((p) => !four.includes(p.realm))).toBe(true)
+  })
+
+  it('narrows by realm, search and owned', () => {
+    const aequor = posseGroups({ posses, isOwned: none, realm: 'AEQUOR' })
+    expect(aequor.map((g) => g.realm)).toEqual(['AEQUOR'])
+
+    const one = posses[5]
+    const owned = posseGroups({ posses, isOwned: (id) => id === one.id, ownedOnly: true })
+    expect(owned.flatMap((g) => g.posses)).toEqual([one])
+
+    const found = posseGroups({ posses, isOwned: none, query: ' UNDYING ' })
+    expect(found.flatMap((g) => g.posses.map((p) => p.name)).sort()).toEqual([
+      'Undying Sun',
+      'Undying Thunder',
+    ])
+
+    expect(posseGroups({ posses, isOwned: none, query: 'zzzz' })).toEqual([])
+  })
+})
+
+describe('the line on a posse tile', () => {
+  it('names the Awakener a posse has a bonus for, and is empty otherwise', () => {
+    expect(posseLine('Liz')).toBe('Bonus for Liz')
+    expect(posseLine(undefined)).toBe('')
   })
 })

@@ -200,3 +200,53 @@ export function copiesText(copies: number): string {
   if (copies <= 0) return 'Not owned'
   return copies === 1 ? '1 copy' : `${copies} copies`
 }
+
+/* ---------------------------------------------------------------------------
+   Posses tab: by realm, then by name.
+--------------------------------------------------------------------------- */
+
+export interface RosterPosse {
+  id: string
+  name: string
+  realm: string
+}
+
+export interface PosseGroup<T extends RosterPosse> {
+  /** One of the four realms, or NEUTRAL for a posse that belongs to none. */
+  realm: string
+  posses: T[]
+}
+
+/**
+ * The posses that match the search and filters, by realm in the order Chaos,
+ * Aequor, Caro, Ultra, then the posses that belong to no realm. By name inside
+ * each group. A realm filter shows only that realm's posses.
+ */
+export function posseGroups<T extends RosterPosse>(opts: {
+  posses: T[]
+  isOwned: (id: string) => boolean
+  query?: string
+  realm?: Realm | 'ALL'
+  ownedOnly?: boolean
+}): PosseGroup<T>[] {
+  const q = (opts.query ?? '').trim().toLowerCase()
+  const realm = opts.realm ?? 'ALL'
+  const realms = MENU_REALMS as readonly string[]
+  const shown = opts.posses
+    .filter(
+      (p) =>
+        (realm === 'ALL' || p.realm === realm) &&
+        (!q || p.name.toLowerCase().includes(q)) &&
+        (!opts.ownedOnly || opts.isOwned(p.id))
+    )
+    .sort((a, b) => a.name.localeCompare(b.name))
+  return [
+    ...realms.map((r) => ({ realm: r, posses: shown.filter((p) => p.realm === r) })),
+    { realm: 'NEUTRAL', posses: shown.filter((p) => !realms.includes(p.realm)) },
+  ].filter((g) => g.posses.length > 0)
+}
+
+/** The short line under a posse's name: the Awakener it has a bonus for, if any. */
+export function posseLine(bonusFor?: string): string {
+  return bonusFor ? `Bonus for ${bonusFor}` : ''
+}

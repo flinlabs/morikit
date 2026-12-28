@@ -15,7 +15,8 @@ import { RealmSigil, REALMS } from "./realm";
 import RosterAwakeners from "./RosterAwakeners";
 import RosterWheels from "./RosterWheels";
 import RosterCovenants from "./RosterCovenants";
-import { awakenerGroups, wheelGroups, covenantList } from "@/lib/roster-view";
+import RosterPosses from "./RosterPosses";
+import { awakenerGroups, wheelGroups, covenantList, posseGroups } from "@/lib/roster-view";
 import DetailModal, { type DetailTarget } from "./DetailModal";
 import FormationBoard, {
   type SlotPlan,
@@ -25,10 +26,8 @@ import FormationBoard, {
 import { keeperHpMultiplier } from "@/lib/stats";
 import { recommendGearFor } from "@/lib/bis-client";
 import {
-  posseEffectText,
   signatureWheelIds,
 } from "@/lib/catalog-client";
-import { KeywordText } from "@/lib/template";
 import Hint from "./Hint";
 import CurrencyInventory from "./CurrencyInventory";
 import type { AcquisitionItem } from "@/lib/acquisition";
@@ -147,116 +146,6 @@ function Segmented<T extends string>({
 }
 
 /* ---------------------------------------------------------------------------
-   Generic owned-toggle tile (wheels / covenants / posses)
---------------------------------------------------------------------------- */
-
-function GearTile({
-  id,
-  name,
-  category,
-  realm,
-  owned,
-  mainstat,
-  effect,
-  badge,
-  badgeColor,
-  onToggle,
-  onDetails,
-}: {
-  id: string;
-  name: string;
-  category: "wheels" | "covenants" | "posses";
-  realm?: string;
-  owned: boolean;
-  mainstat?: string;
-  effect?: string;
-  badge?: string;
-  badgeColor?: string;
-  onToggle: () => void;
-  onDetails?: () => void;
-}) {
-  const isWheel = category === "wheels";
-  return (
-    <div
-      role="button"
-      tabIndex={0}
-      onClick={onToggle}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") onToggle();
-      }}
-      title={name}
-      className={`relative flex cursor-pointer flex-col items-center rounded-lg border p-2 text-center transition ${
-        owned
-          ? "border-[var(--gold)] bg-[var(--panel-2)]"
-          : "border-[var(--border)] bg-[var(--panel)] hover:border-[var(--border-bright)]"
-      }`}
-    >
-      {/* owned tick + details, top corners */}
-      <div className="absolute right-1 top-1 z-10 flex items-center gap-0.5">
-        {owned && (
-          <span className="rounded bg-black/45 px-1 text-[12.5px] text-[var(--gold)]">✓</span>
-        )}
-        {onDetails && (
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onDetails();
-            }}
-            title="View details"
-            className="flex h-6 w-6 items-center justify-center rounded-full bg-black/45 text-sm text-white/80 backdrop-blur-sm hover:bg-black/70 hover:text-white"
-          >
-            ⋯
-          </button>
-        )}
-      </div>
-
-      {/* image on top — fills the tile width */}
-      <div
-        className={`relative w-full overflow-hidden rounded bg-[var(--bg-2)] ${
-          isWheel ? "aspect-[3/4]" : "aspect-square"
-        }`}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={`/assets/${category}/${id}.webp`}
-          alt={name}
-          loading="lazy"
-          onError={(e) => {
-            (e.currentTarget as HTMLImageElement).style.visibility = "hidden";
-          }}
-          className={`h-full w-full ${isWheel ? "object-contain p-0.5" : "object-contain p-2"} ${owned ? "" : "opacity-50 grayscale"}`}
-        />
-        {realm && realm !== "NEUTRAL" && (
-          <div className="absolute left-1 top-1">
-            <RealmSigil realm={realm} size={13} />
-          </div>
-        )}
-      </div>
-
-      {/* name + mainstat + badge + effect below */}
-      <div className="mt-1.5 w-full">
-        <div className="font-display truncate text-sm font-semibold leading-tight text-[var(--text)]">
-          {name}
-        </div>
-        {mainstat && (
-          <div className="mt-0.5 text-[13.5px] font-medium text-[var(--realm-aequor)]">{mainstat}</div>
-        )}
-        {badge && (
-          <div className="mt-0.5 text-[12.5px] font-medium" style={{ color: badgeColor }}>
-            {badge}
-          </div>
-        )}
-        {effect && (
-          <p className="mt-1 line-clamp-3 text-[13px] leading-snug text-[var(--text-muted)]">
-            <KeywordText text={effect} />
-          </p>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/* ---------------------------------------------------------------------------
    Results
 --------------------------------------------------------------------------- */
 
@@ -332,7 +221,6 @@ export default function RosterBuilder({
   const roster = useRosterStore((s) => s.roster);
   const hydrate = useRosterStore((s) => s.hydrate);
   const importRoster = useRosterStore((s) => s.importRoster);
-  const setPosseUnlocked = useRosterStore((s) => s.setPosseUnlocked);
   const setArcRuleset = useRosterStore((s) => s.setArcRuleset);
   const setKeeperLevel = useRosterStore((s) => s.setKeeperLevel);
   const setAllAwakenersOwned = useRosterStore((s) => s.setAllAwakenersOwned);
@@ -603,14 +491,22 @@ export default function RosterBuilder({
     [catalog.covenants, search, ownedOnly, roster.covenants]
   );
 
-  const filteredPosses = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return catalog.posses
-      .filter((p) => (realmFilter === "ALL" ? true : p.realm === realmFilter))
-      .filter((p) => (q ? p.name.toLowerCase().includes(q) : true))
-      .filter((p) => (ownedOnly ? !!roster.posses[p.id]?.unlocked : true))
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }, [catalog.posses, realmFilter, search, ownedOnly, roster]);
+  // The Posses tab lists by realm, then by name.
+  const posseGroupsShown = useMemo(
+    () =>
+      posseGroups({
+        posses: catalog.posses,
+        isOwned: (id) => !!roster.posses[id]?.unlocked,
+        query: search,
+        realm: realmFilter,
+        ownedOnly,
+      }),
+    [catalog.posses, realmFilter, search, ownedOnly, roster.posses]
+  );
+  const filteredPosses = useMemo(
+    () => posseGroupsShown.flatMap((g) => g.posses),
+    [posseGroupsShown]
+  );
 
   async function generate() {
     setGenerating(true);
@@ -1467,25 +1363,19 @@ export default function RosterBuilder({
 
       {/* Posses */}
       {tab === "posses" && (
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredPosses.map((p) => {
-            const unlocked = mounted ? !!roster.posses[p.id]?.unlocked : false;
-            return (
-              <GearTile
-                key={p.id}
-                id={p.id}
-                name={p.name}
-                category="posses"
-                realm={p.realm}
-                owned={unlocked}
-                effect={posseEffectText(p.id, roster.keeperLevel) ?? p.effect}
-                badge={p.hasCharacterBonus ? "Character bonus" : undefined}
-                badgeColor="var(--gold)"
-                onToggle={() => setPosseUnlocked(p.id, !unlocked)}
-              />
-            );
-          })}
-        </div>
+        <RosterPosses
+          groups={posseGroupsShown}
+          ready={mounted}
+          onDetails={(p) =>
+            setDetail({
+              kind: "posse",
+              id: p.id,
+              name: p.name,
+              realm: p.realm,
+              hasCharacterBonus: p.hasCharacterBonus,
+            })
+          }
+        />
       )}
         </>
       )}

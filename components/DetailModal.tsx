@@ -12,6 +12,7 @@ import {
 } from "@/lib/roster";
 import { SUBSTAT_LABEL, substatFit, hasRecordedSubstats, type SubstatKey } from "@/lib/substats";
 import { BIS_TIER_LABEL } from "@/lib/bis-client";
+import { posseEffectText } from "@/lib/catalog-client";
 import type { EnlightenSlot, SkillSlot, Realm, DescriptionArg, SkeySkillUpgrade, CovenantEntry } from "@/lib/types";
 import { RealmSigil, REALM_COLOR } from "./realm";
 import { ScaledText, maxScalingIndex, applySkillUpgrades, type StatResolver } from "@/lib/template";
@@ -1574,6 +1575,15 @@ export default function DetailModal({
             (() => {
               const e = roster.posses[target.id];
               const d = detail && detail.kind === "posse" ? detail : null;
+              // Filled in at the Keeper's level, the same way the board shows it. The data
+              // ends many effects with a pointer to a scaling table, which is not part of
+              // the effect.
+              const posseEffect = posseEffectText(target.id, roster.keeperLevel)?.replace(
+                /\s*Scaling guide:.*$/,
+                ""
+              );
+              const posseGrows =
+                posseEffectText(target.id, 1) !== posseEffectText(target.id, 60);
               return (
                 <>
                   <Toggle
@@ -1581,15 +1591,17 @@ export default function DetailModal({
                     checked={!!e?.unlocked}
                     onChange={(v) => setPosseUnlocked(target.id, v)}
                   />
-                  {d && d.descriptionTemplate && (
+                  {posseEffect && (
                     <Section title="Effect">
                       <div className="rounded-lg border border-[var(--gold)]/30 bg-[var(--bg-2)] px-3 py-2.5">
-                        <ScaledText
-                          template={d.descriptionTemplate}
-                          args={d.descriptionArgs}
-                          index={0}
-                          className="text-[13.5px] leading-relaxed text-[var(--text-muted)]"
-                        />
+                        <p className="text-[13.5px] leading-relaxed text-[var(--text-muted)]">
+                          {posseEffect}
+                        </p>
+                        {posseGrows && (
+                          <p className="mt-1.5 text-[13px] text-[var(--text-dim)]">
+                            Shown at Keeper level {roster.keeperLevel}.
+                          </p>
+                        )}
                       </div>
                     </Section>
                   )}
