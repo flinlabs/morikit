@@ -10,6 +10,7 @@ import type {
 } from './types'
 import { getViableAwakenerIds, scoreViability } from './viability'
 import { getAwakenerEntry } from './roster'
+import { PER_RAW } from './score-scale'
 
 const REALM_ORDER: Realm[] = ['CHAOS', 'CARO', 'AEQUOR', 'ULTRA']
 
@@ -545,25 +546,25 @@ export function buildCandidateTeam(
         label: 'Investment',
         value: viabilityAverage,
         detail:
-          'Average investment of the four members: Enlighten level, character level, skill and talent levels, and gear. This is the largest part of the score, so a well-built team can outscore a stronger team you haven\'t leveled.',
+          'Average investment of the members: Enlighten level, skill and talent levels, and wheels. This is the largest part of the score, so a well-built team can outscore a stronger team you have not leveled.',
       },
       {
         label: 'Synergy',
         value: synergyBonus,
         detail:
-          'Credit for known pairings between members: shared realm mechanics, named key pairings, and complementary roles. A pairing that is not listed may still work in the game.',
+          'Credit for pairings the data lists between members. A pairing that is not listed may still work in the game.',
       },
       {
         label: 'Chaos splash',
         value: chaosSplashBonus,
         detail:
-          'Flat bonus for one Chaos member alongside another realm. Chaos provides team-wide Keyflare and Aliemus generation, Death Resistance and double-posse effects that the pairing score doesn\'t count.',
+          'Flat bonus for a Chaos member alongside another realm.',
       },
       {
         label: 'Unmet conditions',
         value: -conditionPenalty,
         detail:
-          'Penalty for a member whose kit needs teammates it doesn\'t have. Currently only Lemurians, who scale off three other Lemurians: -0.2 per missing one.',
+          `Taken off when a member is short of the Lemurian teammates their talent counts: ${(0.2 * PER_RAW).toFixed(2)} for each one missing.`,
       },
     ],
   }

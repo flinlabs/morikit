@@ -12,6 +12,7 @@
 import { useEffect, useState } from "react";
 import type { MetaAdvice, InvestmentStatus } from "@/lib/pull-advice";
 import { useRosterStore } from "@/lib/store";
+import { gainText } from "@/lib/score-scale";
 import { REALM_COLOR, RealmSigil } from "./realm";
 import TeamFormation from "./TeamFormation";
 import type { Catalog } from "./RosterBuilder";
@@ -360,9 +361,11 @@ export default function MetaPanel({
                     {t.stoppingPoint && t.stoppingPoint !== t.targetSlot && (
                       <Chip>Stop at {t.stoppingPoint}</Chip>
                     )}
-                    {t.delta > 0 && (
+                    {/* On the 0 to 1 scale the score is shown in. A gain too
+                        small to show there is left out. */}
+                    {gainText(t.delta) !== "+0.00" && t.delta > 0 && (
                       <span className="ml-auto text-[11px] tabular-nums text-[var(--gold-bright)]">
-                        +{t.delta.toFixed(2)} team score
+                        {gainText(t.delta)} team score
                       </span>
                     )}
                   </div>

@@ -57,6 +57,7 @@ export default function TeamFormation({
             <TeamScore
               score={team.score}
               breakdown={team.scoreBreakdown}
+              reasons={team.scoreReasons}
               memberCount={team.composition.length}
             />
           </span>

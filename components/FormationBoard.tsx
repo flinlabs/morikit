@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRosterStore } from "@/lib/store";
 import Hint from "./Hint";
 import TeamScore from "./TeamScore";
-import type { Realm, EnlightenSlot, ScoreComponent } from "@/lib/types";
+import type { Realm, EnlightenSlot, ScoreComponent, ScoreReason } from "@/lib/types";
 import { RealmSigil, REALM_COLOR, REALM_RANK } from "./realm";
 import { toTotal, plusCount, ENLIGHTEN_MILESTONES } from "@/lib/enlighten";
 import { wheelTooltip, covenantTooltip, posseEffectText } from "@/lib/catalog-client";
@@ -700,6 +700,7 @@ export default function FormationBoard({
   const [scored, setScored] = useState<{
     score: number;
     scoreBreakdown?: ScoreComponent[];
+    scoreReasons?: ScoreReason[];
     coverageGaps?: string[];
     memberCount: number;
   } | null>(null);
@@ -1014,6 +1015,7 @@ export default function FormationBoard({
             <TeamScore
               score={scored.score}
               breakdown={scored.scoreBreakdown}
+              reasons={scored.scoreReasons}
               memberCount={scored.memberCount}
             />
           )}

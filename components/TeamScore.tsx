@@ -1,74 +1,75 @@
 "use client";
 
-/* Team score, with the arithmetic behind it one click away.
+/* Team score, with the reasons behind it one click away.
 
-   A bare number would be worse than nothing here — nobody can tell whether
-   1.08 is good, and a score with no visible derivation invites people to treat
-   it as authoritative. So the chip carries calibration (what a random four
-   scores versus a curated comp) and the panel shows every term that produced
-   the total, in the order they are applied, with a note on what moves each one.
+   The engine ranks teams by a raw sum of terms that means nothing on its own:
+   nobody can tell whether 1.08 is good. So the number is shown from 0 to 1
+   (lib/score-scale.ts), and the panel says why this team has it. First the
+   causes in the team's own terms: who is built how far, which pairs the data
+   lists, what is missing. Then the terms themselves, in hundredths that add up
+   to the number shown.
 
-   The point is debuggability: when the engine ranks something strangely, the
-   breakdown should make it obvious which term is responsible. */
+   The ranking still uses the raw score, so nothing here changes which team
+   comes first. */
 
 import { useRef, useState } from "react";
-import type { ScoreComponent } from "@/lib/types";
+import type { ScoreComponent, ScoreReason } from "@/lib/types";
+import { TERM_LABELS, scoreText, signedHundredths, termUnits } from "@/lib/score-scale";
 import Popover from "./Popover";
 
-/* Calibration measured against the current scorer: a random four scores about
-   0.31-0.47, the twelve curated comps score 1.03-1.16 with every member at E0,
-   and 1.23-1.37 fully invested. Bands are deliberately coarse — this is a
-   relative ranking signal, not a rating anyone should optimise against. */
-function band(score: number): { label: string; className: string } {
-  if (score >= 1.2)
-    return {
-      label: "Strong",
-      className: "border-[var(--gold)] bg-[var(--gold)]/15 text-[var(--gold-bright)]",
-    };
-  if (score >= 1.0)
-    return {
-      label: "Solid",
-      className: "border-emerald-500/40 bg-emerald-500/10 text-emerald-400",
-    };
-  if (score >= 0.7)
-    return {
-      label: "Workable",
-      className: "border-[var(--border-bright)] bg-[var(--bg-3)] text-[var(--text-muted)]",
-    };
-  return {
-    label: "Loose",
-    className: "border-[var(--realm-caro)]/50 bg-[var(--realm-caro)]/10 text-[var(--realm-caro)]",
-  };
+function amountTone(hundredths: number): string {
+  if (hundredths > 0) return "text-emerald-400";
+  if (hundredths < 0) return "text-[var(--realm-caro)]";
+  return "text-[var(--text-dim)]";
 }
 
 export default function TeamScore({
   score,
   breakdown,
+  reasons,
   memberCount,
-  compact = false,
 }: {
+  /** The engine's raw score. Shown from 0 to 1. */
   score: number;
   breakdown?: ScoreComponent[];
+  reasons?: ScoreReason[];
   /** Below four, the score is not comparable with a full team. */
   memberCount?: number;
-  compact?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const anchorRef = useRef<HTMLSpanElement>(null);
-  const tone = band(score);
+  const shown = scoreText(score);
   const partial = typeof memberCount === "number" && memberCount < 4;
+
+  // The terms in hundredths of the shown scale. They add up to the number
+  // shown. The known lineup row is left out when the team has no such bonus.
+  const term = (label: string) => breakdown?.find((c) => c.label === label);
+  const units = termUnits(score, TERM_LABELS.map((l) => term(l)?.value ?? 0));
+  const rows = breakdown?.length
+    ? [
+        {
+          label: "Scale start",
+          hundredths: units[0],
+          detail: "Where the scale starts, so the terms below add up to the score.",
+          neutral: true,
+        },
+        ...TERM_LABELS.map((label, n) => ({
+          label: label as string,
+          hundredths: units[n + 1],
+          detail: term(label)?.detail ?? "",
+          neutral: false,
+        })).filter((r) => r.label !== "Known lineup" || r.hundredths !== 0),
+      ]
+    : [];
 
   return (
     <span ref={anchorRef} className="inline-flex items-center gap-1.5">
-      <span
-        className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider tabular-nums ${tone.className}`}
-      >
-        {score.toFixed(2)}
-        {!compact && ` · ${tone.label}`}
+      <span className="rounded border border-[var(--border-bright)] bg-[var(--bg-3)] px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--text)]">
+        {shown}
       </span>
       <button
         type="button"
-        aria-label="How is this score calculated?"
+        aria-label="Why this score"
         aria-expanded={open}
         onClick={(e) => {
           e.stopPropagation();
@@ -83,17 +84,11 @@ export default function TeamScore({
         open={open}
         onClose={() => setOpen(false)}
         anchorRef={anchorRef}
-        label="Score breakdown"
+        label="Why this score"
       >
         <div className="font-title mb-1 text-[11px] uppercase tracking-wider text-[var(--gold-bright)]">
-          Team score {score.toFixed(2)}
+          Team score {shown}
         </div>
-
-        <p className="mb-2 text-[11px] leading-relaxed text-[var(--text-dim)]">
-          The generator ranks teams by this number. A random four scores around 0.3–0.5.
-          Meta teams score about 1.05 at E0 and about 1.3 fully invested. Use it to compare
-          lineups, not as a target.
-        </p>
 
         {partial && (
           <p className="mb-2 rounded border border-[var(--realm-caro)]/40 bg-[var(--realm-caro)]/5 p-1.5 text-[11px] text-[var(--realm-caro)]">
@@ -102,38 +97,45 @@ export default function TeamScore({
           </p>
         )}
 
-        {breakdown && breakdown.length > 0 && (
-          <div className="divide-y divide-[var(--border)]">
-            {breakdown.map((c) => (
-              <div key={c.label} className="py-1.5">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-[11px] font-semibold text-[var(--text-muted)]">
-                    {c.label}
-                  </span>
-                  <span
-                    className={`ml-auto text-[11px] tabular-nums ${
-                      c.value > 0
-                        ? "text-emerald-400"
-                        : c.value < 0
-                          ? "text-[var(--realm-caro)]"
-                          : "text-[var(--text-dim)]"
-                    }`}
-                  >
-                    {c.value > 0 ? "+" : ""}
-                    {c.value.toFixed(2)}
-                  </span>
-                </div>
-                <p className="mt-0.5 text-[10px] leading-relaxed text-[var(--text-dim)]">
-                  {c.detail}
-                </p>
+        {reasons && reasons.length > 0 && (
+          <div className="mb-2 border-b border-[var(--border)] pb-2">
+            {reasons.map((r, i) => (
+              <div key={i} className="flex gap-2 py-0.5">
+                <span
+                  className={`w-9 shrink-0 text-[11px] tabular-nums ${amountTone(r.hundredths)}`}
+                >
+                  {signedHundredths(r.hundredths)}
+                </span>
+                <span className="min-w-0 flex-1 text-[11px] leading-relaxed text-[var(--text-muted)]">
+                  {r.text}
+                </span>
               </div>
             ))}
           </div>
         )}
 
+        <p className="mb-1 text-[10px] leading-relaxed text-[var(--text-dim)]">
+          From 0 to 1. 0 is the lowest the scorer can give and 1 the highest.
+        </p>
+
+        {rows.map((r) => (
+          <div key={r.label} className="flex gap-2 py-0.5">
+            <span
+              className={`w-9 shrink-0 text-[11px] tabular-nums ${
+                r.neutral ? "text-[var(--text-muted)]" : amountTone(r.hundredths)
+              }`}
+            >
+              {signedHundredths(r.hundredths)}
+            </span>
+            <span className="min-w-0 flex-1 text-[10px] leading-relaxed text-[var(--text-dim)]">
+              <span className="text-[11px] font-semibold text-[var(--text-muted)]">{r.label}</span>{" "}
+              {r.detail}
+            </span>
+          </div>
+        ))}
+
         <p className="mt-2 border-t border-[var(--border)] pt-2 text-[10px] leading-relaxed text-[var(--text-dim)]">
-          The score only knows the pairings and roles in the team data. If a strong team
-          scores low, a pairing or role is probably missing. Please report it.
+          The score ranks your teams against each other. It is not a rating of the comp.
         </p>
       </Popover>
     </span>

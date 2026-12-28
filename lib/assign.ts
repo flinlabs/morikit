@@ -10,6 +10,7 @@ option per slot. No AI is involved; the AI layer (if any) only narrates the
 result. Source data verified present for 56/57 awakeners' builds. **/
 
 import { promoteFlexCarry } from './role-by-enlighten'
+import { scoreReasons } from './score-reasons'
 import { resolveSubstatPriority, type SubstatKey } from './substats'
 import type {
   EnrichedAwakener,
@@ -910,6 +911,7 @@ export function buildTeamRecommendation(
     analysis: analyzeTeam(candidate.awakenerIds, awakeners),
     score: candidate.score,
     scoreBreakdown: candidate.scoreBreakdown,
+    scoreReasons: scoreReasons(candidate, awakenersIn, roster),
   }
 }
 

@@ -49,6 +49,84 @@ export interface GenerateResult {
 const teamKey = (ids: string[]): string => [...ids].sort().join('|')
 
 /**
+ * A curated comp only counts as "known good" when the player has actually
+ * built it: every member must be owned, meet their comfort floor and score at
+ * least Underinvested. Without this gate an owned-but-E0 Tawil (floor E2) rode
+ * his meta comps to the top of the list ahead of properly built teams.
+ */
+function lineupIsBuilt(
+  ids: string[],
+  awakeners: Record<string, EnrichedAwakener>,
+  roster: UserRoster
+): boolean {
+  const arc = roster.settings.arcRuleset
+  return ids.every((id) => {
+    const entry = getAwakenerEntry(roster, id)
+    if (!entry.owned) return false
+    const floor = awakeners[id].annotation?.viabilityFloor ?? 'E0'
+    if (!meetsFloor(entry.enlightenSlot, floor)) return false
+    return scoreViability(id, entry, awakeners[id], roster, arc).tier >= 2
+  })
+}
+
+/**
+ * A curated comp is known-good, but that edge should track how built the team
+ * actually is. The bonus is scaled by the team's average viability, so a
+ * fully-invested meta comp still leads while an owned-but-unleveled one (a
+ * barely-built Tawil, say) no longer leapfrogs a well-invested engine team.
+ * The bonus joins the score and is listed as its own term in the breakdown.
+ */
+function addLineupBonus(
+  cand: CandidateTeam,
+  ids: string[],
+  awakeners: Record<string, EnrichedAwakener>,
+  roster: UserRoster
+): void {
+  const arc = roster.settings.arcRuleset
+  const avgViab =
+    ids.reduce((s, id) => {
+      const v = scoreViability(id, getAwakenerEntry(roster, id), awakeners[id], roster, arc)
+      return s + Math.max(0, Math.min(1, v.score))
+    }, 0) / ids.length
+  const base = cand.score
+  cand.score = Math.round((base + 0.6 * avgViab) * 100) / 100
+  cand.scoreBreakdown = [
+    ...(cand.scoreBreakdown ?? []),
+    {
+      label: 'Known lineup',
+      value: Math.round((cand.score - base) * 100) / 100,
+      detail: 'Bonus for a known lineup, scaled by how built its members are.',
+    },
+  ]
+}
+
+/**
+ * Score a team the player put together by hand exactly as a generated one:
+ * the scorer's terms, plus the known-lineup bonus when the four are a curated
+ * comp the player has built (same gate and same scaling as metaCandidates).
+ * Without this a hand-built known lineup scored lower than the same lineup
+ * coming out of Generate.
+ */
+export function scoreBoard(
+  awakenerIds: string[],
+  roster: UserRoster
+): { candidate: CandidateTeam; awakeners: Record<string, EnrichedAwakener> } {
+  const awakeners = withEnlightenRoles(getAwakeners(), roster)
+  const ids = awakenerIds.filter((id) => awakeners[id])
+  const candidate = buildCandidateTeam(ids, awakeners, roster)
+  if (ids.length === 4) {
+    const meta = getMetaTeams().teams.find(
+      (t) => (t.awakenerIds ?? []).length === 4 && ids.every((id) => t.awakenerIds.includes(id))
+    )
+    if (meta && lineupIsBuilt(ids, awakeners, roster)) {
+      candidate.metaName = meta.name
+      addLineupBonus(candidate, ids, awakeners, roster)
+    }
+  }
+  return { candidate, awakeners }
+}
+
+/**
  * Curated meta compositions that the player can actually field: every member
  * owned, all pinned units present, and (if set) matching the preferred realm.
  * These are returned ahead of searched teams — a known-good comp beats a
@@ -65,18 +143,7 @@ function metaCandidates(
     const ids = t.awakenerIds ?? []
     if (ids.length !== 4) continue
     if (!ids.every((id) => awakeners[id] && getAwakenerEntry(roster, id).owned)) continue
-    // A curated comp only counts as "known good" when the player has actually
-    // built it: every member must meet their comfort floor and score at least
-    // Underinvested. Without this gate an owned-but-E0 Tawil (floor E2) rode
-    // his meta comps to the top of the list ahead of properly built teams.
-    const arc = roster.settings.arcRuleset
-    const allReady = ids.every((id) => {
-      const entry = getAwakenerEntry(roster, id)
-      const floor = awakeners[id].annotation?.viabilityFloor ?? 'E0'
-      if (!meetsFloor(entry.enlightenSlot, floor)) return false
-      return scoreViability(id, entry, awakeners[id], roster, arc).tier >= 2
-    })
-    if (!allReady) continue
+    if (!lineupIsBuilt(ids, awakeners, roster)) continue
     if (pins.length && !pins.every((p) => ids.includes(p))) continue
     if (options.preferredRealm) {
       const realms = getRealmsInTeam(ids, awakeners)
@@ -84,16 +151,7 @@ function metaCandidates(
     }
     const cand = buildCandidateTeam(ids, awakeners, roster)
     cand.metaName = t.name
-    // A curated comp is known-good, but that edge should track how built the
-    // team actually is. We scale the bonus by the team's average viability, so a
-    // fully-invested meta comp still leads while an owned-but-unleveled one (a
-    // barely-built Tawil, say) no longer leapfrogs a well-invested engine team.
-    const avgViab =
-      ids.reduce((s, id) => {
-        const v = scoreViability(id, getAwakenerEntry(roster, id), awakeners[id], roster, arc)
-        return s + Math.max(0, Math.min(1, v.score))
-      }, 0) / ids.length
-    cand.score = Math.round((cand.score + 0.6 * avgViab) * 100) / 100
+    addLineupBonus(cand, ids, awakeners, roster)
     out.push(cand)
   }
   out.sort((a, b) => b.score - a.score)

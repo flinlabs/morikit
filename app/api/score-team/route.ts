@@ -8,16 +8,23 @@ a parallel implementation, because a scorer that agreed with the generator only
 most of the time would be worse than none: the whole point is to expose what
 the ranking actually does.
 
+A lineup the player rebuilt by hand gets the known-lineup bonus on the same
+terms a generated one does (scoreBoard), so the two never disagree.
+
 Request body:  { awakenerIds: (string|null)[], roster: UserRoster }
-Response:      { score, scoreBreakdown, coverageGaps, realmComposition, mixingNote }
+Response:      { score, scoreBreakdown, scoreReasons, coverageGaps,
+                 realmComposition, mixingNote, memberCount }
+
+`score` is the raw ranking score. Screens show it from 0 to 1 through
+lib/score-scale.ts.
 
 Empty slots are dropped rather than rejected, so a partially built board still
 returns a score — that is how it behaves during generation too. **/
 
 import { NextResponse } from 'next/server'
 import { getAwakeners } from '@/lib/db'
-import { buildCandidateTeam } from '@/lib/filter'
-import { withEnlightenRoles } from '@/lib/role-by-enlighten'
+import { scoreBoard } from '@/lib/generate'
+import { scoreReasons } from '@/lib/score-reasons'
 import type { UserRoster } from '@/lib/types'
 
 export const runtime = 'nodejs'
@@ -39,18 +46,19 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Missing awakenerIds or roster.' }, { status: 400 })
   }
 
-  // Same roles Generate uses: they follow the enlighten of each Awakener.
-  const awakeners = withEnlightenRoles(getAwakeners(), roster)
-  const ids = awakenerIds.filter((id): id is string => !!id && !!awakeners[id])
+  const known = getAwakeners()
+  const ids = awakenerIds.filter((id): id is string => !!id && !!known[id])
   if (ids.length === 0) {
     return NextResponse.json({ error: 'No characters on the board.' }, { status: 400 })
   }
 
   try {
-    const candidate = buildCandidateTeam(ids, awakeners, roster)
+    // Same roles Generate uses: they follow the enlighten of each Awakener.
+    const { candidate, awakeners } = scoreBoard(ids, roster)
     return NextResponse.json({
       score: candidate.score,
       scoreBreakdown: candidate.scoreBreakdown ?? [],
+      scoreReasons: scoreReasons(candidate, awakeners, roster),
       coverageGaps: candidate.coverageGaps,
       realmComposition: candidate.realmComposition,
       mixingNote: candidate.mixingNote,

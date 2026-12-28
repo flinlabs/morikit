@@ -70,3 +70,32 @@ export function awakenerIdByName(name: string): string {
   if (!id) throw new Error(`No awakener named "${name}" in db snapshot`)
   return id
 }
+
+/**
+ * A collection drawn from a seed: a random share of Awakeners and wheels
+ * owned, with random enlighten, skill and talent levels and either ruleset.
+ * The same seed always gives the same collection.
+ */
+export function randomRoster(seed: number): UserRoster {
+  let s = seed >>> 0
+  const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296
+  const slots = ['E0', 'E1', 'E2', 'E3', 'OE', 'AA'] as const
+  const roster = fullRoster()
+  const share = 0.25 + rnd() * 0.75
+  for (const entry of Object.values(roster.awakeners)) {
+    entry.owned = rnd() < share
+    entry.enlightenSlot = slots[Math.floor(rnd() * slots.length)]
+    const level = 1 + Math.floor(rnd() * 6)
+    for (const slot of ['Strike', 'Defense', 'Skill1', 'Skill2', 'Rouse', 'Exalt'] as const) {
+      entry.skillLevels[slot] = Math.max(1, Math.min(6, level + Math.floor(rnd() * 3) - 1))
+    }
+    entry.talentLevels = {
+      madnessOmen: Math.floor(rnd() * 13),
+      soulforgeAptitude: Math.floor(rnd() * 11),
+      gnosticPotential: Math.floor(rnd() * 6),
+    }
+  }
+  for (const wheel of Object.values(roster.wheels)) wheel.owned = rnd() < share
+  roster.settings.arcRuleset = rnd() < 0.5 ? 'FADED_LEGACY' : 'ASTRAL_REIGN'
+  return roster
+}

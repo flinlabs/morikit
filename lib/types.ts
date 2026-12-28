@@ -521,6 +521,18 @@ export interface ScoreComponent {
   detail: string
 }
 
+/**
+ * One thing that moved a team's score, in the team's own terms: who is built
+ * how far, which pair is listed, what is missing.
+ */
+export interface ScoreReason {
+  /** The term of the score this line belongs to. */
+  term: string
+  /** The amount on the 0 to 1 scale, in whole hundredths. Negative takes off. */
+  hundredths: number
+  text: string
+}
+
 export interface CandidateTeam {
   awakenerIds: string[]
   realmComposition: Realm[]
@@ -596,9 +608,14 @@ export interface TeamRecommendation {
   metaSource?: string
   // Deterministic explanation of what the composition is doing.
   analysis?: TeamAnalysis
-  /** The engine's own ranking score, surfaced so players can sanity-check it. */
+  /**
+   * The engine's own ranking score, surfaced so players can sanity-check it.
+   * Raw: screens show it from 0 to 1 through lib/score-scale.ts.
+   */
   score?: number
   scoreBreakdown?: ScoreComponent[]
+  /** Why this team has this score, largest cause first. */
+  scoreReasons?: ScoreReason[]
 }
 
 export interface AITeamResponse {
