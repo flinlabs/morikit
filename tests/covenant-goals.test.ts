@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import db from '@/db/awakeners.json'
+import stats from '@/annotations/covenant-stats.json'
 import {
   covenantEntry,
   covenantRoles,
@@ -16,6 +17,7 @@ const POLLUX = 'awakener-0041'
 const OGIER = 'awakener-0038'
 const SAYA = 'awakener-0057'
 const MIRYAM = 'awakener-0032'
+const CLEMENTINE = 'awakener-0010'
 
 describe('covenant stat data', () => {
   it('covers every awakener with at least one role', () => {
@@ -47,6 +49,41 @@ describe('slot goals', () => {
   it('E1 stats unlock with enlighten', () => {
     expect(statTiers(SAYA, 'support').flat()).not.toContain('SIGIL_YIELD')
     expect(statTiers(SAYA, 'support', { enlighten: 1 })[0]).toContain('SIGIL_YIELD')
+  })
+
+  it('Saya wants Sigil Yield above everything from E1, and nothing changes below it', () => {
+    const before = [['KEYFLARE_REGEN'], ['DEATH_RESISTANCE', 'DMG_AMP']]
+    expect(statTiers(SAYA, 'support')).toEqual(before)
+    expect(statTiers(SAYA, 'support', { enlighten: 0 })).toEqual(before)
+    for (const enlighten of [1, 2, 3, 5]) {
+      expect(statTiers(SAYA, 'support', { enlighten })).toEqual([['SIGIL_YIELD'], ...before])
+    }
+    expect(substatGoals(SAYA, 'support', { enlighten: 1 })[0]).toBe('SIGIL_YIELD')
+    expect(substatGoals(SAYA, 'support', { enlighten: 1 })[1]).toBe('KEYFLARE_REGEN')
+  })
+
+  it('an E1 stat that stands alone is listed once', () => {
+    for (const enlighten of [0, 1]) {
+      const flat = statTiers(SAYA, 'support', { enlighten }).flat()
+      expect(new Set(flat).size).toBe(flat.length)
+    }
+  })
+
+  it('an E1 stat without `alone` still joins the tier it names', () => {
+    // No entry in the data uses the joining form any more, so this guards the
+    // rule itself: only Saya is marked alone.
+    const marked = Object.entries(stats as Record<string, unknown>).filter(
+      ([, e]) => typeof e === 'object' && e !== null && (e as { e1?: { alone?: boolean } }).e1?.alone
+    )
+    expect(marked.map(([id]) => id)).toEqual([SAYA])
+  })
+
+  it('Clementine has a damage goal: Keyflare Regen, then Crit Rate and Crit DMG as equals', () => {
+    expect(covenantRoles(CLEMENTINE)).toEqual(['dps', 'support'])
+    expect(statTiers(CLEMENTINE, 'dps')).toEqual([['KEYFLARE_REGEN'], ['CRIT_RATE', 'CRIT_DMG']])
+    // Her support goal is as it was.
+    expect(statTiers(CLEMENTINE, 'support')).toEqual([['KEYFLARE_REGEN'], ['DEATH_RESISTANCE', 'DMG_AMP']])
+    expect(slotGoals(CLEMENTINE, 'dps')[0].main).toBe('KEYFLARE_REGEN')
   })
 
   it('avoided stats are never picked', () => {

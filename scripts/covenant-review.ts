@@ -9,7 +9,7 @@ for (const [id, a] of ents) {
   for (const role of covenantRoles(id)) {
     const pri = statTiers(id, role).map((t) => t.map((s) => S[s]).join(' = ')).join(' > ')
     const g = slotGoals(id, role).map((x) => (x.filler ? (x.slot === 2 ? 'Any' : S[x.main] + '*') : S[x.main]) + (x.alternates.length ? `/${x.alternates.map((s) => S[s]).join('/')}` : ''))
-    const ex = [e.e1 && `E1+: ${e.e1.stats.map((s) => S[s]).join(', ')} at tier ${e.e1.tier}`, e.pureChaos && `Pure Chaos: ${e.pureChaos.map((s) => S[s]).join(', ')}`, e.avoid && `Avoid ${e.avoid.map((s) => S[s]).join(', ')}`].filter(Boolean).join('; ')
+    const ex = [e.e1 && `E1+: ${e.e1.stats.map((s) => S[s]).join(', ')} ${e.e1.alone ? 'alone ' : ''}at tier ${e.e1.tier}`, e.pureChaos && `Pure Chaos: ${e.pureChaos.map((s) => S[s]).join(', ')}`, e.avoid && `Avoid ${e.avoid.map((s) => S[s]).join(', ')}`].filter(Boolean).join('; ')
     rows.push(`| ${a.name} | ${role === 'dps' ? 'DPS' : 'Support'} | ${pri} | ${g.join(' | ')} | ${ex} |`)
   }
 }

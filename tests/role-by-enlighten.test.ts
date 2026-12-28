@@ -93,6 +93,37 @@ describe('a support who deals real damage at their enlighten', () => {
   })
 })
 
+describe('Clementine as the damage dealer', () => {
+  const clem = id('Clementine')
+  const gearFor = (slot: EnlightenSlot, mates: string[]) => {
+    const roster = rosterAt({ Clementine: slot }, 'E3')
+    const live = withEnlightenRoles(awakeners, roster)
+    const team = ['Clementine', ...mates].map(id)
+    const rec = buildTeamRecommendation(buildCandidateTeam(team, live, roster), 1, roster, live)
+    return rec.composition.find((m) => m.awakenerId === clem)!
+  }
+
+  it('wears Ring of Chamber 36 and looks for Keyflare Regen, then Crit Rate and Crit DMG', () => {
+    const carry = gearFor('AA', ['Horla', 'Thais', 'Faint'])
+    expect(carry.roleInThisTeam).toBe('main_dps')
+    expect(carry.covenantRecommendation.covenantId).toBe('covenant-0012')
+    expect(carry.covenantRecommendation.prioritySubstats).toEqual(['KEYFLARE_REGEN', 'CRIT_RATE', 'CRIT_DMG'])
+  })
+
+  it('keeps her support build below AA and beside a real main DPS', () => {
+    for (const support of [gearFor('E3', ['Horla', 'Thais', 'Faint']), gearFor('AA', ['Doresain', 'Thais', 'Faint'])]) {
+      expect(support.roleInThisTeam).toBe('keyflare_support')
+      expect(support.covenantRecommendation.covenantId).toBe('covenant-0013')
+      expect(support.covenantRecommendation.prioritySubstats).toEqual(['KEYFLARE_REGEN'])
+    }
+  })
+
+  it('holds the same wheels in both builds', () => {
+    const wheels = (m: ReturnType<typeof gearFor>) => m.wheelAssignments.map((w) => w.wheelId)
+    expect(wheels(gearFor('AA', ['Horla', 'Thais', 'Faint']))).toEqual(wheels(gearFor('E3', ['Horla', 'Thais', 'Faint'])))
+  })
+})
+
 describe('roles an enlighten grants', () => {
   it('only lists Awakeners and enlightens that exist', () => {
     for (const [key, list] of Object.entries(gates)) {

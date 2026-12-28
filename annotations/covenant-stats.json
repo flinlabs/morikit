@@ -1,5 +1,5 @@
 {
-  "_note": "Covenant stat priorities per awakener and role (dps/support). Each list is ordered tiers; stats in one tier are equal. 'e1' adds a stat at a tier once the awakener is E1+. 'pureChaos' stats join tier 1 in an all-Chaos team. 'avoid' stats get zero weight. Sources, in order of authority: handbook Important Stats sections, Mythag Compendium preferred stats, community notes, SKeyDB substat groups. Read by lib/covenant-goals.ts.",
+  "_note": "Covenant stat priorities per awakener and role (dps/support). Each list is ordered tiers; stats in one tier are equal. 'e1' adds a stat at a tier once the awakener is E1+; with 'alone' it becomes a tier of its own at that position, above the tier that was there. 'pureChaos' stats join tier 1 in an all-Chaos team. 'avoid' stats get zero weight. Sources, in order of authority: handbook Important Stats sections, Mythag Compendium preferred stats, community notes, SKeyDB substat groups. Read by lib/covenant-goals.ts.",
   "awakener-0001": {
     "name": "\"24\"",
     "dps": [
@@ -208,6 +208,15 @@
   },
   "awakener-0010": {
     "name": "Clementine",
+    "dps": [
+      [
+        "KEYFLARE_REGEN"
+      ],
+      [
+        "CRIT_RATE",
+        "CRIT_DMG"
+      ]
+    ],
     "support": [
       [
         "KEYFLARE_REGEN"
@@ -874,7 +883,8 @@
       "stats": [
         "SIGIL_YIELD"
       ],
-      "tier": 1
+      "tier": 1,
+      "alone": true
     },
     "note": "At E1, Sigil Yield increases her Corrosion and is her only real stat."
   },

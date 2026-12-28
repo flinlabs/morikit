@@ -2751,6 +2751,51 @@
           "Any"
         ],
         "notes": "Use Downpour with TT:Black + keyflare. Works with any keyflare wheel. Cov: Photosynthesis (caro only)."
+      },
+      {
+        "variant": "dps",
+        "wheels": [
+          {
+            "tier": "BIS_SSR",
+            "wheelId": "wheel-0041",
+            "wheelName": "Veiled Anguish"
+          },
+          {
+            "tier": "ALT_SSR",
+            "wheelId": "wheel-0052",
+            "wheelName": "Amidst the Downpour"
+          },
+          {
+            "tier": "BIS_SR",
+            "wheelId": "wheel-0078",
+            "wheelName": "Elevated Focus"
+          },
+          {
+            "tier": "SR_SHOP",
+            "wheelId": "wheel-0104",
+            "wheelName": "Gateway of Truth"
+          }
+        ],
+        "covenants": [
+          {
+            "covenantId": "covenant-0012",
+            "covenantName": "Ring of Chamber 36"
+          },
+          {
+            "covenantId": "covenant-0013",
+            "covenantName": "Life Drain"
+          },
+          {
+            "covenantId": "covenant-0005",
+            "covenantName": "Twisted Twins: Black"
+          }
+        ],
+        "preferredStats": [
+          "Keyflare",
+          "Crit Rate",
+          "Crit DMG"
+        ],
+        "notes": ""
       }
     ]
   },

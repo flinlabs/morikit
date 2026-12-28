@@ -17,7 +17,11 @@ interface Entry {
   name: string
   dps?: Tiers
   support?: Tiers
-  e1?: { stats: SubstatKey[]; tier: number }
+  /**
+   * From E1 these stats join the tier at `tier`. With `alone` they become a
+   * tier of their own at that position, above the tier that was there.
+   */
+  e1?: { stats: SubstatKey[]; tier: number; alone?: boolean }
   pureChaos?: SubstatKey[]
   avoid?: SubstatKey[]
   note?: string
@@ -98,7 +102,19 @@ export function statTiers(
     while (tiers.length <= idx) tiers.push([])
     tiers[idx].push(...stats)
   }
-  if (e.e1 && (ctx.enlighten ?? 0) >= 1) place(e.e1.stats, e.e1.tier)
+  if (e.e1 && (ctx.enlighten ?? 0) >= 1) {
+    if (e.e1.alone) {
+      for (const t of tiers) {
+        for (const s of e.e1.stats) {
+          const i = t.indexOf(s)
+          if (i >= 0) t.splice(i, 1)
+        }
+      }
+      tiers.splice(Math.max(0, e.e1.tier - 1), 0, [...e.e1.stats])
+    } else {
+      place(e.e1.stats, e.e1.tier)
+    }
+  }
   if (e.pureChaos && ctx.pureChaos) place(e.pureChaos, 1)
   return tiers.filter((t) => t.length)
 }
