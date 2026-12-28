@@ -9,6 +9,7 @@ covenants, mainstats, substats) and the roster, and resolves the best owned
 option per slot. No AI is involved; the AI layer (if any) only narrates the
 result. Source data verified present for 56/57 awakeners' builds. **/
 
+import { promoteFlexCarry } from './role-by-enlighten'
 import { resolveSubstatPriority, type SubstatKey } from './substats'
 import type {
   EnrichedAwakener,
@@ -746,10 +747,12 @@ function compositionNote(
 export function reserveBisWheels(
   teams: CandidateTeam[],
   roster: UserRoster,
-  awakeners: Record<string, EnrichedAwakener>
+  awakenersIn: Record<string, EnrichedAwakener>
 ): Map<string, string> {
   const reserved = new Map<string, string>()
   for (const team of teams) {
+    // Same role each member will be geared for in buildTeamRecommendation.
+    const awakeners = promoteFlexCarry(team.awakenerIds, awakenersIn)
     for (const id of team.awakenerIds) {
       const awakener = awakeners[id]
       if (!awakener) continue
@@ -769,13 +772,15 @@ export function buildTeamRecommendation(
   candidate: CandidateTeam,
   rank: number,
   roster: UserRoster,
-  awakeners: Record<string, EnrichedAwakener>,
+  awakenersIn: Record<string, EnrichedAwakener>,
   posses?: Record<string, EnrichedPosse>,
   usedWheelIds: Set<string> = new Set(),
   usedPosseIds?: Set<string>,
   reservedWheels?: Map<string, string>
 ): TeamRecommendation {
   const arc = roster.settings.arcRuleset
+  // A team with no main DPS hands that role to its best-rated flex carry.
+  const awakeners = promoteFlexCarry(candidate.awakenerIds, awakenersIn)
   const composition: CharacterAssignment[] = []
   const investmentWarnings: string[] = []
   // Covenants are per-team unique by copy — one physical set can't be worn by

@@ -17,6 +17,7 @@ returns a score — that is how it behaves during generation too. **/
 import { NextResponse } from 'next/server'
 import { getAwakeners } from '@/lib/db'
 import { buildCandidateTeam } from '@/lib/filter'
+import { withEnlightenRoles } from '@/lib/role-by-enlighten'
 import type { UserRoster } from '@/lib/types'
 
 export const runtime = 'nodejs'
@@ -38,7 +39,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Missing awakenerIds or roster.' }, { status: 400 })
   }
 
-  const awakeners = getAwakeners()
+  // Same roles Generate uses: they follow the enlighten of each Awakener.
+  const awakeners = withEnlightenRoles(getAwakeners(), roster)
   const ids = awakenerIds.filter((id): id is string => !!id && !!awakeners[id])
   if (ids.length === 0) {
     return NextResponse.json({ error: 'No characters on the board.' }, { status: 400 })

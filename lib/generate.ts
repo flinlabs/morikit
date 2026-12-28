@@ -8,6 +8,7 @@ added later only narrates the result this returns. Kept as a plain function (no
 Next.js dependency) so it is unit-testable and reusable by a route handler or a
 server action. **/
 
+import { withEnlightenRoles } from './role-by-enlighten'
 import type { UserRoster, TeamRecommendation, CandidateTeam, EnrichedAwakener } from './types'
 import { getAwakeners, getPosses, getMetaTeams } from './db'
 import {
@@ -101,7 +102,8 @@ function metaCandidates(
 
 export function generateTeams(req: GenerateRequest): GenerateResult {
   const mode: GenerateMode = req.mode ?? 'single'
-  const awakeners = getAwakeners()
+  // Roles follow the enlighten the player has each Awakener at.
+  const awakeners = withEnlightenRoles(getAwakeners(), req.roster)
   const posses = getPosses()
   const summary = getRosterSummary(req.roster)
   const warnings: string[] = []

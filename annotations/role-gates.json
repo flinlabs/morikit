@@ -1,0 +1,49 @@
+{
+  "_note": "Roles an Awakener has only from an enlighten, read from their own enlighten text. Below it the role is taken off their list; from it the role is added when the list lacks it. Read by lib/role-by-enlighten.ts.",
+  "awakener-0001": [
+    {
+      "role": "weak_applier",
+      "from": "E2"
+    },
+    {
+      "role": "vuln_applier",
+      "from": "E2"
+    }
+  ],
+  "awakener-0010": [
+    {
+      "role": "sub_dps",
+      "from": "E2"
+    }
+  ],
+  "awakener-0011": [
+    {
+      "role": "weak_applier",
+      "from": "E2"
+    },
+    {
+      "role": "vuln_applier",
+      "from": "E3"
+    }
+  ],
+  "awakener-0018": [
+    {
+      "role": "vuln_applier",
+      "from": "E1"
+    },
+    {
+      "role": "weak_applier",
+      "from": "E1"
+    }
+  ],
+  "awakener-0024": [
+    {
+      "role": "weak_applier",
+      "from": "E1"
+    },
+    {
+      "role": "vuln_applier",
+      "from": "E1"
+    }
+  ]
+}

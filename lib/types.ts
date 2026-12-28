@@ -210,6 +210,14 @@ export interface AwakenerAnnotation {
    * dpsRank / supportRank below, merged in from annotations/tier-lists.json.
    */
   tier: 'S' | 'A' | 'B' | 'C'
+  /**
+   * Set by lib/role-by-enlighten.ts for the enlighten the player has this
+   * Awakener at. Never stored: flexCarry marks a support who can be the damage
+   * dealer of a team with no main DPS, and roleByEnlighten says which way the
+   * role list was changed.
+   */
+  flexCarry?: boolean
+  roleByEnlighten?: 'support' | 'carry'
   /** How well they carry as main DPS. Absent = not ranked as a DPS at all. */
   dpsRank?: 'S' | 'A' | 'B+' | 'B' | 'C'
   /** How much they improve a team as support. Absent = not ranked as support. */

@@ -6,6 +6,7 @@ import { describe, it, expect } from 'vitest'
 import { generateTeams } from '@/lib/generate'
 import { generateCandidateTeams } from '@/lib/filter'
 import { getAwakeners, getPosses } from '@/lib/db'
+import { promoteFlexCarry, withEnlightenRoles } from '@/lib/role-by-enlighten'
 import { fullRoster } from './helpers'
 
 const awakeners = getAwakeners()
@@ -13,8 +14,6 @@ const posses = getPosses()
 
 const isAssault = (id: string) => awakeners[id]?.type === 'ASSAULT'
 const realmOf = (id: string) => awakeners[id]?.realm
-const isMainDps = (id: string) =>
-  (awakeners[id]?.annotation?.teamRoles ?? []).includes('main_dps')
 const needsLemurianTeam = (id: string) =>
   awakeners[id]?.annotation?.requiresCondition === 'lemurian_team_arc2'
 
@@ -90,17 +89,23 @@ describe('single-mode team generation', () => {
   })
 
   it('leads with the carry’s own posse, not a support’s bonus posse', () => {
+    // Who carries depends on the enlighten each Awakener is at, so read the
+    // roles the way the engine does: a main DPS below the enlighten their
+    // damage starts at plays support, and a team with no main DPS hands the
+    // role to its best flex carry.
+    const live = withEnlightenRoles(awakeners, roster)
     for (const team of result.teams) {
       const ids = team.composition.map((c) => c.awakenerId)
-      const carryPosseOwners = ids.filter(
-        (id) => isMainDps(id) && posseByOwner[id]
-      )
+      const onTeam = promoteFlexCarry(ids, live)
+      const carries = (id: string) =>
+        (onTeam[id]?.annotation?.teamRoles ?? []).includes('main_dps')
+      const carryPosseOwners = ids.filter((id) => carries(id) && posseByOwner[id])
       if (carryPosseOwners.length === 0) continue // no carry owns a posse
       const top = team.posseRecommendations[0]
       expect(top).toBeTruthy()
       const ownerOfTop = posses[top.posseId]?.ownerAwakenerId
       // The chosen posse must belong to a main_dps that is on this team.
-      expect(ownerOfTop && isMainDps(ownerOfTop) && ids.includes(ownerOfTop)).toBe(
+      expect(ownerOfTop && carries(ownerOfTop) && ids.includes(ownerOfTop)).toBe(
         true
       )
       expect(top.priority).toBe('lead')
