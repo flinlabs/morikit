@@ -202,7 +202,7 @@
       "tier": "A"
     },
     {
-      "name": "Murphy: Fauxborn · Lemurian (Astral Reign only)",
+      "name": "Murphy: Fauxborn · Lemurian",
       "awakenerIds": [
         "awakener-0035",
         "awakener-0032",
@@ -217,11 +217,10 @@
       ],
       "realm": "AEQUOR",
       "source": "Mythag Compendium Meta Team Comp",
-      "notes": "GMurphy is the main DPS. Three other Lemurians unlock her full Soulforge bonus to Max HP and shields. Miryam inflicts Weakness and Vulnerable and grants Aliemus, Goliath stacks Temporary STR, and Tulu boosts Tentacle DMG and Crit Rate. Astral Reign only. Swap-ins: Faros, Thais, Murphy.",
-      "arcContext": "arc2"
+      "notes": "GMurphy is the main DPS. Three other Lemurians unlock her full Soulforge bonus to Max HP and shields. Miryam inflicts Weakness and Vulnerable and grants Aliemus, Goliath stacks Temporary STR, and Tulu boosts Tentacle DMG and Crit Rate. Soulforge takes effect in Astral Reign stages. Swap-ins: Faros, Thais, Murphy."
     },
     {
-      "name": "Tulu: Godking · Lemurian (Astral Reign only)",
+      "name": "Tulu: Godking · Lemurian",
       "awakenerIds": [
         "awakener-0063",
         "awakener-0035",
@@ -236,8 +235,7 @@
       ],
       "realm": "AEQUOR",
       "source": "Maintainer curation (2026-11-30)",
-      "notes": "Tulu: Godking provides a second life in boss fights as Tulu: Theophany. Three other Lemurians grant every Awakener 30 Aliemus at battle start. Miryam inflicts Weakness and Vulnerable, and GMurphy and Tulu stack the Tentacle DMG that Theophany and World-Drowning Tide scale on. Astral Reign only. Swap-in: Goliath for more burst when Tulu's AOE is not needed.",
-      "arcContext": "arc2"
+      "notes": "Tulu: Godking provides a second life in boss fights as Tulu: Theophany. Three other Lemurians grant every Awakener 30 Aliemus at battle start. Miryam inflicts Weakness and Vulnerable, and GMurphy and Tulu stack the Tentacle DMG that Theophany and World-Drowning Tide scale on. Soulforge takes effect in Astral Reign stages. Swap-in: Goliath for more burst when Tulu's AOE is not needed."
     }
   ]
 }

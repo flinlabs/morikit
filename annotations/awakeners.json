@@ -1408,7 +1408,7 @@
     "divineRealmNote": "Triggers Divine Realm: Aequor — Tentacle DMG becomes 5% of team Max HP, Tentacle Gathering is removed, +50% team DMG Amp at exploration start (doubled for pure Aequor/Chaos), and Tranquil Sea / Raging Waves gain 3-turn cooldowns.",
     "requiresCondition": "lemurian_team_arc2",
     "contentNotes": {
-      "arc2": "Lemurian Soulforge scaling only works in Astral Reign — her signature team is Arc-2 only"
+      "arc2": "Lemurian Soulforge scaling only takes effect in Astral Reign stages. Her team is offered under both rule sets."
     }
   },
   "awakener-0036": {

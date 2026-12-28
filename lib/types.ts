@@ -608,7 +608,6 @@ export interface MetaTeam {
   awakenerNames: string[]
   realm: Realm
   tier?: 'S' | 'A' | 'B' | 'C'
-  arcContext?: 'arc1' | 'arc2'
   source?: string
   notes: string
 }
