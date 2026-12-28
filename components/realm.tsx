@@ -1,15 +1,23 @@
 import type { Realm } from "@/lib/types";
+import { MENU_REALMS } from "@/lib/awakener-menu";
 
 /* Shared realm system — sigils, colours, and the sort ranks used across the
    roster grid, the gear tabs, and the detail modal. Kept in its own module so
    both RosterBuilder and DetailModal can import it without a circular dependency. */
 
-export const REALMS: { key: Realm; label: string; color: string }[] = [
-  { key: "CHAOS", label: "Chaos", color: "var(--realm-chaos)" },
-  { key: "CARO", label: "Caro", color: "var(--realm-caro)" },
-  { key: "AEQUOR", label: "Aequor", color: "var(--realm-aequor)" },
-  { key: "ULTRA", label: "Ultra", color: "var(--realm-ultra)" },
-];
+const REALM_LABEL: Record<string, string> = {
+  CHAOS: "Chaos",
+  AEQUOR: "Aequor",
+  CARO: "Caro",
+  ULTRA: "Ultra",
+};
+
+// The one realm order, used everywhere: Chaos, Aequor, Caro, Ultra.
+export const REALMS: { key: Realm; label: string; color: string }[] = MENU_REALMS.map((key) => ({
+  key,
+  label: REALM_LABEL[key],
+  color: `var(--realm-${key.toLowerCase()})`,
+}));
 
 export const REALM_COLOR: Record<string, string> = {
   CHAOS: "var(--realm-chaos)",
@@ -19,13 +27,10 @@ export const REALM_COLOR: Record<string, string> = {
   NEUTRAL: "var(--text-dim)",
 };
 
-// Lower rank sorts first. Realms in canonical order; NEUTRAL (wheels) last.
+// Lower rank sorts first, in the same order. NEUTRAL (wheels) last.
 export const REALM_RANK: Record<string, number> = {
-  CHAOS: 0,
-  CARO: 1,
-  AEQUOR: 2,
-  ULTRA: 3,
-  NEUTRAL: 4,
+  ...Object.fromEntries(MENU_REALMS.map((key, i) => [key, i])),
+  NEUTRAL: MENU_REALMS.length,
 };
 
 // Lower rank = higher rarity, sorts first.

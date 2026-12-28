@@ -5,6 +5,10 @@ import {
   STARTER_AWAKENER_IDS,
   getAwakenerEntry,
   ROSTER_VERSION,
+  ownStarters,
+  isStarterAwakener,
+  setAwakenerOwned,
+  setAllAwakenersOwned,
 } from '@/lib/roster'
 import type { UserRoster } from '@/lib/types'
 import { getAwakeners } from '@/lib/db'
@@ -78,10 +82,10 @@ describe('migration of existing rosters', () => {
     expect(migrated.version).toBe(ROSTER_VERSION)
   })
 
-  it('respects a starter the player deliberately unticked', () => {
-    // Entries are sparse, so an explicit `owned: false` can only have got there
-    // by the player setting it. Overwriting that would be the app arguing with
-    // someone about their own collection.
+  it('does not retick a starter by itself: loading does that', () => {
+    // Migration only seeds entries that are missing. A starter saved as not
+    // owned, from before the four were locked, is given back by ownStarters,
+    // which loading and importing both run after the migration.
     const doll = STARTER_AWAKENER_IDS[0]
     const migrated = migrateRoster(
       v1Roster({ [doll]: { ...getAwakenerEntry(createEmptyRoster(), doll), owned: false } })
@@ -89,6 +93,7 @@ describe('migration of existing rosters', () => {
     expect(getAwakenerEntry(migrated, doll).owned).toBe(false)
     // The others still get seeded.
     expect(getAwakenerEntry(migrated, STARTER_AWAKENER_IDS[1]).owned).toBe(true)
+    expect(getAwakenerEntry(ownStarters(migrated), doll).owned).toBe(true)
   })
 
   it('preserves investment already recorded on a starter', () => {
@@ -102,5 +107,51 @@ describe('migration of existing rosters', () => {
     const current = createEmptyRoster()
     expect(migrateRoster(current)).toBe(current)
     expect(migrateRoster(migrateRoster(v1Roster())).version).toBe(ROSTER_VERSION)
+  })
+})
+
+describe('the four starters are always owned', () => {
+  const ogier = STARTER_AWAKENER_IDS[2]
+  const other = Object.keys(awakeners).find((id) => !isStarterAwakener(id))!
+
+  it('gives back a starter saved as not owned and keeps their levels', () => {
+    const base = createEmptyRoster()
+    const saved: UserRoster = {
+      ...base,
+      awakeners: {
+        ...base.awakeners,
+        [ogier]: { ...getAwakenerEntry(base, ogier), owned: false, characterLevel: 70, enlightenSlot: 'E3' },
+      },
+    }
+    const fixed = ownStarters(saved)
+    expect(getAwakenerEntry(fixed, ogier).owned).toBe(true)
+    expect(getAwakenerEntry(fixed, ogier).characterLevel).toBe(70)
+    expect(getAwakenerEntry(fixed, ogier).enlightenSlot).toBe('E3')
+  })
+
+  it('fills in a starter the roster has no entry for', () => {
+    const fixed = ownStarters({ ...createEmptyRoster(), awakeners: {} })
+    for (const id of STARTER_AWAKENER_IDS) expect(getAwakenerEntry(fixed, id).owned).toBe(true)
+  })
+
+  it('returns the same roster when all four are already owned', () => {
+    const base = createEmptyRoster()
+    expect(ownStarters(base)).toBe(base)
+  })
+
+  it('cannot be marked as missing one at a time', () => {
+    const base = createEmptyRoster()
+    expect(getAwakenerEntry(setAwakenerOwned(base, ogier, false), ogier).owned).toBe(true)
+    // Anyone else still can.
+    const owned = setAwakenerOwned(base, other, true)
+    expect(getAwakenerEntry(setAwakenerOwned(owned, other, false), other).owned).toBe(false)
+  })
+
+  it('stays owned through Own none', () => {
+    const ids = Object.keys(awakeners)
+    const all = setAllAwakenersOwned(createEmptyRoster(), ids, true)
+    const none = setAllAwakenersOwned(all, ids, false)
+    const stillOwned = ids.filter((id) => getAwakenerEntry(none, id).owned).sort()
+    expect(stillOwned).toEqual([...STARTER_AWAKENER_IDS].sort())
   })
 })

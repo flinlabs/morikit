@@ -28,6 +28,7 @@ import {
   setKeeperLevel,
   setCurrency,
   migrateRoster,
+  ownStarters,
   getOwnedAwakenerIds,
   getOwnedWheelIds,
   getUnlockedPosseCount,
@@ -139,7 +140,7 @@ export const useRosterStore = create<RosterStore>((set, get) => ({
   importRoster: (roster) => {
     // Migrate on the way in, so a backup exported under an older schema comes
     // back in the state the app currently produces rather than an obsolete one.
-    const migrated = migrateRoster(roster)
+    const migrated = ownStarters(migrateRoster(roster))
     saveRoster(migrated)
     set({ roster: migrated })
   },

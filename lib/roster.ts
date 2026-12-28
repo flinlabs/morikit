@@ -86,6 +86,27 @@ export const STARTER_AWAKENER_IDS = [
   'awakener-0042', // Ramona
 ] as const
 
+/** One of the four every player owns from the story. */
+export function isStarterAwakener(id: string): boolean {
+  return (STARTER_AWAKENER_IDS as readonly string[]).includes(id)
+}
+
+/**
+ * The roster with all four starters owned. Every player has them, so they are
+ * never shown as missing: a roster that has one unticked, from before they
+ * were locked, gets it back with its levels untouched. Returns the same object
+ * when nothing needs changing.
+ */
+export function ownStarters(roster: UserRoster): UserRoster {
+  const awakeners = roster.awakeners ?? {}
+  if (STARTER_AWAKENER_IDS.every((id) => awakeners[id]?.owned)) return roster
+  const next = { ...awakeners }
+  for (const id of STARTER_AWAKENER_IDS) {
+    if (!next[id]?.owned) next[id] = { ...DEFAULT_AWAKENER_ENTRY, ...next[id], owned: true }
+  }
+  return { ...roster, awakeners: next }
+}
+
 /**
  * Bring a roster from any earlier schema version up to the current one.
  *
@@ -153,10 +174,9 @@ export function loadRoster(): UserRoster {
   try {
     const raw = localStorage.getItem(ROSTER_KEY)
     if (!raw) return createEmptyRoster()
-    // Applied to existing rosters as well as new ones: a player who never
-    // ticked Doll almost certainly owns her. withStarters only fills entries
-    // that do not exist, so anyone who deliberately unticked one keeps that.
-    return migrateRoster(JSON.parse(raw) as UserRoster)
+    // Applied to existing rosters as well as new ones. The four starters are
+    // owned by every player, so they come back owned however they were saved.
+    return ownStarters(migrateRoster(JSON.parse(raw) as UserRoster))
   } catch {
     return createEmptyRoster()
   }
@@ -199,6 +219,8 @@ export function setAwakenerOwned(
   awakenerId: string,
   owned: boolean
 ): UserRoster {
+  // A starter cannot be marked as missing.
+  if (!owned && isStarterAwakener(awakenerId)) return roster
   return setAwakenerEntry(roster, awakenerId, { owned })
 }
 
@@ -569,6 +591,8 @@ export function setAllAwakenersOwned(
 ): UserRoster {
   const awakeners = { ...roster.awakeners }
   for (const id of ids) {
+    // "Own none" leaves the four starters owned.
+    if (!owned && isStarterAwakener(id)) continue
     awakeners[id] = { ...getAwakenerEntry(roster, id), owned }
   }
   return { ...roster, awakeners }

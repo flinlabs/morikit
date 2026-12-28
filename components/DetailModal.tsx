@@ -3,7 +3,13 @@
 import type { ExternalLinks } from "@/lib/external-links";
 import { useEffect, useState, type ChangeEvent, type MouseEvent, type ReactNode } from "react";
 import { useRosterStore } from "@/lib/store";
-import { covenantCopies, canBindCovenants, COVENANT_BINDING_LEVEL, rankCopiesFor } from "@/lib/roster";
+import {
+  covenantCopies,
+  canBindCovenants,
+  COVENANT_BINDING_LEVEL,
+  rankCopiesFor,
+  isStarterAwakener,
+} from "@/lib/roster";
 import { SUBSTAT_LABEL, substatFit, hasRecordedSubstats, type SubstatKey } from "@/lib/substats";
 import { BIS_TIER_LABEL } from "@/lib/bis-client";
 import type { EnlightenSlot, SkillSlot, Realm, DescriptionArg, SkeySkillUpgrade, CovenantEntry } from "@/lib/types";
@@ -880,7 +886,20 @@ export default function DetailModal({
                   : undefined;
               return (
                 <>
-                  <Toggle label="Owned" checked={owned} onChange={(v) => setAwakenerOwned(target.id, v)} />
+                  {isStarterAwakener(target.id) ? (
+                    <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-2)] px-3 py-2.5">
+                      <div className="text-sm text-[var(--text)]">Owned</div>
+                      <div className="text-[13px] text-[var(--text-muted)]">
+                        Every player owns this Awakener.
+                      </div>
+                    </div>
+                  ) : (
+                    <Toggle
+                      label="Owned"
+                      checked={owned}
+                      onChange={(v) => setAwakenerOwned(target.id, v)}
+                    />
+                  )}
 
                   <Section title="Enlighten">
                     <EnlightenTrack

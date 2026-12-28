@@ -12,6 +12,8 @@ import type {
 } from "@/lib/types";
 import type { GenerateResult } from "@/lib/generate";
 import { RealmSigil, REALMS, REALM_RANK, RARITY_RANK } from "./realm";
+import RosterAwakeners from "./RosterAwakeners";
+import { awakenerGroups } from "@/lib/roster-view";
 import DetailModal, { type DetailTarget } from "./DetailModal";
 import FormationBoard, {
   type SlotPlan,
@@ -100,8 +102,6 @@ export interface Catalog {
   acquisitionItems?: AcquisitionItem[];
 }
 
-const ENLIGHTEN: EnlightenSlot[] = ["E0", "E1", "E2", "E3", "OE", "AA"];
-
 const MAINSTAT_LABEL: Record<string, string> = {
   CRIT_RATE: "Crit Rate",
   CRIT_DMG: "Crit DMG",
@@ -173,149 +173,6 @@ function Select<T extends string>({
         ))}
       </select>
     </label>
-  );
-}
-
-function DetailButton({ onClick }: { onClick: (e: React.MouseEvent) => void }) {
-  return (
-    <button
-      onClick={onClick}
-      title="View details"
-      className="flex h-5 w-5 items-center justify-center rounded-full bg-black/55 text-[12.5px] leading-none text-[var(--silver)] backdrop-blur-sm transition hover:bg-black/80 hover:text-white"
-    >
-      ⋯
-    </button>
-  );
-}
-
-/* ---------------------------------------------------------------------------
-   Awakener card
---------------------------------------------------------------------------- */
-
-function AwakenerCard({
-  item,
-  owned,
-  enlighten,
-  onToggle,
-  onEnlighten,
-  onDetails,
-}: {
-  item: Catalog["awakeners"][number];
-  owned: boolean;
-  enlighten: EnlightenSlot;
-  onToggle: () => void;
-  onEnlighten: (slot: EnlightenSlot) => void;
-  onDetails: () => void;
-}) {
-  const floor = item.viabilityFloor ?? "E0";
-  const recommended = new Set<EnlightenSlot>([
-    floor,
-    ...(item.enlightenBreakpoints ?? []),
-  ]);
-  return (
-    <div
-      onClick={onToggle}
-      className={`awk-card group relative cursor-pointer overflow-hidden rounded-lg border bg-[var(--panel)] ${
-        owned
-          ? "border-[var(--gold)] shadow-[0_0_0_1px_rgba(198,163,82,0.25)]"
-          : "border-[var(--border)] hover:border-[var(--border-bright)]"
-      }`}
-    >
-      <div className="relative aspect-[3/4] overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={`/assets/portraits/${item.id}.webp`}
-          alt={item.name}
-          loading="lazy"
-          className={`h-full w-full object-cover object-top transition ${
-            owned ? "" : "opacity-45 grayscale group-hover:opacity-70"
-          }`}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/30" />
-
-        {/* realm sigil */}
-        <div className="absolute left-1.5 top-1.5 rounded bg-black/45 p-1 backdrop-blur-sm">
-          <RealmSigil realm={item.realm} size={16} />
-        </div>
-
-        {/* top-right cluster: owned tick + details */}
-        <div className="absolute right-1.5 top-1.5 flex items-center gap-1">
-          {owned && (
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--gold)] text-[12.5px] font-bold text-[#1b150a]">
-              ✓
-            </span>
-          )}
-          <DetailButton
-            onClick={(e) => {
-              e.stopPropagation();
-              onDetails();
-            }}
-          />
-        </div>
-
-        {/* divine / lemurian tag */}
-        {(item.isDivineRealm || item.isLemurian) && (
-          <div className="absolute bottom-9 left-1.5 rounded bg-black/55 px-1.5 py-0.5 text-[11px] uppercase tracking-wider text-[var(--silver)] backdrop-blur-sm">
-            {item.isDivineRealm ? "Divine" : "Lemurian"}
-          </div>
-        )}
-
-        <div className="absolute inset-x-0 bottom-0 px-2 pb-1.5">
-          <div className="font-display truncate text-[15px] font-semibold leading-tight text-white">
-            {item.name}
-          </div>
-        </div>
-      </div>
-
-      {/* Enlighten ladder — only when owned.
-          Each rung is a button rather than a dropdown so the recommended stops
-          are visible without opening anything: the comfort floor and every
-          recorded breakpoint are outlined, the current level is filled, and a
-          rung below the floor reads as a warning. That is the same data the
-          Meta tab ranks on, shown where the player actually sets it. */}
-      {owned && (
-        <div
-          className="flex items-center gap-1 border-t border-[var(--border)] bg-[var(--bg-2)] px-2 py-1.5"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <span className="text-[11px] uppercase tracking-wider text-[var(--text-dim)]">
-            Enl.
-          </span>
-          <div className="ml-auto flex items-center gap-0.5">
-            {ENLIGHTEN.map((slot) => {
-              const isCurrent = slot === enlighten;
-              const isRecommended = recommended.has(slot);
-              const isFloor = slot === floor;
-              const belowFloor = ENLIGHTEN.indexOf(enlighten) < ENLIGHTEN.indexOf(floor);
-              return (
-                <button
-                  key={slot}
-                  onClick={() => onEnlighten(slot)}
-                  title={
-                    isFloor
-                      ? `${slot}: minimum to field`
-                      : isRecommended
-                        ? `${slot}: recommended stopping point`
-                        : slot
-                  }
-                  className={`rounded px-1 py-0.5 text-[10px] font-semibold leading-none transition ${
-                    isCurrent
-                      ? belowFloor
-                        ? "bg-[var(--realm-caro)] text-black"
-                        : "bg-[var(--gold)] text-[#1b150a]"
-                      : isRecommended
-                        ? "border border-[var(--gold)]/60 text-[var(--gold-bright)] hover:bg-[var(--gold)]/15"
-                        : "border border-transparent text-[var(--text-dim)] hover:text-[var(--text-muted)]"
-                  }`}
-                >
-                  {slot}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -451,7 +308,6 @@ interface TeamBoard {
 }
 
 type Tab = "awakeners" | "wheels" | "covenants" | "posses";
-type AwakenerSort = "realm" | "name" | "rarity" | "owned";
 type WheelSort = "rarity" | "realm" | "name";
 type WheelRarity = "ALL" | "MYTHIC" | "SSR" | "SR" | "R" | "N";
 
@@ -507,8 +363,6 @@ export default function RosterBuilder({
   const roster = useRosterStore((s) => s.roster);
   const hydrate = useRosterStore((s) => s.hydrate);
   const importRoster = useRosterStore((s) => s.importRoster);
-  const setAwakenerOwned = useRosterStore((s) => s.setAwakenerOwned);
-  const setEnlightenLevel = useRosterStore((s) => s.setEnlightenLevel);
   const setWheelOwned = useRosterStore((s) => s.setWheelOwned);
   const setCovenantOwned = useRosterStore((s) => s.setCovenantOwned);
   const setPosseUnlocked = useRosterStore((s) => s.setPosseUnlocked);
@@ -529,7 +383,6 @@ export default function RosterBuilder({
   const [realmFilter, setRealmFilter] = useState<Realm | "ALL">("ALL");
   const [search, setSearch] = useState("");
   const [mode, setMode] = useState<"single" | "dtide">("single");
-  const [awakenerSort, setAwakenerSort] = useState<AwakenerSort>("realm");
   const [wheelSort, setWheelSort] = useState<WheelSort>("rarity");
   const [ownedOnly, setOwnedOnly] = useState(false);
   const [detail, setDetail] = useState<DetailTarget | null>(null);
@@ -735,31 +588,23 @@ export default function RosterBuilder({
     ? catalog.awakeners.filter((a) => roster.awakeners[a.id]?.owned).length
     : 0;
 
-  const filteredAwakeners = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    const list = catalog.awakeners
-      .filter((a) => (realmFilter === "ALL" ? true : a.realm === realmFilter))
-      .filter((a) => (q ? a.name.toLowerCase().includes(q) : true))
-      .filter((a) => (ownedOnly ? !!roster.awakeners[a.id]?.owned : true));
-    const byName = (x: { name: string }, y: { name: string }) =>
-      x.name.localeCompare(y.name);
-    return [...list].sort((a, b) => {
-      switch (awakenerSort) {
-        case "name":
-          return byName(a, b);
-        case "rarity":
-          return (RARITY_RANK[a.rarity] ?? 9) - (RARITY_RANK[b.rarity] ?? 9) || byName(a, b);
-        case "owned": {
-          const ao = roster.awakeners[a.id]?.owned ? 0 : 1;
-          const bo = roster.awakeners[b.id]?.owned ? 0 : 1;
-          return ao - bo || (REALM_RANK[a.realm] ?? 9) - (REALM_RANK[b.realm] ?? 9) || byName(a, b);
-        }
-        case "realm":
-        default:
-          return (REALM_RANK[a.realm] ?? 9) - (REALM_RANK[b.realm] ?? 9) || byName(a, b);
-      }
-    });
-  }, [catalog.awakeners, realmFilter, search, ownedOnly, awakenerSort, roster]);
+  // The Awakeners tab lists by realm, in the order Chaos, Aequor, Caro, Ultra,
+  // then by name. The search, the realm filter and "Owned only" narrow it.
+  const awakenerGroupsShown = useMemo(
+    () =>
+      awakenerGroups({
+        awakeners: catalog.awakeners,
+        isOwned: (id) => !!roster.awakeners[id]?.owned,
+        query: search,
+        realm: realmFilter,
+        ownedOnly,
+      }),
+    [catalog.awakeners, realmFilter, search, ownedOnly, roster.awakeners]
+  );
+  const filteredAwakeners = useMemo(
+    () => awakenerGroupsShown.flatMap((g) => g.people),
+    [awakenerGroupsShown]
+  );
 
   const filteredWheels = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -1545,19 +1390,6 @@ export default function RosterBuilder({
 
       {/* Sort + filter row */}
       <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        {tab === "awakeners" && (
-          <Select
-            label="Sort"
-            value={awakenerSort}
-            onChange={setAwakenerSort}
-            options={[
-              { value: "realm", label: "Realm" },
-              { value: "name", label: "Name" },
-              { value: "rarity", label: "Rarity" },
-              { value: "owned", label: "Owned first" },
-            ]}
-          />
-        )}
         {tab === "wheels" && (
           <Select
             label="Sort"
@@ -1648,34 +1480,23 @@ export default function RosterBuilder({
         </div>
       </div>
 
-      {/* Awakener grid */}
+      {/* Awakeners */}
       {tab === "awakeners" && (
-        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
-          {filteredAwakeners.map((a) => {
-            const entry = roster.awakeners[a.id];
-            return (
-              <AwakenerCard
-                key={a.id}
-                item={a}
-                owned={mounted ? !!entry?.owned : false}
-                enlighten={(entry?.enlightenSlot as EnlightenSlot) ?? "E0"}
-                onToggle={() => setAwakenerOwned(a.id, !entry?.owned)}
-                onEnlighten={(slot) => setEnlightenLevel(a.id, slot, entry?.enlightenCopies ?? 0)}
-                onDetails={() =>
-                  setDetail({
-                    kind: "awakener",
-                    id: a.id,
-                    name: a.name,
-                    realm: a.realm,
-                    rarity: a.rarity,
-                    isDivineRealm: a.isDivineRealm,
-                    isLemurian: a.isLemurian,
-                  })
-                }
-              />
-            );
-          })}
-        </div>
+        <RosterAwakeners
+          groups={awakenerGroupsShown}
+          ready={mounted}
+          onDetails={(a) =>
+            setDetail({
+              kind: "awakener",
+              id: a.id,
+              name: a.name,
+              realm: a.realm,
+              rarity: a.rarity,
+              isDivineRealm: a.isDivineRealm,
+              isLemurian: a.isLemurian,
+            })
+          }
+        />
       )}
 
       {/* Wheels */}
