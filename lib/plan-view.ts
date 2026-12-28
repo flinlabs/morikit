@@ -2,8 +2,9 @@
    Pure functions, so the wording can be tested without a browser. */
 
 import type { EnlightenSlot } from './types'
-import type { PullTarget } from './pull-advice'
-import { copiesForSlot, toTotal } from './enlighten'
+import type { BreakpointAdvice, PullTarget } from './pull-advice'
+import { ENLIGHTEN_MILESTONES, copiesForSlot, toTotal } from './enlighten'
+import { MENU_REALMS } from './awakener-menu'
 import { enlightenText } from './team-card'
 import { gainText } from './score-scale'
 
@@ -103,4 +104,129 @@ export function roleGapText(gaps: { label: string }[]): string {
   return gaps.length
     ? `No built Awakener in your roster covers: ${gaps.map((g) => g.label).join(', ')}.`
     : ''
+}
+
+/* ---- Stopping points ----------------------------------------------------- */
+
+/** One of the 16 enlighten steps on an Awakener's track. */
+export interface StopCell {
+  /** Copies held at this step, 1 to 16. */
+  total: number
+  /** "E0" to "E3", "OE" and "AA" on the named steps, empty on the ones between. */
+  label: string
+  /** The step the player is on. */
+  current: boolean
+  /** A step already passed. */
+  reached: boolean
+  /** The stopping point: past it, further copies change little. */
+  stop: boolean
+  /** The step this Awakener needs to work well, when that is past E0. */
+  floor: boolean
+  /** A step that changes how they play. */
+  breakpoint: boolean
+}
+
+export type StopTone = 'warn' | 'done' | 'past' | 'none'
+
+export interface StopRow {
+  id: string
+  name: string
+  realm: string
+  owned: boolean
+  /** "Now E2", "Now +5" or "Not owned". */
+  now: string
+  track: StopCell[]
+  /** One sentence on where they stand. */
+  status: string
+  tone: StopTone
+  /** "Level first: Exalt, Skill 1." or empty. */
+  levelFirst: string
+}
+
+const SKILL_NAME: Record<string, string> = { Skill1: 'Skill 1', Skill2: 'Skill 2' }
+
+const talentName = (key: string) =>
+  key
+    .split('_')
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ')
+
+/**
+ * One row of "Where to stop". `held` is what the player has of this Awakener
+ * now, so copies past a named step are counted. It is left out for one they do
+ * not own.
+ */
+export function stopRow(
+  b: BreakpointAdvice,
+  held?: { slot: EnlightenSlot; copies: number }
+): StopRow {
+  const owned = b.owned && !!held
+  const at = owned ? toTotal(held.slot, held.copies) : 0
+  const here = owned ? enlightenText(held.slot, held.copies) : ''
+  const floorAt = copiesForSlot(b.viabilityFloor)
+  const stopAt = b.stoppingPoint ? copiesForSlot(b.stoppingPoint) : 0
+  const breaks = b.breakpoints.map(copiesForSlot)
+
+  const track: StopCell[] = []
+  for (let total = 1; total <= 16; total++) {
+    track.push({
+      total,
+      label: ENLIGHTEN_MILESTONES.find((m) => m.copies === total)?.label ?? '',
+      current: total === at,
+      reached: total < at,
+      stop: total === stopAt,
+      floor: floorAt > 1 && total === floorAt,
+      breakpoint: breaks.includes(total),
+    })
+  }
+
+  let status: string
+  let tone: StopTone = 'none'
+  if (!owned) {
+    status = `Not owned. ${floorAt > 1 ? `Works from ${b.viabilityFloor}.` : 'Works at E0.'}`
+  } else if (at < floorAt) {
+    status = `At ${here}, below the ${b.viabilityFloor} they need.`
+    tone = 'warn'
+  } else if (stopAt && at > stopAt) {
+    status = `At ${here}, past the ${b.stoppingPoint} stopping point.`
+    tone = 'past'
+  } else if (stopAt && at === stopAt) {
+    status = `Stopping point: ${b.stoppingPoint}. Spend further copies elsewhere.`
+    tone = 'done'
+  } else {
+    const next = b.breakpoints.find((s) => copiesForSlot(s) > at)
+    status = next ? `Next breakpoint: ${next}.` : 'No stopping point set.'
+  }
+
+  const first = [
+    ...b.keySkillSlots.map((k) => SKILL_NAME[k] ?? k),
+    ...b.keyTalents.map(talentName),
+  ]
+  return {
+    id: b.awakenerId,
+    name: b.name,
+    realm: b.realm,
+    owned,
+    now: owned ? `Now ${here}` : 'Not owned',
+    track,
+    status,
+    tone,
+    levelFirst: first.length ? `Level first: ${first.join(', ')}.` : '',
+  }
+}
+
+/**
+ * The Awakeners of "Where to stop" by realm, in the order Chaos, Aequor, Caro,
+ * Ultra, and by name inside each realm.
+ */
+export function stopGroups<T extends { name: string; realm: string; owned: boolean }>(
+  rows: T[],
+  ownedOnly: boolean
+): { realm: string; rows: T[] }[] {
+  const shown = rows
+    .filter((r) => !ownedOnly || r.owned)
+    .sort((a, b) => a.name.localeCompare(b.name))
+  return (MENU_REALMS as readonly string[])
+    .map((realm) => ({ realm, rows: shown.filter((r) => r.realm === realm) }))
+    .filter((g) => g.rows.length > 0)
 }

@@ -10,14 +10,15 @@
    identically. Computation lives in lib/pull-advice.ts; this only renders. */
 
 import { useEffect, useState } from "react";
-import type { MetaAdvice, InvestmentStatus } from "@/lib/pull-advice";
+import type { MetaAdvice } from "@/lib/pull-advice";
 import { useRosterStore } from "@/lib/store";
-import { REALM_COLOR, RealmSigil } from "./realm";
+import { REALM_COLOR } from "./realm";
 import TeamFormation from "./TeamFormation";
 import PlanPulls from "./PlanPulls";
+import PlanStops from "./PlanStops";
 import type { Catalog } from "./RosterBuilder";
 import type { SlotPlan, PosseInfo } from "./FormationBoard";
-import type { CharacterAssignment, Realm } from "@/lib/types";
+import type { CharacterAssignment } from "@/lib/types";
 
 type Section = "pulls" | "breakpoints" | "wheels" | "lineups";
 
@@ -27,31 +28,6 @@ const SECTIONS: [Section, string][] = [
   ["wheels", "Wheels to chase"],
   ["lineups", "Meta lineups"],
 ];
-
-const LADDER = ["E0", "E1", "E2", "E3", "OE", "AA"] as const;
-
-const STATUS_STYLE: Record<InvestmentStatus, { label: string; className: string }> = {
-  below_floor: {
-    label: "Under-invested",
-    className: "border-[var(--realm-caro)]/50 bg-[var(--realm-caro)]/10 text-[var(--realm-caro)]",
-  },
-  climbing: {
-    label: "Climbing",
-    className: "border-[var(--gold)]/40 bg-[var(--gold)]/10 text-[var(--gold-bright)]",
-  },
-  at_stopping_point: {
-    label: "Done",
-    className: "border-emerald-500/40 bg-emerald-500/10 text-emerald-400",
-  },
-  past_stopping_point: {
-    label: "Over-invested",
-    className: "border-[var(--border)] bg-[var(--bg-3)] text-[var(--text-dim)]",
-  },
-  not_owned: {
-    label: "Not owned",
-    className: "border-[var(--border)] bg-[var(--bg-3)] text-[var(--text-dim)]",
-  },
-};
 
 /* Square portrait chip — the same art the roster grid uses, at list scale. */
 function Portrait({
@@ -117,53 +93,6 @@ function Card({ children }: { children: React.ReactNode }) {
   );
 }
 
-/* Two grades rather than one, because the community publishes two lists and
-   they routinely disagree — Kathigu-Ra is A as a carry and C as a support.
-   A grade the source didn't award is left off entirely rather than shown as a
-   low one: absence means "you'd need a crazy reason to use them in that role",
-   which is not the same as being bad at it. */
-function RankChips({
-  dpsRank,
-  supportRank,
-  dpsFloor,
-  supportFloor,
-}: {
-  dpsRank?: string;
-  supportRank?: string;
-  dpsFloor?: string;
-  supportFloor?: string;
-}) {
-  if (!dpsRank && !supportRank) return null;
-  const shade = (r: string) =>
-    r === "S"
-      ? "border-[var(--gold)] bg-[var(--gold)]/15 text-[var(--gold-bright)]"
-      : r === "A"
-        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
-        : "border-[var(--border)] bg-[var(--bg-3)] text-[var(--text-dim)]";
-  return (
-    <>
-      {dpsRank && (
-        <span
-          title={dpsFloor ? `Rated as a DPS at ${dpsFloor}` : "Community DPS rank"}
-          className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${shade(dpsRank)}`}
-        >
-          DPS {dpsRank}
-          {dpsFloor ? ` · ${dpsFloor}` : ""}
-        </span>
-      )}
-      {supportRank && (
-        <span
-          title={supportFloor ? `Rated as a support at ${supportFloor}` : "Community support rank"}
-          className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${shade(supportRank)}`}
-        >
-          SUP {supportRank}
-          {supportFloor ? ` · ${supportFloor}` : ""}
-        </span>
-      )}
-    </>
-  );
-}
-
 function Chip({ children, tone = "dim" }: { children: React.ReactNode; tone?: "dim" | "gold" }) {
   return (
     <span
@@ -175,48 +104,6 @@ function Chip({ children, tone = "dim" }: { children: React.ReactNode; tone?: "d
     >
       {children}
     </span>
-  );
-}
-
-/* Read-only mirror of the ladder on the inventory card, so the same shape means
-   the same thing in both places. */
-function Ladder({
-  current,
-  floor,
-  breakpoints,
-  owned,
-  belowFloor,
-}: {
-  current: string;
-  floor: string;
-  breakpoints: string[];
-  owned: boolean;
-  belowFloor: boolean;
-}) {
-  return (
-    <div className="flex items-center gap-0.5">
-      {LADDER.map((slot) => {
-        const isCurrent = owned && slot === current;
-        const isRec = slot === floor || breakpoints.includes(slot);
-        return (
-          <span
-            key={slot}
-            title={slot === floor ? `${slot}: minimum to field` : isRec ? `${slot} — breakpoint` : slot}
-            className={`rounded px-1 py-0.5 text-[10px] font-semibold leading-none ${
-              isCurrent
-                ? belowFloor
-                  ? "bg-[var(--realm-caro)] text-black"
-                  : "bg-[var(--gold)] text-[#1b150a]"
-                : isRec
-                  ? "border border-[var(--gold)]/60 text-[var(--gold-bright)]"
-                  : "border border-transparent text-[var(--text-dim)]"
-            }`}
-          >
-            {slot}
-          </span>
-        );
-      })}
-    </div>
   );
 }
 
@@ -240,7 +127,7 @@ export default function MetaPanel({
   const [advice, setAdvice] = useState<MetaAdvice | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [showOwnedOnly, setShowOwnedOnly] = useState(true);
+  const [stopsOwnedOnly, setStopsOwnedOnly] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -276,10 +163,6 @@ export default function MetaPanel({
   if (error) return <p className="py-10 text-center text-sm text-[var(--realm-caro)]">{error}</p>;
   if (!advice) return null;
 
-  const breakpoints = showOwnedOnly
-    ? advice.breakpoints.filter((b) => b.owned)
-    : advice.breakpoints;
-
   return (
     <div className="space-y-4">
       {/* On a phone the four tabs share the width and their labels take two lines. */}
@@ -313,74 +196,13 @@ export default function MetaPanel({
       )}
 
       {section === "breakpoints" && (
-        <div className="space-y-2">
-          <label className="flex cursor-pointer items-center gap-1.5 text-xs text-[var(--text-muted)]">
-            <input
-              type="checkbox"
-              checked={showOwnedOnly}
-              onChange={(e) => setShowOwnedOnly(e.target.checked)}
-              className="accent-[var(--gold)]"
-            />
-            Owned only
-          </label>
-          {breakpoints.map((b) => {
-            const style = STATUS_STYLE[b.status];
-            return (
-              <Card key={b.awakenerId}>
-                <div className="flex gap-3">
-                  <Portrait
-                    id={b.awakenerId}
-                    name={b.name}
-                    dim={!b.owned}
-                    onClick={() => onOpenDetail?.(b.awakenerId)}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-1 flex flex-wrap items-center gap-2">
-                      <button
-                        onClick={() => onOpenDetail?.(b.awakenerId)}
-                        className="font-title text-sm text-[var(--text)] hover:text-[var(--gold-bright)]"
-                      >
-                        {b.name}
-                      </button>
-                      <RealmSigil realm={b.realm as Realm} size={14} />
-                      <span
-                        className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${style.className}`}
-                      >
-                        {style.label}
-                      </span>
-                      <RankChips
-                        dpsRank={b.dpsRank}
-                        supportRank={b.supportRank}
-                        dpsFloor={b.dpsFloor}
-                        supportFloor={b.supportFloor}
-                      />
-                    </div>
-
-                    <div className="mb-1">
-                      <Ladder
-                        current={b.currentSlot}
-                        floor={b.viabilityFloor}
-                        breakpoints={b.breakpoints}
-                        owned={b.owned}
-                        belowFloor={b.status === "below_floor"}
-                      />
-                    </div>
-
-                    <p className="text-xs text-[var(--text-muted)]">{b.note}</p>
-                    {(b.keySkillSlots.length > 0 || b.keyTalents.length > 0) && (
-                      <p className="mt-1 text-[11px] text-[var(--text-dim)]">
-                        {b.keySkillSlots.length > 0 &&
-                          `Level first: ${b.keySkillSlots.join(", ")}. `}
-                        {b.keyTalents.length > 0 &&
-                          `Talents: ${b.keyTalents.map((t) => t.replace(/_/g, " ")).join(", ")}.`}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </Card>
-            );
-          })}
-        </div>
+        <PlanStops
+          advice={advice}
+          roster={roster}
+          ownedOnly={stopsOwnedOnly}
+          onOwnedOnly={setStopsOwnedOnly}
+          onOpen={onOpenDetail}
+        />
       )}
 
       {section === "wheels" && (

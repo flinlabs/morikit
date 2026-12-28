@@ -1,7 +1,15 @@
 import { describe, it, expect } from 'vitest'
 import * as db from '@/lib/db'
-import { buildMetaAdvice, type PullTarget } from '@/lib/pull-advice'
-import { copyCount, nameList, pullRow, roleGapText } from '@/lib/plan-view'
+import { buildMetaAdvice, type BreakpointAdvice, type PullTarget } from '@/lib/pull-advice'
+import {
+  copyCount,
+  nameList,
+  pullRow,
+  roleGapText,
+  stopGroups,
+  stopRow,
+} from '@/lib/plan-view'
+import { MENU_REALMS } from '@/lib/awakener-menu'
 import { randomRoster } from './helpers'
 
 /* ---------------------------------------------------------------------------
@@ -173,6 +181,171 @@ describe('rows built from real advice', () => {
         expect(copies).toBeGreaterThanOrEqual(1)
         expect(copies).toBeLessThanOrEqual(15)
       }
+    }
+  })
+})
+
+/* ---------------------------------------------------------------------------
+   Plan: "Where to stop".
+--------------------------------------------------------------------------- */
+
+const stop = (over: Partial<BreakpointAdvice>): BreakpointAdvice => ({
+  awakenerId: 'awakener-x',
+  name: 'Faros',
+  realm: 'AEQUOR',
+  tier: 'B',
+  owned: true,
+  currentSlot: 'E1',
+  viabilityFloor: 'E2',
+  breakpoints: ['E2', 'E3'],
+  stoppingPoint: 'E3',
+  nextBreakpoint: 'E2',
+  status: 'below_floor',
+  note: '',
+  keySkillSlots: [],
+  keyTalents: [],
+  ...over,
+})
+
+describe('the 16-step track', () => {
+  const row = stopRow(stop({}), { slot: 'E1', copies: 0 })
+
+  it('has one cell per copy, named on the six named steps', () => {
+    expect(row.track.length).toBe(16)
+    expect(row.track.map((c) => c.label).filter(Boolean)).toEqual([
+      'E0',
+      'E1',
+      'E2',
+      'E3',
+      'OE',
+      'AA',
+    ])
+    expect(row.track[7].label).toBe('OE')
+    expect(row.track[15].label).toBe('AA')
+  })
+
+  it('marks where the player is, what is behind them, the floor, the breakpoints and the stop', () => {
+    const marks = (k: 'current' | 'reached' | 'floor' | 'breakpoint' | 'stop') =>
+      row.track.filter((c) => c[k]).map((c) => c.total)
+    expect(marks('current')).toEqual([2])
+    expect(marks('reached')).toEqual([1])
+    expect(marks('floor')).toEqual([3])
+    expect(marks('breakpoint')).toEqual([3, 4])
+    expect(marks('stop')).toEqual([4])
+  })
+
+  it('puts copies past a named step on their own cell', () => {
+    const plus = stopRow(stop({ currentSlot: 'E3' }), { slot: 'E3', copies: 2 })
+    expect(plus.now).toBe('Now +2')
+    expect(plus.track.filter((c) => c.current).map((c) => c.total)).toEqual([6])
+  })
+
+  it('shows no floor mark when they work at E0, and no current cell when not owned', () => {
+    const free = stopRow(stop({ viabilityFloor: 'E0' }), { slot: 'E0', copies: 0 })
+    expect(free.track.some((c) => c.floor)).toBe(false)
+    const none = stopRow(stop({ owned: false }))
+    expect(none.track.some((c) => c.current || c.reached)).toBe(false)
+  })
+})
+
+describe('the status line', () => {
+  it('says when they are below the step they need', () => {
+    const row = stopRow(stop({}), { slot: 'E1', copies: 0 })
+    expect(row.status).toBe('At E1, below the E2 they need.')
+    expect(row.tone).toBe('warn')
+  })
+
+  it('names the next breakpoint on the way up', () => {
+    const row = stopRow(stop({ currentSlot: 'E2' }), { slot: 'E2', copies: 0 })
+    expect(row.status).toBe('Next breakpoint: E3.')
+    expect(row.tone).toBe('none')
+  })
+
+  it('uses the fixed sentence at the stopping point', () => {
+    const row = stopRow(stop({ currentSlot: 'E3' }), { slot: 'E3', copies: 0 })
+    expect(row.status).toBe('Stopping point: E3. Spend further copies elsewhere.')
+    expect(row.tone).toBe('done')
+  })
+
+  it('says when they are past it, counting copies past a named step', () => {
+    const row = stopRow(stop({ currentSlot: 'E3' }), { slot: 'E3', copies: 1 })
+    expect(row.status).toBe('At +1, past the E3 stopping point.')
+    expect(row.tone).toBe('past')
+  })
+
+  it('says where an Awakener not owned starts to work', () => {
+    expect(stopRow(stop({ owned: false })).status).toBe('Not owned. Works from E2.')
+    expect(stopRow(stop({ owned: false, viabilityFloor: 'E0' })).status).toBe(
+      'Not owned. Works at E0.'
+    )
+    expect(stopRow(stop({ owned: false })).now).toBe('Not owned')
+  })
+
+  it('says so when no stopping point is recorded', () => {
+    const row = stopRow(
+      stop({ viabilityFloor: 'E0', breakpoints: [], stoppingPoint: undefined }),
+      { slot: 'E1', copies: 0 }
+    )
+    expect(row.status).toBe('No stopping point set.')
+    expect(row.track.some((c) => c.stop)).toBe(false)
+  })
+
+  it('names what to level first in the game’s words', () => {
+    const row = stopRow(
+      stop({ keySkillSlots: ['Exalt', 'Skill1'], keyTalents: ['madness_omen'] }),
+      { slot: 'E1', copies: 0 }
+    )
+    expect(row.levelFirst).toBe('Level first: Exalt, Skill 1, Madness Omen.')
+    expect(stopRow(stop({}), { slot: 'E1', copies: 0 }).levelFirst).toBe('')
+  })
+})
+
+describe('where to stop, built from real advice', () => {
+  const roster = randomRoster(9)
+  const breakpoints = buildMetaAdvice(
+    db.getAwakeners(),
+    db.getWheels(),
+    db.getBisData(),
+    db.getMetaTeams().teams,
+    roster,
+    db.getWheelStarFloors(),
+    db.getPosses(),
+    db.getAcquisitionCatalog()
+  ).breakpoints
+  const rows = breakpoints.map((b) => {
+    const e = roster.awakeners[b.awakenerId]
+    return stopRow(
+      b,
+      e?.owned ? { slot: e.enlightenSlot ?? 'E0', copies: e.enlightenCopies ?? 0 } : undefined
+    )
+  })
+
+  it('lists every Awakener once, by realm in the set order and by name', () => {
+    const groups = stopGroups(rows, false)
+    expect(groups.map((g) => g.realm)).toEqual([...MENU_REALMS])
+    const ids = groups.flatMap((g) => g.rows.map((r) => r.id))
+    expect(ids.length).toBe(Object.keys(db.getAwakeners()).length)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const g of groups) {
+      const names = g.rows.map((r) => r.name)
+      expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)))
+      expect(g.rows.every((r) => r.realm === g.realm)).toBe(true)
+    }
+  })
+
+  it('keeps only owned Awakeners when asked', () => {
+    const owned = stopGroups(rows, true).flatMap((g) => g.rows)
+    expect(owned.length).toBeGreaterThan(0)
+    expect(owned.every((r) => r.owned)).toBe(true)
+    expect(owned.length).toBe(rows.filter((r) => r.owned).length)
+  })
+
+  it('never shows a tier, and marks at most one stop and one current step', () => {
+    for (const r of rows) {
+      expect(`${r.status} ${r.levelFirst}`).not.toMatch(/\bRanked\b|\btier\b|\bcommunity\b|—/i)
+      expect(r.track.filter((c) => c.stop).length).toBeLessThanOrEqual(1)
+      expect(r.track.filter((c) => c.current).length).toBe(r.owned ? 1 : 0)
+      expect(r.status.length).toBeGreaterThan(0)
     }
   })
 })
