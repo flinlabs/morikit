@@ -155,7 +155,7 @@ export default function SiteMove() {
   }
 
   const box =
-    "fixed bottom-4 left-1/2 z-[80] flex w-[min(40rem,94vw)] -translate-x-1/2 items-start gap-3 rounded-xl border border-[var(--border-bright)] bg-[var(--panel)] px-4 py-3 text-sm leading-relaxed text-[var(--text)] shadow-2xl";
+    "fixed bottom-[76px] left-1/2 z-[80] md:bottom-4 flex w-[min(40rem,94vw)] -translate-x-1/2 items-start gap-3 rounded-xl border border-[var(--border-bright)] bg-[var(--panel)] px-4 py-3 text-sm leading-relaxed text-[var(--text)] shadow-2xl";
   const button =
     "ml-auto shrink-0 rounded-md border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--text-muted)] transition hover:border-[var(--border-bright)]";
 

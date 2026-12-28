@@ -66,10 +66,10 @@ export default function CurrencyInventory({ items }: { items: AcquisitionItem[] 
           </span>
         )}
         <span className="flex items-center gap-1.5 text-[11px] text-[var(--text-dim)]">
-          Optional. The Meta tab uses these to show which picks you can get now.
+          Optional. Plan uses these to show which picks you can get now.
           <Hint label="What are selectors?">
             Prototype Horizons and Timeloop Copies give a copy of something you already
-            own. Realm packs and Rewind Cores give one pick from a set pool. The Meta tab
+            own. Realm packs and Rewind Cores give one pick from a set pool. Plan
             matches each recommendation to the selector that can get it.
           </Hint>
         </span>

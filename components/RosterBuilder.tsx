@@ -27,6 +27,7 @@ import Hint from "./Hint";
 import CurrencyInventory from "./CurrencyInventory";
 import type { AcquisitionItem } from "@/lib/acquisition";
 import QuickStart from "./QuickStart";
+import AppShell from "./AppShell";
 import { parseSkeydbCollection, applySkeydbCollection } from "@/lib/skeydb-import";
 
 const ROLE_LABEL: Record<string, string> = {
@@ -463,7 +464,14 @@ function OwnControl({
   );
 }
 
-export default function RosterBuilder({ catalog }: { catalog: Catalog }) {
+export default function RosterBuilder({
+  catalog,
+  footer,
+}: {
+  catalog: Catalog;
+  /** Shown under every section, inside the frame. */
+  footer?: React.ReactNode;
+}) {
   const roster = useRosterStore((s) => s.roster);
   const hydrate = useRosterStore((s) => s.hydrate);
   const importRoster = useRosterStore((s) => s.importRoster);
@@ -1027,55 +1035,24 @@ export default function RosterBuilder({ catalog }: { catalog: Catalog }) {
     (tab === "wheels" && (wheelRarity === "ALL" || wheelRarity === "SSR"));
 
   return (
-    <main className="mx-auto max-w-[1400px] px-4 pb-16 pt-6 sm:px-6">
-      {/* Header */}
-      <header className="mb-5 flex items-center justify-between">
-        <div>
-          <div className="font-title text-[12.5px] uppercase tracking-[0.35em] text-[var(--gold)]">
-            Morimens team builder
-          </div>
-          <h1 className="font-display text-3xl font-semibold leading-none text-[var(--text)]">
-            Morikit
-          </h1>
-        </div>
-        <div className="font-display text-right text-xs italic text-[var(--text-dim)]">
-          consult the Silver Key
-        </div>
-      </header>
-
-      {/* Top-level view tabs */}
-      <nav className="mb-5 flex items-center gap-2">
-        {(
-          [
-            ["teams", "Teams"],
-            ["inventory", "Inventory"],
-            ["meta", "Meta"],
-          ] as ["inventory" | "teams" | "meta", string][]
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            onClick={() => setView(key)}
-            className={`font-title rounded-lg border px-4 py-2 text-xs font-semibold uppercase tracking-wider transition ${
-              view === key
-                ? "border-[var(--gold)] bg-[var(--gold)]/10 text-[var(--gold-bright)]"
-                : "border-[var(--border)] text-[var(--text-dim)] hover:border-[var(--border-bright)] hover:text-[var(--text-muted)]"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-        {/* Reopens the first-visit guide. Kept beside the tabs rather than
-            buried in a footer, since the whole problem is that the features it
-            explains are ones people never find. */}
-        <span className="ml-auto flex items-center">
-          <QuickStart />
-        </span>
-      </nav>
+    // The sections, the logo and the quick start guide live in the frame.
+    // The guide stays in the header of every section rather than in a footer,
+    // since the features it explains are ones people never find.
+    <AppShell
+      section={view}
+      onSection={setView}
+      ownedText={mounted ? `${ownedCount} of ${catalog.awakeners.length} owned` : undefined}
+      guide={<QuickStart />}
+    >
+    <main className="mx-auto max-w-[1400px] px-4 pb-10 pt-5 sm:px-6">
 
       {view === "teams" && (
         <>
       {/* Controls */}
-      <section className="sticky top-0 z-20 mb-5 rounded-xl border border-[var(--border)] bg-[var(--bg-2)]/85 p-3 backdrop-blur-md">
+      {/* Sticks under the header on a wide screen. On a phone it scrolls with
+          the page: stuck, it would leave too little room between the header
+          and the bottom bar. */}
+      <section className="z-20 mb-5 rounded-xl border border-[var(--border)] bg-[var(--bg-2)]/85 p-3 backdrop-blur-md md:sticky md:top-[60px]">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <label className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
             <span className="uppercase tracking-wider text-[var(--text-dim)]">Arc</span>
@@ -1115,9 +1092,10 @@ export default function RosterBuilder({ catalog }: { catalog: Catalog }) {
           </label>
 
           <div className="ml-auto flex items-center gap-4">
-            <span className="text-sm text-[var(--text-muted)]">
+            {/* The count is in the header on a wider screen. */}
+            <span className="text-sm text-[var(--text-muted)] sm:hidden">
               <span className="font-semibold text-[var(--text)]">{ownedCount}</span>
-              <span className="text-[var(--text-dim)]"> / {catalog.awakeners.length} owned</span>
+              <span className="text-[var(--text-dim)]"> of {catalog.awakeners.length} owned</span>
             </span>
             <button
               onClick={generate}
@@ -1370,7 +1348,9 @@ export default function RosterBuilder({ catalog }: { catalog: Catalog }) {
 
 
       {/* Roster tabs */}
-      <nav className="mb-3 flex items-center gap-1 border-b border-[var(--border)]">
+      {/* Wraps on a phone, so the search box drops under the tabs instead of
+          pushing the page wider than the screen. */}
+      <nav className="mb-3 flex flex-wrap items-center gap-1 border-b border-[var(--border)]">
         {(
           [
             ["awakeners", "Awakeners"],
@@ -1661,5 +1641,7 @@ export default function RosterBuilder({ catalog }: { catalog: Catalog }) {
 
       {detail && <DetailModal target={detail} onClose={() => setDetail(null)} />}
     </main>
+    {footer}
+    </AppShell>
   );
 }
