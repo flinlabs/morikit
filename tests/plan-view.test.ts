@@ -8,6 +8,7 @@ import {
 } from '@/lib/pull-advice'
 import {
   copyCount,
+  lineupRow,
   nameList,
   pullRow,
   roleGapText,
@@ -17,7 +18,7 @@ import {
   wheelRow,
 } from '@/lib/plan-view'
 import { MENU_REALMS } from '@/lib/awakener-menu'
-import { randomRoster } from './helpers'
+import { fullRoster, randomRoster } from './helpers'
 
 /* ---------------------------------------------------------------------------
    Plan: the wording of "Pull or enlighten next".
@@ -460,5 +461,101 @@ describe('wheels to chase, built from real advice', () => {
     }
     const full = advise(randomRoster(9)).filter((t) => t.owned)
     for (const t of full) expect(t.route).toBeUndefined()
+  })
+})
+
+/* ---------------------------------------------------------------------------
+   Plan: "Meta lineups".
+--------------------------------------------------------------------------- */
+
+const lineup = (over: Partial<Parameters<typeof lineupRow>[0]> = {}) => ({
+  name: 'Arachne · Singularity Ultra',
+  realm: 'ULTRA',
+  awakenerIds: ['a', 'b', 'c', 'd'],
+  awakenerNames: ['Arachne', 'Castor', 'Daffodil', 'Jenkin'],
+  ownedCount: 4,
+  missing: [],
+  belowFloor: [],
+  ...over,
+})
+
+describe('a meta lineup card', () => {
+  it('says a team is ready when everyone is owned and built far enough', () => {
+    const row = lineupRow(lineup())
+    expect(row.names).toBe('Arachne, Castor, Daffodil and Jenkin')
+    expect(row.ownedText).toBe('4 of 4 owned.')
+    expect(row.status).toBe('Ready to field.')
+    expect(row.ready).toBe(true)
+    expect(row.members.every((m) => m.owned)).toBe(true)
+  })
+
+  it('names who is missing and marks them', () => {
+    const row = lineupRow(
+      lineup({
+        ownedCount: 2,
+        missing: [
+          { id: 'b', name: 'Castor' },
+          { id: 'd', name: 'Jenkin' },
+        ],
+      })
+    )
+    expect(row.ownedText).toBe('2 of 4 owned.')
+    expect(row.status).toBe('Missing Castor and Jenkin.')
+    expect(row.ready).toBe(false)
+    expect(row.members.map((m) => m.owned)).toEqual([true, false, true, false])
+  })
+
+  it('says who is below the step they need, counting copies past a named step', () => {
+    const below = [{ id: 'c', name: 'Daffodil', current: 'E3' as const, floor: 'OE' as const }]
+    expect(lineupRow(lineup({ belowFloor: below })).status).toBe('Daffodil is at E3 and needs OE.')
+    expect(
+      lineupRow(lineup({ belowFloor: below }), () => ({ slot: 'E3', copies: 2 })).status
+    ).toBe('Daffodil is at +2 and needs OE.')
+  })
+
+  it('gives both when someone is missing and someone is below', () => {
+    const row = lineupRow(
+      lineup({
+        ownedCount: 3,
+        missing: [{ id: 'a', name: 'Arachne' }],
+        belowFloor: [{ id: 'b', name: 'Castor', current: 'E0', floor: 'E1' }],
+      })
+    )
+    expect(row.status).toBe('Missing Arachne. Castor is at E0 and needs E1.')
+  })
+})
+
+describe('meta lineups, built from real advice', () => {
+  const build = (roster: ReturnType<typeof randomRoster>) =>
+    buildMetaAdvice(
+      db.getAwakeners(),
+      db.getWheels(),
+      db.getBisData(),
+      db.getMetaTeams().teams,
+      roster,
+      db.getWheelStarFloors(),
+      db.getPosses(),
+      db.getAcquisitionCatalog()
+    ).metaLineups
+
+  it('lists every lineup with four members, the fieldable ones first', () => {
+    const roster = randomRoster(9)
+    const rows = build(roster).map((l) => lineupRow(l))
+    expect(rows.length).toBe(db.getMetaTeams().teams.length)
+    const firstNotReady = rows.findIndex((r) => !r.ready)
+    if (firstNotReady >= 0) expect(rows.slice(firstNotReady).every((r) => !r.ready)).toBe(true)
+    for (const r of rows) {
+      expect(r.members.length).toBe(4)
+      expect(r.members.filter((m) => m.owned).length).toBe(Number(r.ownedText.split(' ')[0]))
+      expect(`${r.name} ${r.status}`).not.toMatch(/Astral Reign only|\btier\b|—|undefined/i)
+    }
+  })
+
+  it('reports nobody missing for a collection that owns everyone', () => {
+    const rows = build(fullRoster()).map((l) => lineupRow(l))
+    expect(rows.every((r) => r.ownedText === '4 of 4 owned.' && !/Missing/.test(r.status))).toBe(
+      true
+    )
+    expect(rows.some((r) => r.ready)).toBe(true)
   })
 })

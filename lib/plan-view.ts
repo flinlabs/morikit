@@ -2,7 +2,12 @@
    Pure functions, so the wording can be tested without a browser. */
 
 import type { EnlightenSlot } from './types'
-import type { BreakpointAdvice, PullTarget, WheelTarget } from './pull-advice'
+import type {
+  BreakpointAdvice,
+  MetaLineupStatus,
+  PullTarget,
+  WheelTarget,
+} from './pull-advice'
 import { ENLIGHTEN_MILESTONES, copiesForSlot, toTotal } from './enlighten'
 import { MENU_REALMS } from './awakener-menu'
 import { WHEEL_RARITY_NAME, type WheelRarityKey } from './roster-view'
@@ -271,5 +276,54 @@ export function wheelRow(t: WheelTarget): WheelRow {
     floor: !t.owned && floor > 0 ? `Works best from ${starCount(floor)}.` : '',
     route: !t.owned && t.route ? `${t.route}.` : '',
     wantedBy: t.wantedBy,
+  }
+}
+
+/* ---- Meta lineups -------------------------------------------------------- */
+
+export interface LineupRow {
+  name: string
+  realm: string
+  members: { id: string; name: string; owned: boolean }[]
+  /** "Arachne, Castor, Daffodil and Jenkin". */
+  names: string
+  /** "3 of 4 owned." */
+  ownedText: string
+  /** "Ready to field.", or who is missing and who is below the step they need. */
+  status: string
+  ready: boolean
+}
+
+/**
+ * One card of "Meta lineups". `held` gives what the player has of an Awakener,
+ * so copies past a named step are counted in the wording.
+ */
+export function lineupRow(
+  l: Pick<
+    MetaLineupStatus,
+    'name' | 'realm' | 'awakenerIds' | 'awakenerNames' | 'ownedCount' | 'missing' | 'belowFloor'
+  >,
+  held?: (awakenerId: string) => { slot: EnlightenSlot; copies: number } | undefined
+): LineupRow {
+  const gone = new Set(l.missing.map((m) => m.id))
+  const members = l.awakenerIds.map((id, i) => ({
+    id,
+    name: l.awakenerNames[i] ?? id,
+    owned: !gone.has(id),
+  }))
+  const parts: string[] = []
+  if (l.missing.length) parts.push(`Missing ${nameList(l.missing.map((m) => m.name))}.`)
+  for (const b of l.belowFloor) {
+    const h = held?.(b.id)
+    parts.push(`${b.name} is at ${h ? enlightenText(h.slot, h.copies) : b.current} and needs ${b.floor}.`)
+  }
+  return {
+    name: l.name,
+    realm: l.realm,
+    members,
+    names: nameList(members.map((m) => m.name)),
+    ownedText: `${l.ownedCount} of ${members.length} owned.`,
+    status: parts.length ? parts.join(' ') : 'Ready to field.',
+    ready: parts.length === 0,
   }
 }

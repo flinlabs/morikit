@@ -1,22 +1,16 @@
 "use client";
 
-/* Meta tab — inventory-driven investment and acquisition advice.
-
-   Every recommendation here is measured against what the player already owns:
-   pull targets are ranked by how much the best team they can field improves if
-   that character joins it, wheel targets by how many of their fielded units
-   want the wheel, and curated comps are rendered through the same TeamFormation
-   card as generated ones so a meta lineup and a generated lineup look and read
-   identically. Computation lives in lib/pull-advice.ts; this only renders. */
+/* The Plan section: advice measured against what the player owns, in four
+   tabs. The advice is worked out in lib/pull-advice.ts and fetched here; each
+   tab has its own component. */
 
 import { useEffect, useState } from "react";
 import type { MetaAdvice } from "@/lib/pull-advice";
 import { useRosterStore } from "@/lib/store";
-import { REALM_COLOR } from "./realm";
-import TeamFormation from "./TeamFormation";
 import PlanPulls from "./PlanPulls";
 import PlanStops from "./PlanStops";
 import PlanWheels from "./PlanWheels";
+import PlanLineups from "./PlanLineups";
 import type { Catalog } from "./RosterBuilder";
 import type { SlotPlan, PosseInfo } from "./FormationBoard";
 import type { CharacterAssignment } from "@/lib/types";
@@ -29,20 +23,6 @@ const SECTIONS: [Section, string][] = [
   ["wheels", "Wheels to chase"],
   ["lineups", "Meta lineups"],
 ];
-
-function Chip({ children, tone = "dim" }: { children: React.ReactNode; tone?: "dim" | "gold" }) {
-  return (
-    <span
-      className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
-        tone === "gold"
-          ? "border-[var(--gold)]/40 bg-[var(--gold)]/10 text-[var(--gold-bright)]"
-          : "border-[var(--border)] bg-[var(--bg-3)] text-[var(--text-dim)]"
-      }`}
-    >
-      {children}
-    </span>
-  );
-}
 
 export default function MetaPanel({
   catalog,
@@ -149,48 +129,16 @@ export default function MetaPanel({
       )}
 
       {section === "lineups" && (
-        <div className="space-y-5">
-          {advice.metaLineups.map((l) => (
-            <div key={l.name}>
-              <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                <span className="font-title text-sm text-[var(--gold-bright)]">{l.name}</span>
-                <span
-                  className="text-[10px] uppercase tracking-wider"
-                  style={{ color: REALM_COLOR[l.realm] ?? "var(--text-dim)" }}
-                >
-                  {l.realm}
-                </span>
-                {l.complete ? (
-                  <Chip tone="gold">Ready to run</Chip>
-                ) : (
-                  <Chip>
-                    {l.ownedCount}/{l.awakenerIds.length} owned
-                  </Chip>
-                )}
-                {l.missing.length > 0 && (
-                  <span className="text-[11px] text-[var(--realm-caro)]">
-                    Missing {l.missing.map((m) => m.name).join(", ")}
-                  </span>
-                )}
-                {l.belowFloor.length > 0 && (
-                  <span className="text-[11px] text-[var(--gold-bright)]">
-                    {l.belowFloor
-                      .map((m) => `${m.name} at ${m.current}, wants ${m.floor}`)
-                      .join(" · ")}
-                  </span>
-                )}
-              </div>
-              <TeamFormation
-                team={l.recommendation}
-                awakeners={catalog.awakeners}
-                planFor={planFor}
-                wheelMeta={wheelMeta}
-                covenantMeta={covenantMeta}
-                posseMeta={posseMeta}
-              />
-            </div>
-          ))}
-        </div>
+        <PlanLineups
+          advice={advice}
+          roster={roster}
+          catalog={catalog}
+          planFor={planFor}
+          wheelMeta={wheelMeta}
+          covenantMeta={covenantMeta}
+          posseMeta={posseMeta}
+          onOpenAwakener={onOpenDetail}
+        />
       )}
     </div>
   );

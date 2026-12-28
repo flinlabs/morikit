@@ -19,6 +19,7 @@ import TeamNotes, { TeamWarnings } from "./TeamNotes";
 
 export default function TeamFormation({
   team,
+  title,
   awakeners,
   planFor,
   wheelMeta,
@@ -26,6 +27,8 @@ export default function TeamFormation({
   posseMeta,
 }: {
   team: TeamRecommendation;
+  /** Shown in place of "Team N", for a lineup that has a name of its own. */
+  title?: string;
   awakeners: Catalog["awakeners"];
   planFor: (c: CharacterAssignment) => SlotPlan;
   wheelMeta?: Record<string, { name: string; rarity?: string }>;
@@ -49,7 +52,7 @@ export default function TeamFormation({
   return (
     <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)]/40 p-3 sm:p-4">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h3 className="font-title text-sm text-[var(--gold-bright)]">Team {team.rank}</h3>
+        <h3 className="font-title text-sm text-[var(--gold-bright)]">{title ?? `Team ${team.rank}`}</h3>
         {typeof team.score === "number" && (
           <span className="ml-auto">
             <TeamScore
