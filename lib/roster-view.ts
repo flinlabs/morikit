@@ -313,3 +313,15 @@ export function selectorsHeldText(counts: Record<string, number> | undefined): s
   const held = Object.values(counts ?? {}).reduce((a, b) => a + b, 0)
   return held === 0 ? 'None held' : `${held} selector${held === 1 ? '' : 's'} held`
 }
+
+/* ---- The row above a list ------------------------------------------------ */
+
+/** "21 shown, 26 of 63 owned": what the filters leave, and the whole collection. */
+export function shownLine(shown: number, owned: number, total: number): string {
+  return `${shown} shown, ${owned} of ${total} owned`
+}
+
+/** The label of the button that owns everything the filters leave. */
+export function ownAllText(shown: number, covenants = false): string {
+  return covenants ? `Own one copy of all ${shown} listed` : `Own all ${shown} listed`
+}

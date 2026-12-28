@@ -9,6 +9,8 @@ import {
   selectorGroups,
   selectorLine,
   selectorsHeldText,
+  ownAllText,
+  shownLine,
   stepCopy,
   stoppingPoint,
   tileLines,
@@ -376,5 +378,17 @@ describe('the line on a selector row', () => {
     expect(selectorsHeldText({})).toBe('None held')
     expect(selectorsHeldText({ 'chaos-echo-fl': 1 })).toBe('1 selector held')
     expect(selectorsHeldText({ 'chaos-echo-fl': 2, 'timeloop-copy': 3 })).toBe('5 selectors held')
+  })
+})
+
+describe('the row above a list', () => {
+  it('says how many are listed and how much of the tab is owned', () => {
+    expect(shownLine(21, 26, 63)).toBe('21 shown, 26 of 63 owned')
+    expect(shownLine(0, 0, 57)).toBe('0 shown, 0 of 57 owned')
+  })
+
+  it('names how many the own-all button covers', () => {
+    expect(ownAllText(21)).toBe('Own all 21 listed')
+    expect(ownAllText(24, true)).toBe('Own one copy of all 24 listed')
   })
 })

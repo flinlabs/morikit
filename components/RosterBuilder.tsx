@@ -11,7 +11,7 @@ import type {
   UserRoster,
 } from "@/lib/types";
 import type { GenerateResult } from "@/lib/generate";
-import { RealmSigil, REALMS } from "./realm";
+import { REALMS } from "./realm";
 import KeeperLevel from "./KeeperLevel";
 import CollectionMenu from "./CollectionMenu";
 import RosterAwakeners from "./RosterAwakeners";
@@ -19,7 +19,15 @@ import RosterWheels from "./RosterWheels";
 import RosterCovenants from "./RosterCovenants";
 import RosterPosses from "./RosterPosses";
 import RosterSelectors from "./RosterSelectors";
-import { awakenerGroups, wheelGroups, covenantList, posseGroups } from "@/lib/roster-view";
+import RosterToolbar, { type RosterTab, type WheelRarityFilter } from "./RosterToolbar";
+import {
+  awakenerGroups,
+  wheelGroups,
+  covenantList,
+  posseGroups,
+  shownLine,
+  ownAllText,
+} from "@/lib/roster-view";
 import DetailModal, { type DetailTarget } from "./DetailModal";
 import FormationBoard, {
   type SlotPlan,
@@ -166,49 +174,22 @@ interface TeamBoard {
   score?: number;
 }
 
-type Tab = "awakeners" | "wheels" | "covenants" | "posses" | "selectors";
-type WheelRarity = "ALL" | "MYTHIC" | "SSR" | "SR" | "R" | "N";
+type Tab = RosterTab;
+type WheelRarity = WheelRarityFilter;
 
-const WHEEL_RARITY_GROUPS: { key: Exclude<WheelRarity, "ALL">; label: string }[] = [
-  { key: "MYTHIC", label: "Mythic" },
-  { key: "SSR", label: "SSR" },
-  { key: "SR", label: "SR" },
-  { key: "R", label: "R" },
-  { key: "N", label: "N" },
+const WHEEL_RARITY_OPTIONS: { value: WheelRarity; label: string }[] = [
+  { value: "ALL", label: "All" },
+  { value: "MYTHIC", label: "Mythic" },
+  { value: "SSR", label: "SSR" },
+  { value: "SR", label: "SR" },
+  { value: "R", label: "R" },
+  { value: "N", label: "N" },
 ];
 
-/* Own all / own none control shared by every roster tab. */
-function OwnControl({
-  count,
-  total,
-  onAll,
-  onNone,
-}: {
-  count: number;
-  total: number;
-  onAll: () => void;
-  onNone: () => void;
-}) {
-  return (
-    <div className="flex items-center gap-2">
-      <span className="text-xs text-[var(--text-dim)]">
-        <span className="text-[var(--text-muted)]">{count}</span> / {total}
-      </span>
-      <button
-        onClick={onAll}
-        className="rounded border border-[var(--border)] px-2 py-1 text-xs text-[var(--text-muted)] transition hover:border-[var(--gold)] hover:text-[var(--gold-bright)]"
-      >
-        Own all
-      </button>
-      <button
-        onClick={onNone}
-        className="rounded border border-[var(--border)] px-2 py-1 text-xs text-[var(--text-muted)] transition hover:border-[var(--realm-caro)] hover:text-[var(--realm-caro)]"
-      >
-        Own none
-      </button>
-    </div>
-  );
-}
+const REALM_OPTIONS: { value: string; label: string }[] = [
+  { value: "ALL", label: "All" },
+  ...REALMS.map((r) => ({ value: r.key as string, label: r.label })),
+];
 
 export default function RosterBuilder({
   catalog,
@@ -827,15 +808,17 @@ export default function RosterBuilder({
     setDtideSlots((prev) => prev.map((x, xi) => (xi === ti ? nextSlots : x)));
   }
 
-  // Drives the Own all / Own none control for whichever tab is active. It acts
-  // on the currently filtered set, so a realm or rarity filter narrows what the
-  // bulk buttons touch.
+  // Drives the count line and the two bulk buttons for whichever tab is open.
+  // The buttons act on what the filters leave, so a realm or rarity filter
+  // narrows what they touch. "total" is how many are listed; "owned" and "all"
+  // are for the whole tab.
   const ownControl = useMemo(() => {
     if (tab === "wheels") {
       const ids = filteredWheels.map((w) => w.id);
       return {
         total: ids.length,
-        count: ids.filter((id) => roster.wheels[id]?.owned).length,
+        owned: catalog.wheels.filter((w) => roster.wheels[w.id]?.owned).length,
+        all: catalog.wheels.length,
         onAll: () => setAllWheelsOwned(ids, true),
         onNone: () => setAllWheelsOwned(ids, false),
       };
@@ -844,7 +827,8 @@ export default function RosterBuilder({
       const ids = filteredCovenants.map((c) => c.id);
       return {
         total: ids.length,
-        count: ids.filter((id) => roster.covenants[id]?.owned).length,
+        owned: catalog.covenants.filter((c) => roster.covenants[c.id]?.owned).length,
+        all: catalog.covenants.length,
         onAll: () => setAllCovenantsOwned(ids, true),
         onNone: () => setAllCovenantsOwned(ids, false),
       };
@@ -853,7 +837,8 @@ export default function RosterBuilder({
       const ids = filteredPosses.map((p) => p.id);
       return {
         total: ids.length,
-        count: ids.filter((id) => roster.posses[id]?.unlocked).length,
+        owned: catalog.posses.filter((x) => roster.posses[x.id]?.unlocked).length,
+        all: catalog.posses.length,
         onAll: () => setAllPossesUnlocked(ids, true),
         onNone: () => setAllPossesUnlocked(ids, false),
       };
@@ -861,12 +846,14 @@ export default function RosterBuilder({
     const ids = filteredAwakeners.map((a) => a.id);
     return {
       total: ids.length,
-      count: ids.filter((id) => roster.awakeners[id]?.owned).length,
+      owned: catalog.awakeners.filter((a) => roster.awakeners[a.id]?.owned).length,
+      all: catalog.awakeners.length,
       onAll: () => setAllAwakenersOwned(ids, true),
       onNone: () => setAllAwakenersOwned(ids, false),
     };
   }, [
     tab,
+    catalog,
     filteredAwakeners,
     filteredWheels,
     filteredCovenants,
@@ -1148,124 +1135,55 @@ export default function RosterBuilder({
 
       {view === "inventory" && (
         <>
-      {/* Roster tabs */}
-      {/* Wraps on a phone, so the search box drops under the tabs instead of
-          pushing the page wider than the screen. */}
-      <nav className="mb-3 flex flex-wrap items-center gap-1 border-b border-[var(--border)]">
-        {(
-          [
-            ["awakeners", "Awakeners"],
-            ["wheels", "Wheels"],
-            ["covenants", "Covenants"],
-            ["posses", "Posses"],
-            ...(hasSelectors ? [["selectors", "Selectors"]] : []),
-          ] as [Tab, string][]
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            onClick={() => setTab(key)}
-            className={`font-title -mb-px border-b-2 px-3 py-2 text-xs uppercase tracking-wider transition-colors ${
-              tab === key
-                ? "border-[var(--gold)] text-[var(--gold-bright)]"
-                : "border-transparent text-[var(--text-dim)] hover:text-[var(--text-muted)]"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-        {tab !== "selectors" && (
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search…"
-            className="ml-auto mb-1.5 w-40 rounded border border-[var(--border)] bg-[var(--panel)] px-3 py-1.5 text-sm text-[var(--text)] placeholder-[var(--text-dim)] focus:border-[var(--gold)] focus:outline-none"
-          />
-        )}
-      </nav>
-
-      {/* Sort + filter row */}
-      <div
-        className={`mb-4 flex-wrap items-center gap-x-4 gap-y-2 ${
-          tab === "selectors" ? "hidden" : "flex"
-        }`}
-      >
-        {tab === "wheels" && (
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              onClick={() => setWheelRarity("ALL")}
-              className={`rounded-full border px-3 py-1 text-xs transition ${
-                wheelRarity === "ALL"
-                  ? "border-[var(--silver)] text-[var(--text)]"
-                  : "border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--border-bright)]"
-              }`}
-            >
-              All
-            </button>
-            {WHEEL_RARITY_GROUPS.map((g) => (
-              <button
-                key={g.key}
-                onClick={() => setWheelRarity(g.key)}
-                className={`rounded-full border px-3 py-1 text-xs transition ${
-                  wheelRarity === g.key
-                    ? "border-[var(--gold)] text-[var(--gold-bright)]"
-                    : "border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--border-bright)]"
-                }`}
-              >
-                {g.label}
-              </button>
-            ))}
-          </div>
-        )}
-
-        <label className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-          <input
-            type="checkbox"
-            checked={ownedOnly}
-            onChange={(e) => setOwnedOnly(e.target.checked)}
-            className="accent-[var(--gold)]"
-          />
-          Owned only
-        </label>
-
-        {showRealmFilter && (
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              onClick={() => setRealmFilter("ALL")}
-              className={`rounded-full border px-3 py-1 text-xs transition ${
-                realmFilter === "ALL"
-                  ? "border-[var(--silver)] text-[var(--text)]"
-                  : "border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--border-bright)]"
-              }`}
-            >
-              All Realms
-            </button>
-            {REALMS.map((r) => (
-              <button
-                key={r.key}
-                onClick={() => setRealmFilter(r.key)}
-                className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition ${
-                  realmFilter === r.key
-                    ? "text-[var(--text)]"
-                    : "border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--border-bright)]"
-                }`}
-                style={realmFilter === r.key ? { borderColor: r.color } : undefined}
-              >
-                <RealmSigil realm={r.key} size={14} />
-                {r.label}
-              </button>
-            ))}
-          </div>
-        )}
-
-        <div className="ml-auto">
-          <OwnControl
-            count={ownControl.count}
-            total={ownControl.total}
-            onAll={ownControl.onAll}
-            onNone={ownControl.onNone}
-          />
-        </div>
-      </div>
+      <RosterToolbar
+        tabs={[
+          { key: "awakeners", label: "Awakeners", count: catalog.awakeners.length },
+          { key: "wheels", label: "Wheels", count: catalog.wheels.length },
+          { key: "covenants", label: "Covenants", count: catalog.covenants.length },
+          { key: "posses", label: "Posses", count: catalog.posses.length },
+          ...(hasSelectors
+            ? [
+                {
+                  key: "selectors" as const,
+                  label: "Selectors",
+                  count: catalog.acquisitionItems?.length ?? 0,
+                },
+              ]
+            : []),
+        ]}
+        tab={tab}
+        onTab={setTab}
+        countLine={
+          mounted && tab !== "selectors"
+            ? shownLine(ownControl.total, ownControl.owned, ownControl.all)
+            : ""
+        }
+        filters={
+          tab === "selectors"
+            ? undefined
+            : {
+                search,
+                onSearch: setSearch,
+                ownedOnly,
+                onOwnedOnly: setOwnedOnly,
+                rarity:
+                  tab === "wheels"
+                    ? { value: wheelRarity, options: WHEEL_RARITY_OPTIONS, onChange: setWheelRarity }
+                    : undefined,
+                realm: showRealmFilter
+                  ? {
+                      value: realmFilter,
+                      options: REALM_OPTIONS,
+                      onChange: (v) => setRealmFilter(v as typeof realmFilter),
+                    }
+                  : undefined,
+                ownAllLabel: ownAllText(ownControl.total, tab === "covenants"),
+                onOwnAll: ownControl.onAll,
+                onOwnNone: ownControl.onNone,
+                empty: ownControl.total === 0,
+              }
+        }
+      />
 
       {/* Awakeners */}
       {tab === "awakeners" && (
