@@ -12,9 +12,9 @@
 import { useEffect, useState } from "react";
 import type { MetaAdvice, InvestmentStatus } from "@/lib/pull-advice";
 import { useRosterStore } from "@/lib/store";
-import { gainText } from "@/lib/score-scale";
 import { REALM_COLOR, RealmSigil } from "./realm";
 import TeamFormation from "./TeamFormation";
+import PlanPulls from "./PlanPulls";
 import type { Catalog } from "./RosterBuilder";
 import type { SlotPlan, PosseInfo } from "./FormationBoard";
 import type { CharacterAssignment, Realm } from "@/lib/types";
@@ -22,10 +22,10 @@ import type { CharacterAssignment, Realm } from "@/lib/types";
 type Section = "pulls" | "breakpoints" | "wheels" | "lineups";
 
 const SECTIONS: [Section, string][] = [
-  ["pulls", "Who to Pull"],
-  ["breakpoints", "Stopping Points"],
-  ["wheels", "Wheels to Chase"],
-  ["lineups", "Meta Lineups"],
+  ["pulls", "Who to pull"],
+  ["breakpoints", "Stopping points"],
+  ["wheels", "Wheels to chase"],
+  ["lineups", "Meta lineups"],
 ];
 
 const LADDER = ["E0", "E1", "E2", "E3", "OE", "AA"] as const;
@@ -242,8 +242,6 @@ export default function MetaPanel({
   const [error, setError] = useState<string | null>(null);
   const [showOwnedOnly, setShowOwnedOnly] = useState(true);
 
-  const nameOf = (id: string) => catalog.awakeners.find((a) => a.id === id)?.name ?? id;
-
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -283,127 +281,35 @@ export default function MetaPanel({
     : advice.breakpoints;
 
   return (
-    <div className="space-y-5">
-      <p className="text-xs leading-relaxed text-[var(--text-dim)]">
-        Ranked by how much each option improves the best team you can field with your
-        collection. Enlightening a character you own and pulling a new one are scored the
-        same way, since both cost copies.
-      </p>
-
-      {advice.roleGaps.length > 0 && (
-        <div className="rounded-lg border border-[var(--realm-caro)]/40 bg-[var(--realm-caro)]/5 p-3">
-          <div className="font-title mb-1 text-xs font-semibold uppercase tracking-wider text-[var(--realm-caro)]">
-            Roster gaps
-          </div>
-          <p className="text-xs text-[var(--text-muted)]">
-            No built character in your roster covers: {advice.roleGaps.map((g) => g.label).join(", ")}.
-          </p>
-        </div>
-      )}
-
-      <nav className="flex flex-wrap items-center gap-2">
-        {SECTIONS.map(([key, label]) => (
-          <button
-            key={key}
-            onClick={() => setSection(key)}
-            className={`font-title rounded-lg border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider transition ${
-              section === key
-                ? "border-[var(--gold)] bg-[var(--gold)]/10 text-[var(--gold-bright)]"
-                : "border-[var(--border)] text-[var(--text-dim)] hover:border-[var(--border-bright)] hover:text-[var(--text-muted)]"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
+    <div className="space-y-4">
+      {/* On a phone the four tabs share the width and their labels take two lines. */}
+      <div
+        role="group"
+        aria-label="Plan lists"
+        className="grid grid-cols-4 border-b border-[var(--border)] sm:flex sm:gap-x-7"
+      >
+        {SECTIONS.map(([key, label]) => {
+          const pressed = section === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={pressed}
+              onClick={() => setSection(key)}
+              className={`-mb-px border-b-2 px-1 pb-[8px] pt-[10px] text-[13.5px] leading-[1.2] transition-colors sm:whitespace-nowrap sm:px-0 sm:pb-[9px] sm:pt-[11px] sm:text-[15px] ${
+                pressed
+                  ? "border-[var(--text)] font-bold text-[var(--text)]"
+                  : "border-transparent text-[var(--text-muted)] hover:text-[var(--text)]"
+              }`}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
 
       {section === "pulls" && (
-        <div className="space-y-2">
-          {advice.pullTargets.map((t) => (
-            <Card key={t.awakenerId}>
-              <div className="flex gap-3">
-                <Portrait
-                  id={t.awakenerId}
-                  name={t.name}
-                  size={64}
-                  onClick={() => onOpenDetail?.(t.awakenerId)}
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="mb-1 flex flex-wrap items-center gap-2">
-                    <button
-                      onClick={() => onOpenDetail?.(t.awakenerId)}
-                      className="font-title text-sm text-[var(--text)] hover:text-[var(--gold-bright)]"
-                    >
-                      {t.name}
-                    </button>
-                    <RealmSigil realm={t.realm as Realm} size={14} />
-                    {/* Acquiring and enlightening spend the same currencies, so
-                        they share one ranked list — the badge is what tells the
-                        two apart at a glance. */}
-                    <span
-                      className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
-                        t.kind === "enlighten"
-                          ? "border-[var(--gold)]/50 bg-[var(--gold)]/10 text-[var(--gold-bright)]"
-                          : "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
-                      }`}
-                    >
-                      {t.kind === "enlighten"
-                        ? `${t.currentSlot} → ${t.targetSlot}`
-                        : "Acquire"}
-                    </span>
-                    <RankChips
-                      dpsRank={t.dpsRank}
-                      supportRank={t.supportRank}
-                      dpsFloor={t.dpsFloor}
-                      supportFloor={t.supportFloor}
-                    />
-                    {t.kind === "acquire" && <Chip>Pull to {t.entryPoint}</Chip>}
-                    {t.stoppingPoint && t.stoppingPoint !== t.targetSlot && (
-                      <Chip>Stop at {t.stoppingPoint}</Chip>
-                    )}
-                    {/* On the 0 to 1 scale the score is shown in. A gain too
-                        small to show there is left out. */}
-                    {gainText(t.delta) !== "+0.00" && t.delta > 0 && (
-                      <span className="ml-auto text-[11px] tabular-nums text-[var(--gold-bright)]">
-                        {gainText(t.delta)} team score
-                      </span>
-                    )}
-                  </div>
-
-                  {t.route && (
-                    <p className="mb-1 text-[11px] text-[var(--text-muted)]">{t.route}</p>
-                  )}
-
-                  {t.bestTeam && (
-                    <div className="mb-1.5 flex items-center gap-1">
-                      {t.bestTeam.awakenerIds.map((id) => (
-                        <Portrait
-                          key={id}
-                          id={id}
-                          name={nameOf(id)}
-                          size={34}
-                          dim={id !== t.awakenerId}
-                          onClick={() => onOpenDetail?.(id)}
-                        />
-                      ))}
-                    </div>
-                  )}
-
-                  <ul className="space-y-0.5 text-xs text-[var(--text-muted)]">
-                    {t.reasons.map((r, i) => (
-                      <li key={i}>· {r}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </Card>
-          ))}
-          {advice.pullTargets.length === 0 && (
-            <p className="text-sm text-[var(--text-dim)]">
-              You own every ranked character.
-            </p>
-          )}
-        </div>
+        <PlanPulls advice={advice} roster={roster} onOpen={onOpenDetail} />
       )}
 
       {section === "breakpoints" && (
