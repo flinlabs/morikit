@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { getAwakeners, getWheels } from '@/lib/db'
+import { getAwakeners, getCovenants, getWheels } from '@/lib/db'
 import {
   awakenerGroups,
+  copiesText,
+  covenantList,
   stepCopy,
   stoppingPoint,
   tileLines,
@@ -200,5 +202,47 @@ describe('the line on a wheel tile', () => {
 
   it('says only that a wheel is not owned', () => {
     expect(wheelLine({ owned: false, stars: 3, stack: 12 })).toBe('Not owned')
+  })
+})
+
+/* ---------------------------------------------------------------------------
+   The Covenants tab: one list, by name.
+--------------------------------------------------------------------------- */
+
+const covenants = Object.values(getCovenants()).map((c) => ({ id: c.id, name: c.name }))
+
+describe('covenant list', () => {
+  it('lists every set once, in alphabetical order', () => {
+    const list = covenantList({ covenants, isOwned: none })
+    expect(list.length).toBe(covenants.length)
+    expect(new Set(list.map((c) => c.id)).size).toBe(covenants.length)
+    const names = list.map((c) => c.name)
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)))
+    expect(names[0]).toBe('April Tribute')
+  })
+
+  it('does not reorder the list it was given', () => {
+    const before = covenants.map((c) => c.id)
+    covenantList({ covenants, isOwned: none })
+    expect(covenants.map((c) => c.id)).toEqual(before)
+  })
+
+  it('narrows by search and owned', () => {
+    const twins = covenantList({ covenants, isOwned: none, query: ' twisted ' })
+    expect(twins.map((c) => c.name)).toEqual(['Twisted Twins: Black', 'Twisted Twins: White'])
+
+    const one = covenants[3]
+    const owned = covenantList({ covenants, isOwned: (id) => id === one.id, ownedOnly: true })
+    expect(owned).toEqual([one])
+
+    expect(covenantList({ covenants, isOwned: none, query: 'zzzz' })).toEqual([])
+  })
+})
+
+describe('the copies line on a covenant row', () => {
+  it('counts copies in words', () => {
+    expect(copiesText(0)).toBe('Not owned')
+    expect(copiesText(1)).toBe('1 copy')
+    expect(copiesText(2)).toBe('2 copies')
   })
 })

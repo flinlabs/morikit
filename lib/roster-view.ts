@@ -177,3 +177,26 @@ export function wheelLine(opts: { owned: boolean; stars: number; stack: number }
   if (!opts.owned) return 'Not owned'
   return `${opts.stars} ${opts.stars === 1 ? 'star' : 'stars'} · +${opts.stack}`
 }
+
+/* ---------------------------------------------------------------------------
+   Covenants tab: one list, by name.
+--------------------------------------------------------------------------- */
+
+/** The covenant sets that match the search and "Owned only", in alphabetical order. */
+export function covenantList<T extends { id: string; name: string }>(opts: {
+  covenants: T[]
+  isOwned: (id: string) => boolean
+  query?: string
+  ownedOnly?: boolean
+}): T[] {
+  const q = (opts.query ?? '').trim().toLowerCase()
+  return opts.covenants
+    .filter((c) => (!q || c.name.toLowerCase().includes(q)) && (!opts.ownedOnly || opts.isOwned(c.id)))
+    .sort((a, b) => a.name.localeCompare(b.name))
+}
+
+/** How many copies of a set the player holds, in words. */
+export function copiesText(copies: number): string {
+  if (copies <= 0) return 'Not owned'
+  return copies === 1 ? '1 copy' : `${copies} copies`
+}

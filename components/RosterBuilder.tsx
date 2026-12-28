@@ -14,7 +14,8 @@ import type { GenerateResult } from "@/lib/generate";
 import { RealmSigil, REALMS } from "./realm";
 import RosterAwakeners from "./RosterAwakeners";
 import RosterWheels from "./RosterWheels";
-import { awakenerGroups, wheelGroups } from "@/lib/roster-view";
+import RosterCovenants from "./RosterCovenants";
+import { awakenerGroups, wheelGroups, covenantList } from "@/lib/roster-view";
 import DetailModal, { type DetailTarget } from "./DetailModal";
 import FormationBoard, {
   type SlotPlan,
@@ -24,7 +25,6 @@ import FormationBoard, {
 import { keeperHpMultiplier } from "@/lib/stats";
 import { recommendGearFor } from "@/lib/bis-client";
 import {
-  covenantCategoryText,
   posseEffectText,
   signatureWheelIds,
 } from "@/lib/catalog-client";
@@ -332,7 +332,6 @@ export default function RosterBuilder({
   const roster = useRosterStore((s) => s.roster);
   const hydrate = useRosterStore((s) => s.hydrate);
   const importRoster = useRosterStore((s) => s.importRoster);
-  const setCovenantOwned = useRosterStore((s) => s.setCovenantOwned);
   const setPosseUnlocked = useRosterStore((s) => s.setPosseUnlocked);
   const setArcRuleset = useRosterStore((s) => s.setArcRuleset);
   const setKeeperLevel = useRosterStore((s) => s.setKeeperLevel);
@@ -592,13 +591,17 @@ export default function RosterBuilder({
     [wheelGroupsShown]
   );
 
-  const filteredCovenants = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return catalog.covenants
-      .filter((c) => (q ? c.name.toLowerCase().includes(q) : true))
-      .filter((c) => (ownedOnly ? !!roster.covenants[c.id]?.owned : true))
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }, [catalog.covenants, search, ownedOnly, roster]);
+  // The Covenants tab is one list, by name.
+  const filteredCovenants = useMemo(
+    () =>
+      covenantList({
+        covenants: catalog.covenants,
+        isOwned: (id) => !!roster.covenants[id]?.owned,
+        query: search,
+        ownedOnly,
+      }),
+    [catalog.covenants, search, ownedOnly, roster.covenants]
+  );
 
   const filteredPosses = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -1455,23 +1458,11 @@ export default function RosterBuilder({
 
       {/* Covenants */}
       {tab === "covenants" && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {filteredCovenants.map((c) => {
-            const owned = mounted ? !!roster.covenants[c.id]?.owned : false;
-            return (
-              <GearTile
-                key={c.id}
-                id={c.id}
-                name={c.name}
-                category="covenants"
-                owned={owned}
-                mainstat={covenantCategoryText(c.id) ?? c.mainstat}
-                onToggle={() => setCovenantOwned(c.id, !owned)}
-                onDetails={() => setDetail({ kind: "covenant", id: c.id, name: c.name })}
-              />
-            );
-          })}
-        </div>
+        <RosterCovenants
+          covenants={filteredCovenants}
+          ready={mounted}
+          onDetails={(c) => setDetail({ kind: "covenant", id: c.id, name: c.name })}
+        />
       )}
 
       {/* Posses */}

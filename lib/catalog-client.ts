@@ -27,6 +27,7 @@ interface SetEffect {
 interface CovRec {
   id: string;
   setEffects?: SetEffect[];
+  acquisitionSource?: string | null;
 }
 interface PosseRec {
   id: string;
@@ -158,6 +159,11 @@ export function wheelFacts(id: string): WheelFacts | undefined {
     descriptionTemplate: w.descriptionTemplate,
     descriptionArgs: w.descriptionArgs,
   };
+}
+
+/** Where a covenant set comes from, in the game's own words. */
+export function covenantSource(id: string): string | undefined {
+  return COVENANTS[id]?.acquisitionSource?.trim() || undefined;
 }
 
 /** A covenant set's two effects as plain text, and whether the set is Team Unique. */
