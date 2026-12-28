@@ -50,7 +50,7 @@ export interface PosseInfo {
   bonusFor?: string;
 }
 
-type DrawerKind = "character" | "wheels" | "covenants" | "posses";
+type DrawerKind = "wheels" | "covenants" | "posses";
 
 interface DrawerItem {
   id: string;
@@ -62,7 +62,6 @@ interface DrawerItem {
 }
 
 const DRAWER_ASSET: Record<DrawerKind, string> = {
-  character: "portraits",
   wheels: "wheels",
   covenants: "covenants",
   posses: "posses",
@@ -71,7 +70,7 @@ const DRAWER_ASSET: Record<DrawerKind, string> = {
 const WHEEL_RARITIES = ["MYTHIC", "SSR", "SR", "R", "N"];
 
 /**
- * A right-hand side panel for selecting a character, wheel, covenant, or posse.
+ * A right-hand side panel for selecting a wheel, covenant, or posse.
  * Has search, realm/rarity filters, and a roomy image grid — replaces the old
  * cramped popovers.
  */
@@ -116,14 +115,14 @@ function ItemDrawer({
       .filter((it) => (realm ? it.realm === realm : true))
       .filter((it) => (rarity ? it.rarity === rarity : true))
       .sort((a, b) => {
-        // Wheels: rarity -> realm -> name. Characters/posses: realm -> name.
+        // Wheels: rarity -> realm -> name. Posses: realm -> name.
         // Covenants: name. (Mirrors the inventory ordering.)
         if (kind === "wheels") {
           const r = rarityRank(a.rarity) - rarityRank(b.rarity);
           if (r) return r;
           const e = realmRank(a.realm) - realmRank(b.realm);
           if (e) return e;
-        } else if (kind === "character" || kind === "posses") {
+        } else if (kind === "posses") {
           const e = realmRank(a.realm) - realmRank(b.realm);
           if (e) return e;
         }
@@ -132,14 +131,8 @@ function ItemDrawer({
   }, [items, q, realm, rarity, kind]);
 
   const isIcon = kind === "covenants" || kind === "posses";
-  // Wheels show the whole card (contain); awakener portraits fill to the face
-  // (cover); covenant/posse emblems sit large and centred (contain).
-  const imgFit =
-    kind === "wheels"
-      ? "object-contain p-1"
-      : kind === "character"
-        ? "object-cover object-top"
-        : "object-contain p-2";
+  // Wheels show the whole card; covenant and posse emblems sit large and centred.
+  const imgFit = kind === "wheels" ? "object-contain p-1" : "object-contain p-2";
   const imgHeight = isIcon ? 128 : kind === "wheels" ? 168 : 150;
   const cols = isIcon ? "grid-cols-2" : "grid-cols-3";
 

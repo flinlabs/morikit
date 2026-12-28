@@ -26,7 +26,6 @@ import {
   isSlotUnlocked,
   plusCount,
   trackLabel,
-  copiesForSlot,
 } from "@/lib/enlighten";
 
 /* ---------------------------------------------------------------------------
@@ -685,10 +684,6 @@ export default function DetailModal({
   const setWheelStarLevel = useRosterStore((s) => s.setWheelStarLevel);
   const setWheelStackLevel = useRosterStore((s) => s.setWheelStackLevel);
   const setCovenantOwned = useRosterStore((s) => s.setCovenantOwned);
-  const setCovenantThreePiece = useRosterStore((s) => s.setCovenantThreePiece);
-  const setCovenantSixPiece = useRosterStore((s) => s.setCovenantSixPiece);
-  const setCovenantCompletion = useRosterStore((s) => s.setCovenantCompletion);
-  const setCovenantSubstat = useRosterStore((s) => s.setCovenantSubstat);
   const addCovenantCopy = useRosterStore((s) => s.addCovenantCopy);
   const removeCovenantCopy = useRosterStore((s) => s.removeCovenantCopy);
   const updateCovenantCopy = useRosterStore((s) => s.updateCovenantCopy);

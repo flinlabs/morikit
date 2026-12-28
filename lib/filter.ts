@@ -12,8 +12,6 @@ import { getViableAwakenerIds, scoreViability } from './viability'
 import { getAwakenerEntry } from './roster'
 import { PER_RAW } from './score-scale'
 
-const REALM_ORDER: Realm[] = ['CHAOS', 'CARO', 'AEQUOR', 'ULTRA']
-
 export function getRealmsInTeam(
   awakenersIds: string[],
   awakeners: Record<string, EnrichedAwakener>
@@ -187,14 +185,10 @@ export function getRealmBonuses(
   return bonuses
 }
 
-const REQUIRED_ROLES_ALL: TeamRole[] = ['main_dps']
 const REQUIRED_SUSTAIN: TeamRole[] = ['shielder', 'healer', 'death_resist']
 
-const REQUIRED_ROLES_CARO: TeamRole[] = ['embryo_gen']
 const SOFT_ROLES_CARO: TeamRole[] = ['aliemus_battery', 'keyflare_support']
 
-const REQUIRED_ROLES_ULTRA: TeamRole[] = ['aliemus_battery']
-const SOFT_ROLES_ULTRA: TeamRole[] = ['leap_support']
 
 function getTeamRoles(
   awakenerIds: string[],
@@ -475,7 +469,6 @@ export function buildCandidateTeam(
   const { hasPenalty, note } = getMixingPenalty(awakenerIds, awakeners)
   const { covered, gaps } = checkRoleCoverage(awakenerIds, awakeners)
   const conditionWarnings = checkRequiresConditions(awakenerIds, awakeners, roster.settings.arcRuleset)
-  const realmBonuses = getRealmBonuses(awakenerIds, awakeners)
 
   // Viability score sum
   let viabilitySum = 0
