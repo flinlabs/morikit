@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRosterStore } from "@/lib/store";
 import Hint from "./Hint";
 import TeamScore from "./TeamScore";
@@ -666,6 +666,7 @@ export default function FormationBoard({
   posseMeta,
   pinnedSlots,
   onTogglePin,
+  onScore,
 }: {
   title?: string;
   awakeners: AwkLite[];
@@ -688,6 +689,8 @@ export default function FormationBoard({
   /** Which slots Generate must keep. Undefined hides the pin affordance. */
   pinnedSlots?: boolean[];
   onTogglePin?: (slotIndex: number) => void;
+  /** Told the board's score each time it is worked out, and undefined when the board is emptied. */
+  onScore?: (score: number | undefined) => void;
 }) {
   const roster = useRosterStore((s) => s.roster);
 
@@ -705,10 +708,14 @@ export default function FormationBoard({
     memberCount: number;
   } | null>(null);
   const [scoring, setScoring] = useState(false);
+  // Kept in a ref so a new callback on every render does not rerun the scoring.
+  const onScoreRef = useRef(onScore);
+  onScoreRef.current = onScore;
 
   useEffect(() => {
     if (filledIds.length === 0) {
       setScored(null);
+      onScoreRef.current?.(undefined);
       return;
     }
     let cancelled = false;
@@ -721,7 +728,10 @@ export default function FormationBoard({
       })
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
-          if (!cancelled && data && typeof data.score === "number") setScored(data);
+          if (!cancelled && data && typeof data.score === "number") {
+            setScored(data);
+            onScoreRef.current?.(data.score);
+          }
         })
         .catch(() => {
           // A failed score is not worth surfacing — the board still works.
@@ -940,11 +950,13 @@ export default function FormationBoard({
 
   return (
     <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)]/60 p-3 sm:p-4">
-      <div className="mb-3 flex items-center justify-between">
+      {/* Wraps on a phone: with a full board the buttons do not fit beside the
+          title, and used to push the page wider than the screen. */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <h3 className="font-title text-sm uppercase tracking-wider text-[var(--gold-bright)]">
           {title ?? "Formation"}
         </h3>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {distinctRealms.length > 0 && (
             <div className="flex items-center gap-1.5">
               {distinctRealms.map((r) => (

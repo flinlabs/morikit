@@ -3,7 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import MetaPanel from "@/components/MetaPanel";
 import { useRosterStore } from "@/lib/store";
-import type { Realm, EnlightenSlot, CharacterAssignment, UserRoster } from "@/lib/types";
+import type {
+  Realm,
+  EnlightenSlot,
+  CharacterAssignment,
+  TeamRecommendation,
+  UserRoster,
+} from "@/lib/types";
 import type { GenerateResult } from "@/lib/generate";
 import { RealmSigil, REALMS, REALM_RANK, RARITY_RANK } from "./realm";
 import DetailModal, { type DetailTarget } from "./DetailModal";
@@ -22,12 +28,13 @@ import {
   signatureWheelIds,
 } from "@/lib/catalog-client";
 import { KeywordText } from "@/lib/template";
-import TeamFormation from "./TeamFormation";
 import Hint from "./Hint";
 import CurrencyInventory from "./CurrencyInventory";
 import type { AcquisitionItem } from "@/lib/acquisition";
 import QuickStart from "./QuickStart";
 import AppShell from "./AppShell";
+import TeamTabs, { REALM_ORDER, type TeamTab } from "./TeamTabs";
+import TeamNotes, { TeamWarnings } from "./TeamNotes";
 import { parseSkeydbCollection, applySkeydbCollection } from "@/lib/skeydb-import";
 
 const ROLE_LABEL: Record<string, string> = {
@@ -418,6 +425,18 @@ function GearTile({
    Main
 --------------------------------------------------------------------------- */
 
+/** One generated team laid out as a board, with whatever was changed on it by hand. */
+interface TeamBoard {
+  /** The team Generate gave for this tab. */
+  team: TeamRecommendation;
+  slots: (string | null)[];
+  plans: Record<string, SlotPlan>;
+  posseId?: string;
+  pinned: boolean[];
+  /** Raw score of what is on the board now. */
+  score?: number;
+}
+
 type Tab = "awakeners" | "wheels" | "covenants" | "posses";
 type AwakenerSort = "realm" | "name" | "rarity" | "owned";
 type WheelSort = "rarity" | "realm" | "name";
@@ -510,8 +529,12 @@ export default function RosterBuilder({
   const [posseId, setPosseId] = useState<string | undefined>(undefined);
   // Slots the player placed by hand — preserved when Generate fills the board.
   const [pinned, setPinned] = useState<boolean[]>([false, false, false, false]);
-  // Bumped every successful generation so the per-team boards remount with fresh state.
-  const [genId, setGenId] = useState(0);
+  // Every team the last single-team Generate gave, each as a whole board. The
+  // board on screen is the active one; `slots`, `plans`, `posseId` and `pinned`
+  // above hold it while it is open, and it is written back here when another
+  // tab is picked.
+  const [teamBoards, setTeamBoards] = useState<TeamBoard[]>([]);
+  const [activeTeam, setActiveTeam] = useState(0);
   // Top-level view: inventory customization vs team generation.
   const [view, setView] = useState<"inventory" | "teams" | "meta">("teams");
 
@@ -800,7 +823,6 @@ export default function RosterBuilder({
       } else {
         const gen = json as GenerateResult;
         setResult(gen);
-        setGenId((g) => g + 1);
         setError(null);
         // Remember what was shown so the next press rotates to fresh teams.
         // The engine signals a wrap-around with a "starting the rotation over"
@@ -898,9 +920,9 @@ export default function RosterBuilder({
     setSlots(next);
   }
 
-  function applyTeamToFormation(gen: GenerateResult) {
-    const top = gen.teams?.[0];
-    if (!top) return;
+  // Lay one generated team out as a board. Every team is built around the same
+  // pins, so each board keeps them in the slots the player put them in.
+  function boardFromTeam(top: TeamRecommendation): TeamBoard {
     const nextPlans: Record<string, SlotPlan> = { ...plans };
     // Keep whatever the player pinned.
     const result: (string | null)[] = slots.map((id, i) => (pinned[i] ? id : null));
@@ -923,10 +945,84 @@ export default function RosterBuilder({
     for (const c of top.composition) {
       if (taken.has(c.awakenerId)) nextPlans[c.awakenerId] = planFromAssignment(c);
     }
-    setSlots(result);
-    setPlans(nextPlans);
-    setPosseId(top.posseRecommendations?.[0]?.posseId);
+    return {
+      team: top,
+      slots: result,
+      plans: nextPlans,
+      posseId: top.posseRecommendations?.[0]?.posseId,
+      pinned: result.map((id, i) => !!id && pinned[i]),
+      score: top.score,
+    };
   }
+
+  // Put a board on screen.
+  function openBoard(b: TeamBoard) {
+    setSlots(b.slots);
+    setPlans(b.plans);
+    setPosseId(b.posseId);
+    setPinned(b.pinned);
+  }
+
+  // Each generated team becomes its own tab, and the first one opens.
+  function applyTeamToFormation(gen: GenerateResult) {
+    const boards = (gen.teams ?? []).map(boardFromTeam);
+    if (!boards.length) return;
+    setTeamBoards(boards);
+    setActiveTeam(0);
+    openBoard(boards[0]);
+  }
+
+  // Pick another tab. The board being left is kept as it stands, hand edits
+  // included, so coming back to it loses nothing.
+  function pickTeam(i: number) {
+    if (i === activeTeam || !teamBoards[i]) return;
+    setTeamBoards((prev) =>
+      prev.map((b, bi) => (bi === activeTeam ? { ...b, slots, plans, posseId, pinned } : b))
+    );
+    setActiveTeam(i);
+    openBoard(teamBoards[i]);
+  }
+
+  // How a board compares with the team Generate gave for its tab.
+  function boardChange(b: Pick<TeamBoard, "team" | "slots" | "plans" | "posseId">) {
+    const ids = b.slots.filter((x): x is string => !!x);
+    const members = b.team.composition;
+    const sameMembers =
+      ids.length === members.length && members.every((c) => ids.includes(c.awakenerId));
+    if (!sameMembers) return "members" as const;
+    const sameGear =
+      b.posseId === b.team.posseRecommendations?.[0]?.posseId &&
+      members.every((c) => {
+        const want = planFromAssignment(c);
+        const have = b.plans[c.awakenerId];
+        return (
+          (have?.covenantId ?? "") === (want.covenantId ?? "") &&
+          (have?.wheelIds ?? []).join("|") === (want.wheelIds ?? []).join("|")
+        );
+      });
+    return sameGear ? ("same" as const) : ("gear" as const);
+  }
+
+  const teamTabs: TeamTab[] = teamBoards.map((b, i) => {
+    const shown = i === activeTeam ? { ...b, slots, plans, posseId } : b;
+    const onBoard = shown.slots
+      .map((id) => catalog.awakeners.find((a) => a.id === id))
+      .filter((a): a is Catalog["awakeners"][number] => !!a);
+    return {
+      realms: REALM_ORDER.filter((r) => onBoard.some((a) => a.realm === r)),
+      score: onBoard.length ? b.score : undefined,
+      edited: boardChange(shown) !== "same",
+      names: onBoard.map((a) => a.name),
+    };
+  });
+  const showTabs = mode === "single" && teamBoards.length > 1;
+  // The generated team on the open board, while its four are still the ones on it.
+  const openTeam =
+    mode === "single" &&
+    teamBoards[activeTeam] &&
+    boardChange({ ...teamBoards[activeTeam], slots, plans, posseId }) !== "members"
+      ? teamBoards[activeTeam].team
+      : null;
 
   // Fill the five D-Tide boards from a generated lineup. Each team's rank is
   // its board number (pinned boards keep their position even when another
@@ -1116,8 +1212,19 @@ export default function RosterBuilder({
       {/* Lineup — single working board, or five D-Tide boards */}
       {mode === "single" ? (
         <section className="mb-6">
+          {showTabs && <TeamTabs tabs={teamTabs} active={activeTeam} onPick={pickTeam} />}
           <FormationBoard
-            title="Your Lineup"
+            // A fresh board per tab, so nothing left open on one team (a picker,
+            // an export code, a score) carries over to the next.
+            key={activeTeam}
+            title={showTabs ? `Team ${activeTeam + 1}` : "Your Lineup"}
+            onScore={(score) =>
+              setTeamBoards((prev) =>
+                prev[activeTeam] && prev[activeTeam].score !== score
+                  ? prev.map((b, bi) => (bi === activeTeam ? { ...b, score } : b))
+                  : prev
+              )
+            }
             awakeners={catalog.awakeners}
             slots={slots}
             plans={plans}
@@ -1159,6 +1266,15 @@ export default function RosterBuilder({
               Place characters on the board to pin them. Generate keeps them and fills the
               empty slots.
             </p>
+          )}
+          {openTeam && (
+            <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--panel)]/40 p-3 sm:p-4">
+              {openTeam.realmNote && (
+                <p className="mb-2 text-xs text-[var(--realm-caro)]">{openTeam.realmNote}</p>
+              )}
+              <TeamNotes team={openTeam} />
+              <TeamWarnings team={openTeam} />
+            </div>
           )}
         </section>
       ) : (
@@ -1226,24 +1342,6 @@ export default function RosterBuilder({
                     <li key={i}>• {w}</li>
                   ))}
                 </ul>
-              )}
-              {result.teams.length > 1 && mode === "single" && (
-                <div className="space-y-5">
-                  <h2 className="font-title text-xs uppercase tracking-wider text-[var(--text-dim)]">
-                    Alternate Teams
-                  </h2>
-                  {result.teams.slice(1).map((t) => (
-                    <TeamFormation
-                      key={`${genId}-${t.rank}`}
-                      team={t}
-                      awakeners={catalog.awakeners}
-                      planFor={planFromAssignment}
-                      wheelMeta={wheelMeta}
-                      covenantMeta={covenantMeta}
-                      posseMeta={posseMeta}
-                    />
-                  ))}
-                </div>
               )}
             </>
           )}

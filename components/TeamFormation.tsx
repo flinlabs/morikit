@@ -4,7 +4,8 @@
    app. Extracted from RosterBuilder so the Meta tab can render curated and
    projected comps in exactly the same shape as generated ones (portraits, gear,
    posse, archetype chips, and the "How this team works" breakdown) rather than
-   inventing a second, thinner format for the same thing. */
+   inventing a second, thinner format for the same thing. The words themselves
+   live in TeamNotes, which the board on Build shows too. */
 
 import { useMemo, useState } from "react";
 import type { CharacterAssignment, TeamRecommendation } from "@/lib/types";
@@ -13,8 +14,8 @@ import FormationBoard, {
   type SlotPlan,
   type PosseInfo,
 } from "./FormationBoard";
-import { KeywordText } from "@/lib/template";
 import TeamScore from "./TeamScore";
+import TeamNotes, { TeamWarnings } from "./TeamNotes";
 
 export default function TeamFormation({
   team,
@@ -63,63 +64,7 @@ export default function TeamFormation({
           </span>
         )}
       </div>
-      <p className="font-display mb-2 text-[15px] leading-snug text-[var(--text)]">
-        {team.compositionNote}
-      </p>
-
-      {team.analysis && team.analysis.archetypes.length > 0 && (
-        <div className="mb-2 flex flex-wrap gap-1.5">
-          {team.analysis.archetypes.map((label) => (
-            <span
-              key={label}
-              className="rounded-full border border-[var(--gold)]/30 bg-[var(--gold)]/10 px-2 py-0.5 text-[11px] font-medium text-[var(--gold-bright)]"
-            >
-              {label}
-            </span>
-          ))}
-        </div>
-      )}
-
-      {team.analysis &&
-        (team.analysis.chain.length > 0 || team.analysis.contributions.length > 0) && (
-          <details className="mb-3">
-            <summary className="cursor-pointer select-none text-[12.5px] text-[var(--text-dim)] transition hover:text-[var(--text-muted)]">
-              How this team works
-            </summary>
-            <div className="mt-2 space-y-2">
-              {team.analysis.chain.length > 0 && (
-                <ul className="space-y-1 text-[13px] leading-snug text-[var(--text-muted)]">
-                  {team.analysis.chain.map((line, i) => (
-                    <li key={i} className="flex gap-1.5">
-                      <span className="shrink-0 text-[var(--gold)]/60">→</span>
-                      <span>
-                        <KeywordText text={line} />
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {team.analysis.contributions.length > 0 && (
-                <div className="space-y-1 border-t border-[var(--border)] pt-2">
-                  {team.analysis.contributions.map((c) => (
-                    <div
-                      key={c.awakenerId}
-                      className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[12.5px] leading-snug"
-                    >
-                      <span className="shrink-0 font-semibold text-[var(--text)]">{c.name}</span>
-                      <span className="shrink-0 rounded bg-[var(--panel-2)] px-1.5 text-[11px] text-[var(--text-dim)]">
-                        {c.roleLabel}
-                      </span>
-                      <span className="text-[var(--text-muted)]">
-                        <KeywordText text={c.text} />
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </details>
-        )}
+      <TeamNotes team={team} />
 
       <FormationBoard
         awakeners={awakeners}
@@ -132,13 +77,7 @@ export default function TeamFormation({
         posseMeta={posseMeta}
       />
 
-      {team.investmentWarnings.length > 0 && (
-        <ul className="mt-2.5 space-y-0.5 text-[12.5px] text-[var(--realm-chaos)]">
-          {team.investmentWarnings.map((w, i) => (
-            <li key={i}>• {w}</li>
-          ))}
-        </ul>
-      )}
+      <TeamWarnings team={team} />
     </div>
   );
 }
