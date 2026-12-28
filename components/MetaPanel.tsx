@@ -16,6 +16,7 @@ import { REALM_COLOR } from "./realm";
 import TeamFormation from "./TeamFormation";
 import PlanPulls from "./PlanPulls";
 import PlanStops from "./PlanStops";
+import PlanWheels from "./PlanWheels";
 import type { Catalog } from "./RosterBuilder";
 import type { SlotPlan, PosseInfo } from "./FormationBoard";
 import type { CharacterAssignment } from "@/lib/types";
@@ -28,70 +29,6 @@ const SECTIONS: [Section, string][] = [
   ["wheels", "Wheels to chase"],
   ["lineups", "Meta lineups"],
 ];
-
-/* Square portrait chip — the same art the roster grid uses, at list scale. */
-function Portrait({
-  id,
-  name,
-  size = 44,
-  dim = false,
-  onClick,
-}: {
-  id: string;
-  name: string;
-  size?: number;
-  dim?: boolean;
-  onClick?: () => void;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      title={name}
-      disabled={!onClick}
-      className="relative shrink-0 overflow-hidden rounded border border-[var(--border)] transition hover:border-[var(--gold)] disabled:cursor-default"
-      style={{ width: size, height: size }}
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={`/assets/portraits/${id}.webp`}
-        alt={name}
-        loading="lazy"
-        className={`h-full w-full object-cover object-top ${dim ? "opacity-40 grayscale" : ""}`}
-        onError={(e) => {
-          (e.currentTarget as HTMLImageElement).style.visibility = "hidden";
-        }}
-      />
-    </button>
-  );
-}
-
-function GearIcon({ id, name }: { id: string; name: string }) {
-  return (
-    <span
-      title={name}
-      className="inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded border border-[var(--border)]"
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={`/assets/wheels/${id}.webp`}
-        alt={name}
-        loading="lazy"
-        className="h-full w-full object-cover"
-        onError={(e) => {
-          (e.currentTarget as HTMLImageElement).style.visibility = "hidden";
-        }}
-      />
-    </span>
-  );
-}
-
-function Card({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-2)]/60 p-3">
-      {children}
-    </div>
-  );
-}
 
 function Chip({ children, tone = "dim" }: { children: React.ReactNode; tone?: "dim" | "gold" }) {
   return (
@@ -114,6 +51,7 @@ export default function MetaPanel({
   covenantMeta,
   posseMeta,
   onOpenDetail,
+  onOpenWheel,
 }: {
   catalog: Catalog;
   planFor: (c: CharacterAssignment) => SlotPlan;
@@ -121,6 +59,7 @@ export default function MetaPanel({
   covenantMeta?: Record<string, { name: string }>;
   posseMeta?: Record<string, PosseInfo>;
   onOpenDetail?: (awakenerId: string) => void;
+  onOpenWheel?: (wheelId: string) => void;
 }) {
   const roster = useRosterStore((s) => s.roster);
   const [section, setSection] = useState<Section>("pulls");
@@ -206,41 +145,7 @@ export default function MetaPanel({
       )}
 
       {section === "wheels" && (
-        <div className="space-y-2">
-          {advice.wheelTargets.map((w) => (
-            <Card key={w.wheelId}>
-              <div className="flex gap-3">
-                <GearIcon id={w.wheelId} name={w.name} />
-                <div className="min-w-0 flex-1">
-                  <div className="mb-1 flex flex-wrap items-center gap-2">
-                    <span className="font-title text-sm text-[var(--text)]">{w.name}</span>
-                    <Chip tone="gold">{w.rarity}</Chip>
-                    {w.recommendedStarFloor !== undefined && (
-                      <Chip>Wants E{w.recommendedStarFloor}+</Chip>
-                    )}
-                    <span className="ml-auto flex items-center gap-1">
-                      {w.wantedBy.map((u) => (
-                        <Portrait
-                          key={u.id}
-                          id={u.id}
-                          name={u.name}
-                          size={28}
-                          onClick={() => onOpenDetail?.(u.id)}
-                        />
-                      ))}
-                    </span>
-                  </div>
-                  <p className="text-xs text-[var(--text-muted)]">{w.reason}</p>
-                </div>
-              </div>
-            </Card>
-          ))}
-          {advice.wheelTargets.length === 0 && (
-            <p className="text-sm text-[var(--text-dim)]">
-              You own every best-in-slot wheel for your fielded characters.
-            </p>
-          )}
-        </div>
+        <PlanWheels advice={advice} onOpenWheel={onOpenWheel} onOpenAwakener={onOpenDetail} />
       )}
 
       {section === "lineups" && (

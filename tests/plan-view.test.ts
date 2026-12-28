@@ -1,13 +1,20 @@
 import { describe, it, expect } from 'vitest'
 import * as db from '@/lib/db'
-import { buildMetaAdvice, type BreakpointAdvice, type PullTarget } from '@/lib/pull-advice'
+import {
+  buildMetaAdvice,
+  type BreakpointAdvice,
+  type PullTarget,
+  type WheelTarget,
+} from '@/lib/pull-advice'
 import {
   copyCount,
   nameList,
   pullRow,
   roleGapText,
+  starCount,
   stopGroups,
   stopRow,
+  wheelRow,
 } from '@/lib/plan-view'
 import { MENU_REALMS } from '@/lib/awakener-menu'
 import { randomRoster } from './helpers'
@@ -347,5 +354,111 @@ describe('where to stop, built from real advice', () => {
       expect(r.track.filter((c) => c.current).length).toBe(r.owned ? 1 : 0)
       expect(r.status.length).toBeGreaterThan(0)
     }
+  })
+})
+
+/* ---------------------------------------------------------------------------
+   Plan: "Wheels to chase".
+--------------------------------------------------------------------------- */
+
+const wheel = (over: Partial<WheelTarget>): WheelTarget => ({
+  wheelId: 'wheel-x',
+  name: 'Bloody Feast',
+  rarity: 'SSR',
+  owned: false,
+  starLevel: 0,
+  wantedBy: [{ id: 'a', name: 'Karen' }],
+  teamsAffected: 1,
+  reason: '',
+  ...over,
+})
+
+describe('a wheel to chase', () => {
+  it('counts stars in words', () => {
+    expect(starCount(0)).toBe('0 stars')
+    expect(starCount(1)).toBe('1 star')
+    expect(starCount(3)).toBe('3 stars')
+  })
+
+  it('says to get a wheel that is not owned, who it is for and how to get it', () => {
+    const row = wheelRow(
+      wheel({
+        wantedBy: [
+          { id: 'a', name: 'Karen' },
+          { id: 'b', name: 'Doll' },
+          { id: 'c', name: 'Tawil' },
+        ],
+        route: 'Obtainable with Wheel Selector',
+      })
+    )
+    expect(row.status).toBe('Not owned')
+    expect(row.action).toBe('Get this wheel.')
+    expect(row.reason).toBe('Best in slot for Karen, Doll and Tawil.')
+    expect(row.route).toBe('Obtainable with Wheel Selector.')
+    expect(row.floor).toBe('')
+  })
+
+  it('names the stars a wheel works best from when that is recorded', () => {
+    expect(wheelRow(wheel({ recommendedStarFloor: 2 })).floor).toBe('Works best from 2 stars.')
+    expect(wheelRow(wheel({ recommendedStarFloor: 0 })).floor).toBe('')
+  })
+
+  it('says to raise an owned wheel that sits below those stars, with no route', () => {
+    const row = wheelRow(
+      wheel({ owned: true, starLevel: 1, recommendedStarFloor: 2, route: 'Obtainable with X' })
+    )
+    expect(row.status).toBe('Owned at 1 star')
+    expect(row.action).toBe('Raise to 2 stars.')
+    expect(row.floor).toBe('')
+    expect(row.route).toBe('')
+  })
+
+  it('writes the rarity the way the Roster does', () => {
+    expect(wheelRow(wheel({ rarity: 'MYTHIC' })).rarity).toBe('Mythic')
+    expect(wheelRow(wheel({ rarity: 'SR' })).rarity).toBe('SR')
+  })
+})
+
+describe('wheels to chase, built from real advice', () => {
+  const advise = (roster: ReturnType<typeof randomRoster>) =>
+    buildMetaAdvice(
+      db.getAwakeners(),
+      db.getWheels(),
+      db.getBisData(),
+      db.getMetaTeams().teams,
+      roster,
+      db.getWheelStarFloors(),
+      db.getPosses(),
+      db.getAcquisitionCatalog()
+    ).wheelTargets
+
+  it('words every row plainly, for wheels the roster lacks or holds below their stars', () => {
+    for (const seed of [3, 9, 21]) {
+      const roster = randomRoster(seed)
+      const targets = advise(roster)
+      expect(targets.length).toBeGreaterThan(0)
+      for (const t of targets) {
+        const row = wheelRow(t)
+        const held = roster.wheels[t.wheelId]
+        expect(row.owned).toBe(!!held?.owned)
+        if (row.owned) expect(held.starLevel ?? 0).toBeLessThan(t.recommendedStarFloor ?? 0)
+        expect(row.wantedBy.length).toBeGreaterThan(0)
+        const text = `${row.status} ${row.action} ${row.reason} ${row.floor} ${row.route}`
+        expect(text).not.toMatch(/\bE[0-3]\b|\btier\b|\bcommunity\b|—|–|undefined/i)
+      }
+    }
+  })
+
+  it('gives a route only to SSR wheels that are not owned', () => {
+    const roster = randomRoster(9)
+    for (const id of Object.keys(roster.wheels)) roster.wheels[id] = { ...roster.wheels[id], owned: false }
+    const targets = advise(roster)
+    expect(targets.some((t) => t.route)).toBe(true)
+    for (const t of targets) {
+      expect(wheelRow(t).route).toMatch(/^(Obtainable with |You hold \d+× ).+\.$|^$/)
+      if (t.rarity !== 'SSR') expect(t.route).toBeUndefined()
+    }
+    const full = advise(randomRoster(9)).filter((t) => t.owned)
+    for (const t of full) expect(t.route).toBeUndefined()
   })
 })

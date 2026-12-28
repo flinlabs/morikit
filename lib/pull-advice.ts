@@ -31,6 +31,7 @@ import {
 } from './filter'
 import {
   itemsForAwakener,
+  itemsForWheel,
   routeSummary,
   type AcquisitionCatalog,
   type AcquisitionItem,
@@ -612,6 +613,8 @@ export interface WheelTarget {
   /** How many of the player's strongest fieldable teams contain a wanted-by unit. */
   teamsAffected: number
   reason: string
+  /** How an SSR wheel the player does not own can be got, when the catalogue knows. */
+  route?: string
 }
 
 /**
@@ -626,7 +629,8 @@ export function buildWheelTargets(
   bis: Record<string, BisEntry>,
   roster: UserRoster,
   starFloors: Record<string, { starFloor: number; note?: string }> = {},
-  limit = 16
+  limit = 16,
+  catalog?: AcquisitionCatalog
 ): WheelTarget[] {
   const pool = fieldablePool(awakeners, roster)
 
@@ -684,6 +688,11 @@ export function buildWheelTargets(
           wantedBy: [{ id: awakenerId, name: awakener.name }],
           teamsAffected: 1,
           reason: '',
+          // Only SSR wheels: the selectors are not confirmed to offer any other rarity.
+          route:
+            catalog && !entry.owned && wheel.rarity === 'SSR'
+              ? routeSummary(itemsForWheel(wheel, catalog, roster, awakeners), roster) ?? undefined
+              : undefined,
         })
       }
     }
@@ -871,7 +880,7 @@ export function buildMetaAdvice(
   return {
     breakpoints: buildBreakpointAdvice(awakeners, roster),
     pullTargets: buildPullTargets(awakeners, roster, 12, catalog),
-    wheelTargets: buildWheelTargets(awakeners, wheels, bis, roster, starFloors),
+    wheelTargets: buildWheelTargets(awakeners, wheels, bis, roster, starFloors, 16, catalog),
     metaLineups: buildMetaLineupStatus(metaTeams, awakeners, roster, posses, wheels),
     roleGaps: findRoleGaps(awakeners, roster),
   }

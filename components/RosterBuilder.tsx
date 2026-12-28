@@ -1267,6 +1267,11 @@ export default function RosterBuilder({
               isLemurian: a.isLemurian,
             });
           }}
+          onOpenWheel={(id) => {
+            const w = catalog.wheels.find((x) => x.id === id);
+            if (!w) return;
+            setDetail({ kind: "wheel", id: w.id, name: w.name, realm: w.realm, rarity: w.rarity });
+          }}
         />
       )}
 

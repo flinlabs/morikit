@@ -2,9 +2,10 @@
    Pure functions, so the wording can be tested without a browser. */
 
 import type { EnlightenSlot } from './types'
-import type { BreakpointAdvice, PullTarget } from './pull-advice'
+import type { BreakpointAdvice, PullTarget, WheelTarget } from './pull-advice'
 import { ENLIGHTEN_MILESTONES, copiesForSlot, toTotal } from './enlighten'
 import { MENU_REALMS } from './awakener-menu'
+import { WHEEL_RARITY_NAME, type WheelRarityKey } from './roster-view'
 import { enlightenText } from './team-card'
 import { gainText } from './score-scale'
 
@@ -229,4 +230,46 @@ export function stopGroups<T extends { name: string; realm: string; owned: boole
   return (MENU_REALMS as readonly string[])
     .map((realm) => ({ realm, rows: shown.filter((r) => r.realm === realm) }))
     .filter((g) => g.rows.length > 0)
+}
+
+/* ---- Wheels to chase ----------------------------------------------------- */
+
+export interface WheelRow {
+  id: string
+  name: string
+  /** "Mythic", "SSR", "SR" and so on. */
+  rarity: string
+  owned: boolean
+  /** "Not owned" or "Owned at 1 star". */
+  status: string
+  /** What to do, in one short sentence. */
+  action: string
+  /** Who it is best in slot for. */
+  reason: string
+  /** The stars it works best from, for a wheel still to get. Empty when no floor is recorded. */
+  floor: string
+  /** How to get it, for a wheel not owned. Empty when the catalogue does not say. */
+  route: string
+  /** The Awakeners in the player's teams who want it. */
+  wantedBy: { id: string; name: string }[]
+}
+
+/** "1 star", "2 stars". */
+export const starCount = (n: number) => `${n} ${n === 1 ? 'star' : 'stars'}`
+
+/** One row of "Wheels to chase". */
+export function wheelRow(t: WheelTarget): WheelRow {
+  const floor = t.recommendedStarFloor ?? 0
+  return {
+    id: t.wheelId,
+    name: t.name,
+    rarity: WHEEL_RARITY_NAME[t.rarity as WheelRarityKey] ?? t.rarity,
+    owned: t.owned,
+    status: t.owned ? `Owned at ${starCount(t.starLevel)}` : 'Not owned',
+    action: t.owned ? `Raise to ${starCount(floor)}.` : 'Get this wheel.',
+    reason: `Best in slot for ${nameList(t.wantedBy.map((w) => w.name))}.`,
+    floor: !t.owned && floor > 0 ? `Works best from ${starCount(floor)}.` : '',
+    route: !t.owned && t.route ? `${t.route}.` : '',
+    wantedBy: t.wantedBy,
+  }
 }
