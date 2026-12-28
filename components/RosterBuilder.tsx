@@ -665,6 +665,13 @@ export default function RosterBuilder({
     Array.from({ length: 5 }, () => [false, false, false, false])
   );
 
+  // Which of the five is on the board, and what each scored. Only the open
+  // board is drawn, so the others keep the score they had when last worked out.
+  const [dtideOpen, setDtideOpen] = useState(0);
+  const [dtideScores, setDtideScores] = useState<(number | undefined)[]>(() =>
+    Array(5).fill(undefined)
+  );
+
   // Skip curated meta comps so regenerating surfaces engine-built variety.
   const [offMeta, setOffMeta] = useState(false);
   // Compositions already shown this session; Generate rotates past them so
@@ -1051,6 +1058,7 @@ export default function RosterBuilder({
     );
     const nextPlans: Record<string, SlotPlan> = { ...dtidePlans };
     const posses: (string | undefined)[] = Array(5).fill(undefined);
+    const scores: (number | undefined)[] = Array(5).fill(undefined);
     gen.teams.slice(0, 5).forEach((t) => {
       const ti = Math.min(Math.max((t.rank ?? 1) - 1, 0), 4);
       const kept = new Set(next[ti].filter((x): x is string => !!x));
@@ -1069,7 +1077,14 @@ export default function RosterBuilder({
         if (kept.has(c.awakenerId)) nextPlans[c.awakenerId] = planFromAssignment(c);
       }
       posses[ti] = t.posseRecommendations?.[0]?.posseId;
+      scores[ti] = t.score;
     });
+    // A board Generate could not fill keeps its pins, and its score if nothing on it moved.
+    next.forEach((b, ti) => {
+      if (scores[ti] === undefined && b.every((id, si) => id === dtideSlots[ti][si]))
+        scores[ti] = dtideScores[ti];
+    });
+    setDtideScores(scores);
     setDtideSlots(next);
     setDtidePlans(nextPlans);
     setDtidePosses(posses);
@@ -1090,6 +1105,18 @@ export default function RosterBuilder({
       ),
     [dtideSlots]
   );
+
+  const dtideTabs: TeamTab[] = dtideSlots.map((s, ti) => {
+    const onBoard = s.map((id) => catalog.awakeners.find((a) => a.id === id));
+    const there = onBoard.filter((a): a is Catalog["awakeners"][number] => !!a);
+    return {
+      realms: REALM_ORDER.filter((r) => there.some((a) => a.realm === r)),
+      score: there.length ? dtideScores[ti] : undefined,
+      edited: false,
+      names: there.map((a) => a.name),
+      pinned: onBoard.flatMap((a, si) => (a && dtidePinned[ti][si] ? [a.name] : [])),
+    };
+  });
 
   function handleDtideSlotsChange(ti: number, nextSlots: (string | null)[]) {
     setDtidePinned((prev) =>
@@ -1306,52 +1333,62 @@ export default function RosterBuilder({
           )}
         </section>
       ) : (
-        <section className="mb-6 space-y-4">
-          <p className="text-[12.5px] text-[var(--text-dim)]">
-            D-Tide uses five teams with no shared units or wheels. Place characters on a board
-            to pin them to that team. Generate keeps them and fills the rest.
+        <section className="mb-6">
+          <TeamTabs
+            label="D-Tide teams"
+            tabs={dtideTabs}
+            active={dtideOpen}
+            onPick={setDtideOpen}
+          />
+          <p className="-mt-1 mb-3 text-[13px] text-[var(--text-muted)]">
+            The five teams share no Awakener, no wheel and no posse.
           </p>
-          {dtideSlots.map((s, i) => (
-            <FormationBoard
-              key={i}
-              title={`Team ${i + 1}`}
-              awakeners={catalog.awakeners}
-              slots={s}
-              plans={dtidePlans}
-              posseId={dtidePosses[i]}
-              onChangeSlots={(n) => handleDtideSlotsChange(i, n)}
-              takenElsewhere={dtideOthers[i]}
-              gear={gearOptions}
-              onChangeSlotGear={(si, patch) => {
-                const id = dtideSlots[i][si];
-                if (!id) return;
-                setDtidePlans((p) => ({ ...p, [id]: { ...p[id], ...patch } }));
-              }}
-              onChangePosse={(id) =>
-                setDtidePosses((prev) => prev.map((x, xi) => (xi === i ? id : x)))
-              }
-              pinnedSlots={dtidePinned[i]}
-              onTogglePin={(si) =>
-                setDtidePinned((prev) =>
-                  prev.map((board, bi) =>
-                    bi === i ? board.map((p, pi) => (pi === si ? !p : p)) : board
-                  )
+          <FormationBoard
+            // A fresh board per tab, as on the single team.
+            key={dtideOpen}
+            howOpen
+            onScore={(score) =>
+              setDtideScores((prev) =>
+                prev[dtideOpen] === score ? prev : prev.map((x, xi) => (xi === dtideOpen ? score : x))
+              )
+            }
+            title={`Team ${dtideOpen + 1}`}
+            awakeners={catalog.awakeners}
+            slots={dtideSlots[dtideOpen]}
+            plans={dtidePlans}
+            posseId={dtidePosses[dtideOpen]}
+            onChangeSlots={(n) => handleDtideSlotsChange(dtideOpen, n)}
+            takenElsewhere={dtideOthers[dtideOpen]}
+            gear={gearOptions}
+            onChangeSlotGear={(si, patch) => {
+              const id = dtideSlots[dtideOpen][si];
+              if (!id) return;
+              setDtidePlans((p) => ({ ...p, [id]: { ...p[id], ...patch } }));
+            }}
+            onChangePosse={(id) =>
+              setDtidePosses((prev) => prev.map((x, xi) => (xi === dtideOpen ? id : x)))
+            }
+            pinnedSlots={dtidePinned[dtideOpen]}
+            onTogglePin={(si) =>
+              setDtidePinned((prev) =>
+                prev.map((board, bi) =>
+                  bi === dtideOpen ? board.map((p, pi) => (pi === si ? !p : p)) : board
                 )
-              }
-              wheelMeta={wheelMeta}
-              covenantMeta={covenantMeta}
-              posseMeta={posseMeta}
-              onClearAll={() => {
-                setDtideSlots((prev) =>
-                  prev.map((x, xi) => (xi === i ? [null, null, null, null] : x))
-                );
-                setDtidePinned((prev) =>
-                  prev.map((x, xi) => (xi === i ? [false, false, false, false] : x))
-                );
-                setDtidePosses((prev) => prev.map((x, xi) => (xi === i ? undefined : x)));
-              }}
-            />
-          ))}
+              )
+            }
+            wheelMeta={wheelMeta}
+            covenantMeta={covenantMeta}
+            posseMeta={posseMeta}
+            onClearAll={() => {
+              setDtideSlots((prev) =>
+                prev.map((x, xi) => (xi === dtideOpen ? [null, null, null, null] : x))
+              );
+              setDtidePinned((prev) =>
+                prev.map((x, xi) => (xi === dtideOpen ? [false, false, false, false] : x))
+              );
+              setDtidePosses((prev) => prev.map((x, xi) => (xi === dtideOpen ? undefined : x)));
+            }}
+          />
         </section>
       )}
 
