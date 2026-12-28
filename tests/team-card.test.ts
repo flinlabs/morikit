@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { awakenerIdByName } from './helpers'
-import { covenantWants, covenantRoleFor, enlightenText, nextStep } from '../lib/team-card'
+import {
+  covenantPlan,
+  covenantWants,
+  covenantRoleFor,
+  enlightenText,
+  nextStep,
+} from '../lib/team-card'
+import { getAwakeners } from '../lib/db'
 
 describe('enlightenText', () => {
   it('names the six named levels', () => {
@@ -77,5 +84,29 @@ describe('covenantWants', () => {
   })
   it('shows nothing for an Awakener with no data', () => {
     expect(covenantWants('awakener-9999', 'main_dps', 'E0', false)).toEqual([])
+  })
+})
+
+describe('covenantPlan', () => {
+  const clem = awakenerIdByName('Clementine')
+  it('gives the order in words, ties joined with "and"', () => {
+    const plan = covenantPlan(clem, 'main_dps', 'AA', false)!
+    expect(plan.build).toBe('dps')
+    expect(plan.orderText).toBe('Keyflare Regen, then Crit Rate and Crit DMG')
+  })
+  it('names a main attribute for each of the six pieces, for every Awakener', () => {
+    for (const id of Object.keys(getAwakeners())) {
+      for (const role of ['main_dps', 'keyflare_support']) {
+        const plan = covenantPlan(id, role, 'E3', false)
+        expect(plan, id).toBeDefined()
+        expect(plan!.pieces.map((p) => p.roman)).toEqual(['I', 'II', 'III', 'IV', 'V', 'VI'])
+        for (const p of plan!.pieces) expect(p.text.length, id).toBeGreaterThan(0)
+        // The card's short line is the first group of the full order.
+        expect(covenantWants(id, role, 'E3', false)).toEqual(plan!.tiers[0])
+      }
+    }
+  })
+  it('is undefined for an Awakener with no data', () => {
+    expect(covenantPlan('awakener-9999', 'main_dps', 'E0', false)).toBeUndefined()
   })
 })

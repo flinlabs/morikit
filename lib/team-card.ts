@@ -4,7 +4,13 @@
 
 import type { EnlightenSlot } from './types'
 import { ENLIGHTEN_MILESTONES, toTotal } from './enlighten'
-import { covenantEntry, covenantRoles, statTiers, type CovenantRole } from './covenant-goals'
+import {
+  covenantEntry,
+  covenantRoles,
+  slotGoals,
+  statTiers,
+  type CovenantRole,
+} from './covenant-goals'
 import { SUBSTAT_LABEL } from './substats'
 
 const SLOTS: EnlightenSlot[] = ['E0', 'E1', 'E2', 'E3', 'OE', 'AA']
@@ -42,6 +48,48 @@ export function covenantWants(
     pureChaos,
   })
   return (tiers[0] ?? []).map((k) => SUBSTAT_LABEL[k])
+}
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI']
+
+export interface CovenantPlan {
+  /** Which of the Awakener's builds this is. */
+  build: CovenantRole
+  /** Stats in the order to chase them. Stats in the same group are equally good. */
+  tiers: string[][]
+  /** "Keyflare Regen, then Crit Rate and Crit DMG" */
+  orderText: string
+  /** Main attribute to look for on each of the six pieces. */
+  pieces: { roman: string; text: string; filler: boolean }[]
+}
+
+/**
+ * Everything the details view says about the stats a member's covenant wants:
+ * the build, the order, and the main attribute for each piece. Undefined when
+ * there is no data for the Awakener.
+ */
+export function covenantPlan(
+  awakenerId: string,
+  teamRole: string | undefined,
+  slot: EnlightenSlot,
+  pureChaos: boolean
+): CovenantPlan | undefined {
+  if (!covenantEntry(awakenerId)) return undefined
+  const build = covenantRoleFor(awakenerId, teamRole)
+  const ctx = { enlighten: rank(slot), pureChaos }
+  const tiers = statTiers(awakenerId, build, ctx).map((t) => t.map((k) => SUBSTAT_LABEL[k]))
+  return {
+    build,
+    tiers,
+    orderText: tiers.map((t) => t.join(' and ')).join(', then '),
+    pieces: slotGoals(awakenerId, build, ctx).map((g) => ({
+      roman: ROMAN[g.slot - 1],
+      text: g.filler
+        ? 'Any'
+        : [g.main, ...g.alternates].map((k) => SUBSTAT_LABEL[k]).join(' or '),
+      filler: g.filler,
+    })),
+  }
 }
 
 const SKILL_NAME: Record<string, string> = {

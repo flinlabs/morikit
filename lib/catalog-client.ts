@@ -137,3 +137,41 @@ export function covenantTooltip(id: string): string | undefined {
   if (t6 && t6 !== t3) parts.push(`6-Piece: ${t6}`);
   return parts.join("\n") || undefined;
 }
+
+/** What the details view says about a wheel, beyond its name. */
+export interface WheelFacts {
+  rarity: string;
+  realm?: string;
+  hasCombatEffect: boolean;
+  /** Effect text with its values still to fill in; they grow with stars. */
+  descriptionTemplate?: string;
+  descriptionArgs?: Record<string, unknown>;
+}
+
+export function wheelFacts(id: string): WheelFacts | undefined {
+  const w = WHEELS[id];
+  if (!w) return undefined;
+  return {
+    rarity: w.rarity,
+    realm: w.realm,
+    hasCombatEffect: !!w.hasCombatEffect,
+    descriptionTemplate: w.descriptionTemplate,
+    descriptionArgs: w.descriptionArgs,
+  };
+}
+
+/** A covenant set's two effects as plain text, and whether the set is Team Unique. */
+export function covenantSetEffects(
+  id: string
+): { three?: string; six?: string; teamUnique: boolean } | undefined {
+  const sets = COVENANTS[id]?.setEffects;
+  if (!sets?.length) return undefined;
+  const three = sets.find((s) => s.set === 3);
+  const six = sets.find((s) => s.set === 6);
+  return {
+    three: three ? plain(three.descriptionTemplate, three.descriptionArgs) || undefined : undefined,
+    six: six ? plain(six.descriptionTemplate, six.descriptionArgs) || undefined : undefined,
+    // Same test the generator uses when it keeps a set to one member per team.
+    teamUnique: sets.some((e) => /^\{?Team Unique\b/i.test(e.descriptionTemplate ?? "")),
+  };
+}

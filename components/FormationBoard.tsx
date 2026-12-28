@@ -6,9 +6,11 @@ import Hint from "./Hint";
 import TeamScore from "./TeamScore";
 import type { Realm, EnlightenSlot, ScoreComponent, ScoreReason } from "@/lib/types";
 import { RealmSigil, REALM_COLOR, REALM_RANK } from "./realm";
-import { wheelTooltip, covenantTooltip, posseEffectText } from "@/lib/catalog-client";
+import { wheelTooltip, covenantTooltip, posseEffectText, wheelFacts } from "@/lib/catalog-client";
 import { KeywordText } from "@/lib/template";
 import { covenantWants, enlightenText, nextStep } from "@/lib/team-card";
+import BoardDetail, { type BoardDetailWhat } from "./BoardDetail";
+import DetailModal, { type DetailTarget } from "./DetailModal";
 
 /* ---------------------------------------------------------------------------
    Formation board — the in-game Lineup screen, but editable.
@@ -299,6 +301,8 @@ interface AwkLite {
   enlightenBreakpoints?: EnlightenSlot[];
   keySkillSlots?: string[];
   keyTalents?: string[];
+  isDivineRealm?: boolean;
+  isLemurian?: boolean;
 }
 
 const REALM_NAME: Record<string, string> = {
@@ -452,6 +456,7 @@ function Slot({
   pinned,
   onTogglePin,
   pureChaos,
+  onOpen,
 }: {
   awk: AwkLite | null;
   plan?: SlotPlan;
@@ -467,6 +472,8 @@ function Slot({
   onTogglePin?: () => void;
   /** Every member of this team is Chaos, which changes what some covenants want. */
   pureChaos?: boolean;
+  /** Show the details of the member, a wheel or the covenant. */
+  onOpen: (what: BoardDetailWhat) => void;
 }) {
   const roster = useRosterStore((s) => s.roster);
 
@@ -525,6 +532,8 @@ function Slot({
   });
 
   const portrait = `/assets/portraits/${awk.id}.webp`;
+  const openMember = () => onOpen({ kind: "awakener" });
+  const openLabel = `${awk.name}${role ? `, ${role}` : ""}. Open details`;
   const realmSquare = (
     <span
       title={REALM_NAME[awk.realm] ?? awk.realm}
@@ -550,17 +559,25 @@ function Slot({
         pips={id ? <GearPips stars={stars} stack={stack} /> : undefined}
         label={
           id
-            ? `${editable ? "Change wheel" : "Wheel"} ${wi + 1} on ${awk.name}: ${[
+            ? `Wheel ${wi + 1} on ${awk.name}: ${[
                 name,
                 rarity,
                 `${stars} of 3 stars`,
                 stack > 0 ? `+${stack}` : "",
               ]
                 .filter(Boolean)
-                .join(", ")}`
+                .join(", ")}. Open details`
             : `Choose wheel ${wi + 1} for ${awk.name}`
         }
-        onClick={editable ? () => onEditWheel?.(wi) : undefined}
+        // A click shows what the wheel is. Changing it is a button in there.
+        // An empty slot has nothing to show, so it goes straight to the picker.
+        onClick={
+          id
+            ? () => onOpen({ kind: "wheel", wheelIndex: wi })
+            : editable
+              ? () => onEditWheel?.(wi)
+              : undefined
+        }
       />
     );
   });
@@ -582,12 +599,12 @@ function Slot({
       }
       label={
         covenantId
-          ? `${editable ? "Change covenant" : "Covenant"} on ${awk.name}: ${covenantName}${
-              plan?.covenantNote ? `. ${plan.covenantNote}` : ""
-            }`
+          ? `Covenant on ${awk.name}: ${covenantName}. Open details`
           : `Choose a covenant for ${awk.name}`
       }
-      onClick={editable ? onEditCovenant : undefined}
+      onClick={
+        covenantId ? () => onOpen({ kind: "covenant" }) : editable ? onEditCovenant : undefined
+      }
     />
   );
 
@@ -603,13 +620,20 @@ function Slot({
         <div className="grid flex-1 grid-cols-[46%_minmax(0,1fr)]">
           <div className="relative bg-[var(--bg-2)]">
             <div className="aspect-[3/5]" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={portrait}
-              alt=""
-              loading="lazy"
-              className="absolute inset-0 block h-full w-full object-cover object-top"
-            />
+            <button
+              type="button"
+              onClick={openMember}
+              aria-label={openLabel}
+              className="absolute inset-0 block overflow-hidden"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={portrait}
+                alt=""
+                loading="lazy"
+                className="block h-full w-full object-cover object-top"
+              />
+            </button>
             {onTogglePin && (
               <button
                 type="button"
@@ -635,8 +659,15 @@ function Slot({
           </div>
           <div className="flex min-w-0 flex-col px-3 pb-2 pt-2.5">
             <h4 className="font-title flex items-baseline text-[19px] leading-[1.2] text-[var(--text)] xl:text-[16px] 2xl:text-[19px]">
-              {realmSquare}
-              <span className="min-w-0 break-words">{awk.name}</span>
+              <button
+                type="button"
+                onClick={openMember}
+                aria-label={openLabel}
+                className="flex min-w-0 items-baseline text-left hover:underline"
+              >
+                {realmSquare}
+                <span className="min-w-0 break-words">{awk.name}</span>
+              </button>
             </h4>
             {role && <div className="mt-2 text-[15px] font-semibold leading-tight">{role}</div>}
             <div className="mt-1.5 text-[13px] text-[var(--text-muted)]" title={levels}>
@@ -665,13 +696,18 @@ function Slot({
       {/* Phones */}
       <article className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--panel)] sm:hidden">
         <div className="flex items-stretch">
-          <div className="flex min-w-0 flex-1 flex-col justify-center py-2 pl-3 pr-1.5">
-            <h4 className="flex items-center">
+          <button
+            type="button"
+            onClick={openMember}
+            aria-label={openLabel}
+            className="flex min-w-0 flex-1 flex-col justify-center py-2 pl-3 pr-1.5 text-left"
+          >
+            <span className="flex items-center">
               {realmSquare}
               <b className="font-title text-[18px] leading-[1.2] [overflow-wrap:anywhere]">
                 {awk.name}
               </b>
-            </h4>
+            </span>
             <span className="mt-0.5 text-[14px]">
               {role && <b className="font-semibold">{role}</b>}
               <span className="text-[var(--text-muted)]">
@@ -679,7 +715,7 @@ function Slot({
                 {standing}
               </span>
             </span>
-          </div>
+          </button>
           {onTogglePin && (
             <button
               type="button"
@@ -706,7 +742,12 @@ function Slot({
           </button>
         </div>
         <div className="grid grid-cols-4 gap-2 px-2.5">
-          <div className="flex min-w-0 flex-col self-start text-center">
+          <button
+            type="button"
+            onClick={openMember}
+            aria-label={openLabel}
+            className="flex min-w-0 flex-col self-start text-center"
+          >
             <span className="relative block aspect-[430/872] overflow-hidden rounded-md border border-[var(--border)] bg-[var(--bg-2)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -721,7 +762,7 @@ function Slot({
                 Skills {skills}
               </span>
             )}
-          </div>
+          </button>
           {tiles}
         </div>
         {wants && (
@@ -843,6 +884,10 @@ export default function FormationBoard({
   }, [filledIds, roster]);
   const editable = !!gear && !!onChangeSlotGear;
   const [picker, setPicker] = useState<PickerState | null>(null);
+  // What the details view is showing: something on one of the four cards.
+  const [opened, setOpened] = useState<{ slotIndex: number; what: BoardDetailWhat } | null>(null);
+  // The full page of one thing, opened from the details view.
+  const [full, setFull] = useState<DetailTarget | null>(null);
   const [exportState, setExportState] = useState<
     { loading: boolean; code?: string; error?: string } | null
   >(null);
@@ -1173,6 +1218,7 @@ export default function FormationBoard({
               pinned={pinnedSlots?.[i]}
               onTogglePin={onTogglePin ? () => onTogglePin(i) : undefined}
               pureChaos={pureChaos}
+              onOpen={(what) => setOpened({ slotIndex: i, what })}
             />
           );
         })}
@@ -1194,6 +1240,73 @@ export default function FormationBoard({
       </div>
 
       {dp && <ItemDrawer {...dp} />}
+
+      {(() => {
+        if (!opened) return null;
+        const i = opened.slotIndex;
+        const id = slots[i];
+        const awk = id ? byId[id] : undefined;
+        if (!id || !awk) return null;
+        const plan = plans?.[id];
+        const what = opened.what;
+        const roleKey = plan?.roleKey ?? awk.roles?.[0];
+        const wheelId = what.kind === "wheel" ? plan?.wheelIds?.[what.wheelIndex] : undefined;
+        return (
+          <BoardDetail
+            what={what}
+            slotIndex={i}
+            member={awk}
+            plan={plan}
+            roleLabel={plan?.role ?? (roleKey ? humanRole(roleKey) : undefined)}
+            pinned={pinnedSlots?.[i]}
+            pureChaos={pureChaos}
+            wheelMeta={wheelMeta}
+            covenantMeta={covenantMeta}
+            editable={editable}
+            onClose={() => setOpened(null)}
+            onChange={() => {
+              setOpened(null);
+              if (what.kind === "wheel") {
+                setPicker({ kind: "wheels", slotIndex: i, wheelIndex: what.wheelIndex });
+              } else if (what.kind === "covenant") {
+                setPicker({ kind: "covenants", slotIndex: i });
+              } else {
+                setPicker({ kind: "character", slotIndex: i });
+              }
+            }}
+            onFullDetails={() => {
+              setOpened(null);
+              if (what.kind === "wheel" && wheelId) {
+                setFull({
+                  kind: "wheel",
+                  id: wheelId,
+                  name: wheelMeta?.[wheelId]?.name ?? "Wheel",
+                  realm: wheelFacts(wheelId)?.realm ?? "NEUTRAL",
+                  rarity: wheelMeta?.[wheelId]?.rarity ?? "",
+                });
+              } else if (what.kind === "covenant" && plan?.covenantId) {
+                setFull({
+                  kind: "covenant",
+                  id: plan.covenantId,
+                  name: covenantMeta?.[plan.covenantId]?.name ?? "Covenant",
+                });
+              } else if (what.kind === "awakener") {
+                setFull({
+                  kind: "awakener",
+                  id: awk.id,
+                  name: awk.name,
+                  realm: awk.realm,
+                  rarity: awk.rarity,
+                  isDivineRealm: awk.isDivineRealm,
+                  isLemurian: awk.isLemurian,
+                });
+              }
+            }}
+          />
+        );
+      })()}
+
+      {full && <DetailModal target={full} onClose={() => setFull(null)} />}
 
       {exportState && (
         <div
