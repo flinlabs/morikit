@@ -1425,3 +1425,13 @@ Additive; handbook picks stay first.
 - Team rules encoded: Realm Mastery only via pureChaos; DMG Amp kept to Poison/Counter/Tentacle/Corrosion users and supports where sources list it; Aliemus only where sources ask for it (GTulu E1, Tulu, Winkle).
 - lib/covenant-goals.ts: tier weights 1/0.6/0.35/0.2, per-slot main-stat picks, Completion % (level + substat levels over 36 per piece), Fit %, lock/reroll advice. Main stat = 20 substat levels, bound = 30.
 - Open: slot II filler for pure supports; Completion formula unverified against an in-game example.
+
+## 2026-12-28: first roles checked against the handbook guides
+The first role in teamRoles is the one a team card shows. All 63 guides were read for their headline role, example builds and ranks, and compared with the first role. Changed in both copies (annotations/awakeners.json and db/awakeners.json):
+- **Arachne**: main_dps removed, shielder first. Guide: "Command Card Buff Support", support build only; her DPS rank A is for a low-level build. New flag neverCarry keeps her from taking the main DPS role on a team with no carry (lib/role-by-enlighten.ts).
+- **Pickman**: str_support first (was sub_dps). Guide: "versatile support", DPS rank C, support build only. Covenant goal now follows the support build.
+- **Ryker**: card_cycler first (was sub_dps). Guide: "offensive support", DPS rank D.
+- **Wanda**: shielder added and first (was sub_dps only). Guide: "STR Down & Counter Tank", Counter Tank build.
+- **Karen**: weak_applier first (was aliemus_battery). Guide: arithmetica support with reliable Weakness; nothing in it about Aliemus for the team.
+- Left as they were: Tawil (carry from E2 per the tier list, support below), Lotan: Cetarchon and Pandia (sub_dps first lets them pair with another DPS; they take main DPS when the team has no carry), Sanga, Corposant, Jenkin.
+- Open: Tinct and Karen are arithmetica supports and the role list has no word for that. Tinct still shows Shielder, which her guide gives her from E2.

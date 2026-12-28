@@ -21360,10 +21360,10 @@
     "annotation": {
       "id": "awakener-0026",
       "teamRoles": [
-        "aliemus_battery",
-        "poison_stacker",
         "weak_applier",
-        "healer"
+        "poison_stacker",
+        "healer",
+        "aliemus_battery"
       ],
       "synergyTags": [],
       "requires": [],
@@ -33607,8 +33607,8 @@
     "annotation": {
       "id": "awakener-0040",
       "teamRoles": [
-        "sub_dps",
         "str_support",
+        "sub_dps",
         "embryo_gen",
         "aliemus_battery",
         "weak_applier",
@@ -35872,10 +35872,10 @@
     "annotation": {
       "id": "awakener-0043",
       "teamRoles": [
-        "sub_dps",
+        "card_cycler",
         "vuln_applier",
         "keyflare_support",
-        "card_cycler"
+        "sub_dps"
       ],
       "synergyTags": [],
       "requires": [],
@@ -43950,6 +43950,7 @@
     "annotation": {
       "id": "awakener-0052",
       "teamRoles": [
+        "shielder",
         "sub_dps"
       ],
       "synergyTags": [
@@ -47328,11 +47329,11 @@
     "annotation": {
       "id": "awakener-0056",
       "teamRoles": [
-        "main_dps",
+        "shielder",
         "annihilation_support",
-        "ultra_space_manager",
-        "shielder"
+        "ultra_space_manager"
       ],
+      "neverCarry": true,
       "synergyTags": [
         "divine_realm",
         "high_aliemus_cost"

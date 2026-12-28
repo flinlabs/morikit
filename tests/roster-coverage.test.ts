@@ -75,7 +75,9 @@ describe('search covers the whole roster', () => {
     // reach everyone, but it must reach well past the 40 the old pool cap
     // allowed to exist at all. Lowered from 45 on 2026-12-01: the guide-backed
     // Daffodil + Horla pairing pulls Winkle (a budget support) out of the
-    // rotation, which is an accepted trade, not a regression.
-    expect(shown.size).toBeGreaterThanOrEqual(44)
+    // rotation, which is an accepted trade, not a regression. Lowered from 44
+    // on 2026-12-28: the first roles of Arachne, Pickman, Ryker, Wanda and Karen
+    // now follow their guides, which moves Ramona out of these eight presses.
+    expect(shown.size).toBeGreaterThanOrEqual(43)
   })
 })

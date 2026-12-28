@@ -99,7 +99,7 @@ export function withEnlightenRoles(
       if (!r.carry && r.carryFrom && r.support && rest.length) {
         out[id] = { ...a, annotation: { ...ann, teamRoles: rest, roleByEnlighten: 'support' } }
       }
-    } else if (r.carry) {
+    } else if (r.carry && !ann.neverCarry) {
       const withDps: TeamRole[] = roles.includes('main_dps') || roles.includes('sub_dps') ? roles : [...roles, 'sub_dps']
       out[id] = { ...a, annotation: { ...ann, teamRoles: withDps, flexCarry: true, roleByEnlighten: 'carry' } }
     }

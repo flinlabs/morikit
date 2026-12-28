@@ -218,6 +218,11 @@ export interface AwakenerAnnotation {
    */
   flexCarry?: boolean
   roleByEnlighten?: 'support' | 'carry'
+  /**
+   * A support whose DPS rating is for low difficulty only. Never takes the
+   * main DPS role, even on a team that has no one else to carry.
+   */
+  neverCarry?: boolean
   /** How well they carry as main DPS. Absent = not ranked as a DPS at all. */
   dpsRank?: 'S' | 'A' | 'B+' | 'B' | 'C'
   /** How much they improve a team as support. Absent = not ranked as support. */
