@@ -12,10 +12,13 @@ import type {
 } from "@/lib/types";
 import type { GenerateResult } from "@/lib/generate";
 import { RealmSigil, REALMS } from "./realm";
+import KeeperLevel from "./KeeperLevel";
+import CollectionMenu from "./CollectionMenu";
 import RosterAwakeners from "./RosterAwakeners";
 import RosterWheels from "./RosterWheels";
 import RosterCovenants from "./RosterCovenants";
 import RosterPosses from "./RosterPosses";
+import RosterSelectors from "./RosterSelectors";
 import { awakenerGroups, wheelGroups, covenantList, posseGroups } from "@/lib/roster-view";
 import DetailModal, { type DetailTarget } from "./DetailModal";
 import FormationBoard, {
@@ -23,13 +26,10 @@ import FormationBoard, {
   type GearOptions,
   type PosseInfo,
 } from "./FormationBoard";
-import { keeperHpMultiplier } from "@/lib/stats";
 import { recommendGearFor } from "@/lib/bis-client";
 import {
   signatureWheelIds,
 } from "@/lib/catalog-client";
-import Hint from "./Hint";
-import CurrencyInventory from "./CurrencyInventory";
 import type { AcquisitionItem } from "@/lib/acquisition";
 import QuickStart from "./QuickStart";
 import AppShell from "./AppShell";
@@ -166,7 +166,7 @@ interface TeamBoard {
   score?: number;
 }
 
-type Tab = "awakeners" | "wheels" | "covenants" | "posses";
+type Tab = "awakeners" | "wheels" | "covenants" | "posses" | "selectors";
 type WheelRarity = "ALL" | "MYTHIC" | "SSR" | "SR" | "R" | "N";
 
 const WHEEL_RARITY_GROUPS: { key: Exclude<WheelRarity, "ALL">; label: string }[] = [
@@ -222,7 +222,6 @@ export default function RosterBuilder({
   const hydrate = useRosterStore((s) => s.hydrate);
   const importRoster = useRosterStore((s) => s.importRoster);
   const setArcRuleset = useRosterStore((s) => s.setArcRuleset);
-  const setKeeperLevel = useRosterStore((s) => s.setKeeperLevel);
   const setAllAwakenersOwned = useRosterStore((s) => s.setAllAwakenersOwned);
   const setAllWheelsOwned = useRosterStore((s) => s.setAllWheelsOwned);
   const setAllCovenantsOwned = useRosterStore((s) => s.setAllCovenantsOwned);
@@ -886,6 +885,8 @@ export default function RosterBuilder({
     tab === "posses" ||
     (tab === "wheels" && (wheelRarity === "ALL" || wheelRarity === "SSR"));
 
+  const hasSelectors = Boolean(catalog.acquisitionItems?.length);
+
   return (
     // The sections, the logo and the quick start guide live in the frame.
     // The guide stays in the header of every section rather than in a footer,
@@ -894,8 +895,38 @@ export default function RosterBuilder({
       section={view}
       onSection={setView}
       ownedText={mounted ? `${ownedCount} of ${catalog.awakeners.length} owned` : undefined}
-      guide={<QuickStart />}
+      tools={<KeeperLevel className={view === "inventory" ? "flex" : "hidden md:flex"} />}
+      guide={
+        // A phone's Roster header has no room left for it. It stays on Build and Plan.
+        <span className={view === "inventory" ? "hidden md:contents" : "contents"}>
+          <QuickStart />
+        </span>
+      }
+      menu={
+        <span className={view === "inventory" ? "contents" : "hidden md:contents"}>
+          <CollectionMenu
+            onExport={exportRoster}
+            onImport={() => fileInputRef.current?.click()}
+            onSkeydb={() => skeydbInputRef.current?.click()}
+          />
+        </span>
+      }
     >
+    {/* The file pickers the Collection menu opens. */}
+    <input
+      ref={fileInputRef}
+      type="file"
+      accept="application/json,.json"
+      onChange={handleImportFile}
+      className="hidden"
+    />
+    <input
+      ref={skeydbInputRef}
+      type="file"
+      accept="application/json,.json,image/png,image/jpeg,image/webp"
+      onChange={handleSkeydbFile}
+      className="hidden"
+    />
     <main className="mx-auto max-w-[1400px] px-4 pb-10 pt-5 sm:px-6">
 
       {view === "teams" && (
@@ -1117,99 +1148,6 @@ export default function RosterBuilder({
 
       {view === "inventory" && (
         <>
-      {catalog.acquisitionItems && catalog.acquisitionItems.length > 0 && (
-        <CurrencyInventory items={catalog.acquisitionItems} />
-      )}
-
-      {/* Inventory backup — export / import (no account, so this is the safety net) */}
-      <section className="mb-5 rounded-xl border border-[var(--border)] bg-[var(--bg-2)]/85 p-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="font-title text-xs uppercase tracking-wider text-[var(--text-dim)]">
-            Backup
-          </span>
-          <button
-            onClick={exportRoster}
-            className="rounded-md border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--text-muted)] transition hover:border-[var(--gold)] hover:text-[var(--gold-bright)]"
-          >
-            Export inventory
-          </button>
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            className="rounded-md border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--text-muted)] transition hover:border-[var(--gold)] hover:text-[var(--gold-bright)]"
-          >
-            Import inventory
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="application/json,.json"
-            onChange={handleImportFile}
-            className="hidden"
-          />
-          <button
-            onClick={() => skeydbInputRef.current?.click()}
-            className="rounded-md border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--text-muted)] transition hover:border-[var(--gold)] hover:text-[var(--gold-bright)]"
-          >
-            Import from SKeyDB
-          </button>
-          <input
-            ref={skeydbInputRef}
-            type="file"
-            accept="application/json,.json,image/png,image/jpeg,image/webp"
-            onChange={handleSkeydbFile}
-            className="hidden"
-          />
-          <span className="flex items-center gap-1.5 text-[11px] text-[var(--text-dim)]">
-            Your inventory saves in this browser. Export a file to back it up or
-            move it to another device.
-            <Hint label="Can I import from the game?">
-              Not from the game itself, since it has no public API. If you track your
-              collection on{" "}
-              <a href="https://skeydb.com/collection" target="_blank" rel="noreferrer" className="underline">
-                SKeyDB
-              </a>
-              , click <strong>Save to File</strong> there (not the image export), then pick
-              the .json file with <strong>Import from SKeyDB</strong>. It fills in your
-              owned awakeners, wheels, posses and dupes. <strong>Import inventory</strong>{" "}
-              only reads files exported from this site.
-            </Hint>
-          </span>
-        </div>
-      </section>
-
-      {/* Keeper level */}
-      <section className="mb-5 rounded-xl border border-[var(--border)] bg-[var(--bg-2)]/85 p-3">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <label className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-            <span className="uppercase tracking-wider text-[var(--text-dim)]">Keeper Lv</span>
-            <input
-              type="number"
-              min={1}
-              max={100}
-              value={roster.keeperLevel}
-              onChange={(e) =>
-                setKeeperLevel(Math.max(1, Math.min(100, Number(e.target.value) || 1)))
-              }
-              className="w-16 rounded border border-[var(--border)] bg-[var(--panel)] px-2 py-1.5 text-sm text-[var(--text)] focus:border-[var(--gold)] focus:outline-none"
-            />
-          </label>
-          <span className="text-xs text-[var(--text-dim)]">
-            Max HP ×
-            <span className="ml-1 tabular-nums text-[var(--gold-bright)]">
-              {keeperHpMultiplier(roster.keeperLevel).toFixed(2)}
-            </span>
-          </span>
-          <span className="text-xs text-[var(--text-dim)]">
-            Caps character level at
-            <span className="ml-1 tabular-nums text-[var(--gold-bright)]">
-              {Math.min(roster.keeperLevel, 90)}
-            </span>
-            <span className="ml-1">(before dupe cap)</span>
-          </span>
-        </div>
-      </section>
-
-
       {/* Roster tabs */}
       {/* Wraps on a phone, so the search box drops under the tabs instead of
           pushing the page wider than the screen. */}
@@ -1220,6 +1158,7 @@ export default function RosterBuilder({
             ["wheels", "Wheels"],
             ["covenants", "Covenants"],
             ["posses", "Posses"],
+            ...(hasSelectors ? [["selectors", "Selectors"]] : []),
           ] as [Tab, string][]
         ).map(([key, label]) => (
           <button
@@ -1234,16 +1173,22 @@ export default function RosterBuilder({
             {label}
           </button>
         ))}
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search…"
-          className="ml-auto mb-1.5 w-40 rounded border border-[var(--border)] bg-[var(--panel)] px-3 py-1.5 text-sm text-[var(--text)] placeholder-[var(--text-dim)] focus:border-[var(--gold)] focus:outline-none"
-        />
+        {tab !== "selectors" && (
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search…"
+            className="ml-auto mb-1.5 w-40 rounded border border-[var(--border)] bg-[var(--panel)] px-3 py-1.5 text-sm text-[var(--text)] placeholder-[var(--text-dim)] focus:border-[var(--gold)] focus:outline-none"
+          />
+        )}
       </nav>
 
       {/* Sort + filter row */}
-      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div
+        className={`mb-4 flex-wrap items-center gap-x-4 gap-y-2 ${
+          tab === "selectors" ? "hidden" : "flex"
+        }`}
+      >
         {tab === "wheels" && (
           <div className="flex flex-wrap gap-1.5">
             <button
@@ -1376,6 +1321,10 @@ export default function RosterBuilder({
             })
           }
         />
+      )}
+
+      {tab === "selectors" && hasSelectors && (
+        <RosterSelectors items={catalog.acquisitionItems ?? []} ready={mounted} />
       )}
         </>
       )}

@@ -250,3 +250,66 @@ export function posseGroups<T extends RosterPosse>(opts: {
 export function posseLine(bonusFor?: string): string {
   return bonusFor ? `Bonus for ${bonusFor}` : ''
 }
+
+/* ---- Selectors ---------------------------------------------------------- */
+
+export interface RosterSelector {
+  slug: string
+  name: string
+  grants: 'awakener' | 'wheel'
+  selection: 'choose' | 'random'
+  realm?: string
+  ownedOnly?: boolean
+  pool?: string[]
+  synthesis?: { from: string; count: number }
+}
+
+export interface SelectorGroup<T extends RosterSelector> {
+  label: string
+  items: T[]
+}
+
+/**
+ * Selectors in three groups. Items that work across the whole collection
+ * (a copy of something already owned, or a core made from shards) come first,
+ * then the Awakener selectors, then the wheel selectors. Inside a group the
+ * order of the data is kept.
+ */
+export function selectorGroups<T extends RosterSelector>(items: T[]): SelectorGroup<T>[] {
+  const universal = (i: T) => Boolean(i.ownedOnly || i.synthesis)
+  return [
+    { label: 'Universal', items: items.filter(universal) },
+    {
+      label: 'Awakener selectors',
+      items: items.filter((i) => !universal(i) && i.grants === 'awakener'),
+    },
+    {
+      label: 'Wheel selectors',
+      items: items.filter((i) => !universal(i) && i.grants === 'wheel'),
+    },
+  ].filter((g) => g.items.length > 0)
+}
+
+/** One line on what a selector gives. */
+export function selectorLine(item: RosterSelector): string {
+  const realm = item.realm
+    ? `${item.realm.charAt(0)}${item.realm.slice(1).toLowerCase()} `
+    : ''
+  const thing = item.grants === 'awakener' ? 'Awakener' : 'wheel'
+  const article = realm ? (/^[AEIOU]/.test(realm) ? 'an' : 'a') : thing === 'Awakener' ? 'an' : 'a'
+  let line =
+    item.selection === 'random'
+      ? `A random ${realm}${thing}`
+      : `Choose ${article} ${realm}${thing}`
+  if (item.ownedOnly) line += ' you already own'
+  else if (item.pool?.length) line += ` from a list of ${item.pool.length}`
+  line += '.'
+  if (item.synthesis) line += ` Made from ${item.synthesis.count} ${item.synthesis.from}s.`
+  return line
+}
+
+/** "3 selectors held", "1 selector held", "None held". */
+export function selectorsHeldText(counts: Record<string, number> | undefined): string {
+  const held = Object.values(counts ?? {}).reduce((a, b) => a + b, 0)
+  return held === 0 ? 'None held' : `${held} selector${held === 1 ? '' : 's'} held`
+}

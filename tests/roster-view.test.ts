@@ -1,11 +1,14 @@
 import { describe, it, expect } from 'vitest'
-import { getAwakeners, getCovenants, getPosses, getWheels } from '@/lib/db'
+import { getAcquisitionCatalog, getAwakeners, getCovenants, getPosses, getWheels } from '@/lib/db'
 import {
   awakenerGroups,
   copiesText,
   covenantList,
   posseGroups,
   posseLine,
+  selectorGroups,
+  selectorLine,
+  selectorsHeldText,
   stepCopy,
   stoppingPoint,
   tileLines,
@@ -307,5 +310,71 @@ describe('the line on a posse tile', () => {
   it('names the Awakener a posse has a bonus for, and is empty otherwise', () => {
     expect(posseLine('Liz')).toBe('Bonus for Liz')
     expect(posseLine(undefined)).toBe('')
+  })
+})
+
+describe('selector groups', () => {
+  const items = getAcquisitionCatalog().items
+
+  it('puts every selector in exactly one group, universal ones first', () => {
+    const groups = selectorGroups(items)
+    expect(groups.map((g) => g.label)).toEqual([
+      'Universal',
+      'Awakener selectors',
+      'Wheel selectors',
+    ])
+    const slugs = groups.flatMap((g) => g.items.map((i) => i.slug))
+    expect(slugs.length).toBe(items.length)
+    expect(new Set(slugs).size).toBe(items.length)
+  })
+
+  it('files copies of owned things and shard cores under Universal', () => {
+    const universal = selectorGroups(items)[0].items.map((i) => i.name)
+    expect(universal).toEqual([
+      'Prototype Horizon',
+      'Timeloop Copy',
+      'Soul Rewind Core',
+      'Fate Rewind Core',
+    ])
+  })
+
+  it('keeps Awakener and wheel selectors apart', () => {
+    const [, awakener, wheel] = selectorGroups(items)
+    expect(awakener.items.every((i) => i.grants === 'awakener')).toBe(true)
+    expect(wheel.items.every((i) => i.grants === 'wheel')).toBe(true)
+  })
+
+  it('leaves out a group with nothing in it', () => {
+    const wheelsOnly = items.filter((i) => i.grants === 'wheel' && !i.ownedOnly && !i.synthesis)
+    expect(selectorGroups(wheelsOnly).map((g) => g.label)).toEqual(['Wheel selectors'])
+  })
+})
+
+describe('the line on a selector row', () => {
+  const bySlug = (slug: string) => {
+    const item = getAcquisitionCatalog().items.find((i) => i.slug === slug)
+    if (!item) throw new Error(`no selector ${slug}`)
+    return item
+  }
+
+  it('says what the selector gives', () => {
+    expect(selectorLine(bySlug('prototype-horizon'))).toBe('Choose an Awakener you already own.')
+    expect(selectorLine(bySlug('timeloop-copy'))).toBe('Choose a wheel you already own.')
+    expect(selectorLine(bySlug('soul-rewind-core'))).toBe(
+      'Choose an Awakener. Made from 10 Soul Rewind Shards.'
+    )
+    expect(selectorLine(bySlug('protoparadise'))).toBe('Choose an Awakener from a list of 20.')
+    expect(selectorLine(bySlug('sepirot-captures-fl'))).toBe('A random Awakener.')
+    expect(selectorLine(bySlug('fated-captures-fl'))).toBe('A random wheel.')
+    expect(selectorLine(bySlug('ultra-mapping-ar'))).toBe('Choose an Ultra Awakener.')
+    expect(selectorLine(bySlug('caro-whisper-fl'))).toBe('Choose a Caro wheel.')
+    expect(selectorLine(bySlug('aequor-codex-ar'))).toBe('Choose an Aequor wheel.')
+  })
+
+  it('counts what is held', () => {
+    expect(selectorsHeldText(undefined)).toBe('None held')
+    expect(selectorsHeldText({})).toBe('None held')
+    expect(selectorsHeldText({ 'chaos-echo-fl': 1 })).toBe('1 selector held')
+    expect(selectorsHeldText({ 'chaos-echo-fl': 2, 'timeloop-copy': 3 })).toBe('5 selectors held')
   })
 })

@@ -113,6 +113,18 @@ export function clampKeeperLevel(level: number): number {
   return Math.max(KEEPER_MIN, Math.min(KEEPER_MAX, Math.floor(level)));
 }
 
+/**
+ * The Keeper level after one press of a stepper button. One step moves by one.
+ * A ten step goes to the next round ten in that direction: 57 goes up to 60
+ * and down to 50, and 60 goes up to 70 and down to 50.
+ */
+export function keeperStep(level: number, by: -10 | -1 | 1 | 10): number {
+  const at = clampKeeperLevel(level);
+  if (by === 10) return clampKeeperLevel((Math.floor(at / 10) + 1) * 10);
+  if (by === -10) return clampKeeperLevel((Math.ceil(at / 10) - 1) * 10);
+  return clampKeeperLevel(at + by);
+}
+
 /* ---- Keeper level -------------------------------------------------------- */
 
 const HP_CURVE: number[] = gameplayMath.accountLevelCurve.hpMultiplier;

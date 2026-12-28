@@ -5,7 +5,7 @@
    On a wide screen the sections are a rail down the left side, under the logo.
    On a phone they are a bar along the bottom, where a thumb reaches, and the
    logo moves into the header. The header names the section you are in and
-   holds the quick start guide.
+   holds the Keeper level, the quick start guide and the Collection menu.
 
    The page still scrolls as one document. The rail, the header and the bottom
    bar stay put, below every dialog and menu. */
@@ -61,15 +61,21 @@ export default function AppShell({
   section,
   onSection,
   ownedText,
+  tools,
   guide,
+  menu,
   children,
 }: {
   section: SectionKey;
   onSection: (key: SectionKey) => void;
   /** How much of the collection is owned, shown beside the title on a wide screen. */
   ownedText?: string;
+  /** Controls that apply everywhere, such as the Keeper level. */
+  tools?: ReactNode;
   /** The quick start guide's button. */
   guide?: ReactNode;
+  /** The menu at the far end of the header. */
+  menu?: ReactNode;
   children: ReactNode;
 }) {
   const title = SECTIONS.find((s) => s.key === section)?.label ?? "";
@@ -127,12 +133,14 @@ export default function AppShell({
         />
         <h1 className="font-title text-[20px] leading-none text-[var(--text)]">{title}</h1>
         {ownedText && (
-          <span className="hidden whitespace-nowrap text-[14px] text-[var(--text-muted)] sm:inline">
+          <span className="hidden whitespace-nowrap text-[14px] text-[var(--text-muted)] lg:inline">
             {ownedText}
           </span>
         )}
         <span className="flex-1" />
+        {tools}
         {guide}
+        {menu}
       </header>
 
       {/* Room for the bottom bar on a phone, so the last line is never under it. */}

@@ -24,9 +24,10 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
     body: (
       <>
         The site can&apos;t read your game account, so mark what you own under{" "}
-        <strong>Roster</strong>, or use <strong>Import from SKeyDB</strong> if you track your
-        collection there. It saves in this browser. Use <strong>Export inventory</strong> to
-        back it up or move it to another device.
+        <strong>Roster</strong>. If you track your collection on SKeyDB, open the{" "}
+        <strong>Collection</strong> menu and use <strong>Import from SKeyDB</strong>. It saves
+        in this browser. <strong>Export inventory</strong>, in the same menu, backs it up or
+        moves it to another device.
       </>
     ),
   },
@@ -95,8 +96,8 @@ export default function QuickStart() {
         height={30}
         className="h-[30px] w-[30px] flex-none"
       />
-      <span className="md:hidden">Guide</span>
-      <span className="hidden md:inline">Quick start guide</span>
+      <span className="lg:hidden">Guide</span>
+      <span className="hidden lg:inline">Quick start guide</span>
     </button>
   );
 
