@@ -6,9 +6,9 @@ import Hint from "./Hint";
 import TeamScore from "./TeamScore";
 import type { Realm, EnlightenSlot, ScoreComponent, ScoreReason } from "@/lib/types";
 import { RealmSigil, REALM_COLOR, REALM_RANK } from "./realm";
-import { toTotal, plusCount, ENLIGHTEN_MILESTONES } from "@/lib/enlighten";
 import { wheelTooltip, covenantTooltip, posseEffectText } from "@/lib/catalog-client";
 import { KeywordText } from "@/lib/template";
+import { covenantWants, enlightenText, nextStep } from "@/lib/team-card";
 
 /* ---------------------------------------------------------------------------
    Formation board — the in-game Lineup screen, but editable.
@@ -21,6 +21,8 @@ import { KeywordText } from "@/lib/template";
 
 export interface SlotPlan {
   role?: string;
+  /** The role's key as the engine names it (main_dps, keyflare_support). Picks the covenant build. */
+  roleKey?: string;
   blurb?: string;
   wheelIds?: string[]; // up to two equipped wheels
   covenantId?: string;
@@ -286,61 +288,6 @@ function FilterChip({
   );
 }
 
-/** Star diamonds (0–3) plus the stack/breakpoint number, the way the game shows a wheel. */
-function WheelPips({ stars, stack }: { stars: number; stack: number }) {
-  return (
-    <span className="inline-flex items-center gap-0.5 leading-none">
-      {[0, 1, 2].map((i) => (
-        <span
-          key={i}
-          className="text-[10px]"
-          style={{ color: i < stars ? "var(--gold-bright)" : "var(--border-bright)" }}
-        >
-          ◆
-        </span>
-      ))}
-      {stack > 0 && (
-        <span className="ml-0.5 text-[10px] font-semibold text-[var(--text-muted)]">{stack}</span>
-      )}
-    </span>
-  );
-}
-
-/** A framed wheel thumbnail with star/stack pips underneath. */
-function WheelThumb({
-  id,
-  name,
-  stars,
-  stack,
-}: {
-  id?: string;
-  name?: string;
-  stars: number;
-  stack: number;
-}) {
-  if (!id) {
-    return (
-      <div className="flex aspect-[3/4] items-center justify-center rounded border border-dashed border-[var(--border-bright)] text-base text-[var(--text-dim)]">
-        ＋
-      </div>
-    );
-  }
-  return (
-    <div className="overflow-hidden rounded border border-[var(--border)]">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={`/assets/wheels/${id}.webp`}
-        alt={name ?? "wheel"}
-        loading="lazy"
-        className="aspect-[3/4] w-full object-cover"
-      />
-      <div className="flex items-center justify-center bg-black/40 py-0.5">
-        <WheelPips stars={stars} stack={stack} />
-      </div>
-    </div>
-  );
-}
-
 interface AwkLite {
   id: string;
   name: string;
@@ -348,7 +295,18 @@ interface AwkLite {
   rarity: string;
   type?: string;
   roles?: string[];
+  viabilityFloor?: EnlightenSlot;
+  enlightenBreakpoints?: EnlightenSlot[];
+  keySkillSlots?: string[];
+  keyTalents?: string[];
 }
+
+const REALM_NAME: Record<string, string> = {
+  CHAOS: "Chaos",
+  AEQUOR: "Aequor",
+  CARO: "Caro",
+  ULTRA: "Ultra",
+};
 
 const ROLE_LABEL: Record<string, string> = {
   main_dps: "Main DPS",
@@ -379,42 +337,108 @@ function humanRole(r: string): string {
   return ROLE_LABEL[r] ?? r.replace(/_/g, " ");
 }
 
-/* Enlighten diamonds — E1..AA filled by milestone, then a +N badge. */
-function Diamonds({ slot, copies }: { slot: EnlightenSlot; copies: number }) {
-  const total = toTotal(slot, copies);
-  const plus = plusCount(total);
-  const named = ENLIGHTEN_MILESTONES.filter((m) => m.slot !== "E0");
-  return (
-    <span className="inline-flex items-center gap-0.5">
-      {named.map((m) => (
-        <span
-          key={m.slot}
-          className="text-[12.5px] leading-none"
-          style={{ color: total >= m.copies ? "var(--gold-bright)" : "var(--border-bright)" }}
-          title={m.full}
-        >
-          ◆
-        </span>
-      ))}
-      {plus > 0 && (
-        <span className="ml-0.5 text-[12.5px] font-semibold text-[var(--gold-bright)]">+{plus}</span>
-      )}
-    </span>
-  );
-}
-
-function StatLine({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-center gap-1.5 leading-tight">
-      <span className="w-7 shrink-0 text-[11px] uppercase tracking-wider text-[var(--text-dim)]">
-        {label}
+/* One wheel or covenant on a team card: its art in a tall frame, then its name
+   and a caption. A wheel's art is shown whole, at the shape it is drawn in. */
+function GearTile({
+  art,
+  name,
+  caption,
+  pips,
+  bare,
+  note,
+  label,
+  onClick,
+}: {
+  art?: string;
+  name: string;
+  caption: string;
+  /** Stars and + level, laid over the foot of the art. */
+  pips?: React.ReactNode;
+  /** No frame and no ground behind the art. For covenant icons. */
+  bare?: boolean;
+  note?: React.ReactNode;
+  label: string;
+  onClick?: () => void;
+}) {
+  const body = (
+    <>
+      <span
+        className={`relative flex aspect-[430/872] items-center justify-center overflow-hidden rounded-md border ${
+          bare && art
+            ? "border-transparent"
+            : "border-[var(--border)] bg-[var(--bg-2)] group-hover/tile:border-[var(--text-dim)]"
+        }`}
+      >
+        {art ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={art}
+            alt=""
+            loading="lazy"
+            className={bare ? "block h-auto w-full scale-[1.3]" : "block h-full w-full object-cover"}
+          />
+        ) : (
+          onClick && (
+            <span aria-hidden className="text-[24px] leading-none text-[var(--text-muted)]">
+              +
+            </span>
+          )
+        )}
+        {pips}
       </span>
-      <span className="tabular-nums text-[13px] text-[var(--text)]">{children}</span>
+      <span lang="en" className="mt-[5px] block break-words font-semibold [hyphens:auto]">
+        {name}
+      </span>
+      <span className="block text-[var(--text-muted)]">{caption}</span>
+      {note}
+    </>
+  );
+  const cls =
+    "group/tile flex min-w-0 flex-col self-start text-center text-[13px] leading-tight text-[var(--text)] sm:text-[13px] xl:text-[12px] 2xl:text-[13px]";
+  return onClick ? (
+    <button type="button" onClick={onClick} aria-label={label} title={label} className={cls}>
+      {body}
+    </button>
+  ) : (
+    <div title={label} className={cls}>
+      {body}
     </div>
   );
 }
 
-/* A single deploy slot — empty placeholder or a filled lineup card. */
+/** A wheel's stars and + level, the way the game marks them. */
+function GearPips({ stars, stack }: { stars: number; stack: number }) {
+  const on = Math.max(0, Math.min(3, stars));
+  return (
+    <span
+      aria-hidden
+      className="absolute inset-x-0 bottom-0 whitespace-nowrap bg-[rgba(10,12,15,0.78)] pb-1 pt-[3px] text-center text-[12.5px] font-bold leading-none text-[var(--text)]"
+    >
+      <span className="text-[var(--gold-bright)]">{"◆".repeat(on)}</span>
+      <span className="text-[#5b6672]">{"◆".repeat(3 - on)}</span>
+      {stack > 0 && <span> +{stack}</span>}
+    </span>
+  );
+}
+
+const PinGlyph = (
+  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+    <path d="M4 1h4l-.6 3.6L9.5 7h-7l2.1-2.4zM6 7v4" />
+  </svg>
+);
+const RemoveGlyph = (
+  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+    <path d="M2 2l8 8M10 2l-8 8" />
+  </svg>
+);
+
+/* A single deploy slot: an empty placeholder, or a member's card.
+
+   The card says who they are and what they do on this team, where they stand,
+   what their covenant should roll and the one thing to do next, with their two
+   wheels and covenant side by side in one row. On a wide screen the portrait
+   stands beside the text. On a phone the name leads and the portrait joins the
+   gear row, so a whole member fits in one short card. */
 function Slot({
   awk,
   plan,
@@ -427,6 +451,7 @@ function Slot({
   covenantMeta,
   pinned,
   onTogglePin,
+  pureChaos,
 }: {
   awk: AwkLite | null;
   plan?: SlotPlan;
@@ -435,211 +460,282 @@ function Slot({
   editable?: boolean;
   onEditWheel?: (wheelIndex: number) => void;
   onEditCovenant?: () => void;
-  wheelMeta?: Record<string, { name: string }>;
+  wheelMeta?: Record<string, { name: string; rarity?: string }>;
   covenantMeta?: Record<string, { name: string }>;
   /** Generate keeps this slot instead of refilling it. */
   pinned?: boolean;
   onTogglePin?: () => void;
+  /** Every member of this team is Chaos, which changes what some covenants want. */
+  pureChaos?: boolean;
 }) {
   const roster = useRosterStore((s) => s.roster);
 
   if (!awk) {
     return (
       <button
+        type="button"
         onClick={onClick}
-        className="group flex min-h-[260px] flex-col items-center justify-center rounded-lg border border-dashed border-[var(--border-bright)] bg-[var(--bg-2)]/40 text-[var(--text-dim)] transition hover:border-[var(--gold)] hover:text-[var(--text-muted)]"
+        className="flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-[var(--border-bright)] p-4 text-[14px] text-[var(--text)] transition-colors hover:border-[var(--text-dim)] hover:bg-[var(--panel)] sm:min-h-[220px]"
       >
-        <span className="text-3xl leading-none">＋</span>
-        <span className="mt-2 text-xs tracking-wide">Tap to Deploy</span>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        <b>Add an Awakener</b>
       </button>
     );
   }
 
   const e = roster.awakeners[awk.id];
-  const level = e?.characterLevel ?? 1;
+  const owned = !!e?.owned;
   const slot = (e?.enlightenSlot as EnlightenSlot) ?? "E0";
-  const copies = e?.enlightenCopies ?? 0;
   const sk = e?.skillLevels;
-  const skillRow = sk
-    ? [sk.Strike, sk.Defense, sk.Skill1, sk.Skill2, sk.Rouse, sk.Exalt].join("/")
-    : "—";
   const tal = e?.talentLevels;
-  const talRow = tal
-    ? `${tal.madnessOmen}/${tal.soulforgeAptitude}/${tal.gnosticPotential}`
-    : "—";
-  const role =
-    plan?.role ?? (awk.roles && awk.roles.length ? humanRole(awk.roles[0]) : undefined);
-  const blurb =
-    plan?.blurb ??
-    (awk.roles && awk.roles.length
-      ? awk.roles.slice(0, 3).map(humanRole).join(" · ")
-      : undefined);
-  // Two wheel slots and a covenant, resolved to ids for visual display.
-  const wheelIds: (string | undefined)[] = [plan?.wheelIds?.[0], plan?.wheelIds?.[1]];
+  const skills = sk
+    ? [sk.Strike, sk.Defense, sk.Skill1, sk.Skill2, sk.Rouse, sk.Exalt].join("/")
+    : "";
+  const standing = owned
+    ? `${enlightenText(slot, e?.enlightenCopies ?? 0)} · Lv ${e?.characterLevel ?? 1}`
+    : "Not owned";
+  // Everything the card leaves out, for a pointer resting on the levels.
+  const levels = owned
+    ? [
+        `Level ${e?.characterLevel ?? 1} of 90`,
+        sk
+          ? `Cards ${[sk.Strike, sk.Defense, sk.Skill1, sk.Skill2, sk.Rouse].join("/")} · Exalt ${sk.Exalt}`
+          : "",
+        tal
+          ? `Talents ${tal.madnessOmen}/${tal.soulforgeAptitude}/${tal.gnosticPotential}`
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : undefined;
+  const roleKey = plan?.roleKey ?? awk.roles?.[0];
+  const role = plan?.role ?? (roleKey ? humanRole(roleKey) : undefined);
+  const wants = covenantWants(awk.id, roleKey, slot, !!pureChaos).join(", ");
+  const next = nextStep({
+    owned,
+    slot,
+    floor: awk.viabilityFloor,
+    breakpoints: awk.enlightenBreakpoints,
+    keySkillSlots: awk.keySkillSlots,
+    skillLevels: sk,
+    madnessOmenKey: !!awk.keyTalents?.includes("madness_omen"),
+    madnessOmen: tal?.madnessOmen,
+  });
+
+  const portrait = `/assets/portraits/${awk.id}.webp`;
+  const realmSquare = (
+    <span
+      title={REALM_NAME[awk.realm] ?? awk.realm}
+      className="mr-1.5 inline-block h-[10px] w-[10px] flex-none rounded-[2px]"
+      style={{ background: REALM_COLOR[awk.realm] }}
+    />
+  );
+
+  const tiles = [0, 1].map((wi) => {
+    const id = plan?.wheelIds?.[wi];
+    const name = id ? wheelMeta?.[id]?.name ?? "Wheel" : editable ? "No wheel" : "None";
+    // "MYTHIC" in the data, "Mythic" on the card. SSR, SR, R and N stay as they are.
+    const rawRarity = id ? wheelMeta?.[id]?.rarity ?? "" : "";
+    const rarity = rawRarity.length > 3 ? rawRarity[0] + rawRarity.slice(1).toLowerCase() : rawRarity;
+    const stars = id ? roster.wheels[id]?.starLevel ?? 0 : 0;
+    const stack = id ? roster.wheels[id]?.stackLevel ?? 0 : 0;
+    return (
+      <GearTile
+        key={wi}
+        art={id ? `/assets/wheels/${id}.webp` : undefined}
+        name={name}
+        caption={id ? rarity : editable ? "Choose" : ""}
+        pips={id ? <GearPips stars={stars} stack={stack} /> : undefined}
+        label={
+          id
+            ? `${editable ? "Change wheel" : "Wheel"} ${wi + 1} on ${awk.name}: ${[
+                name,
+                rarity,
+                `${stars} of 3 stars`,
+                stack > 0 ? `+${stack}` : "",
+              ]
+                .filter(Boolean)
+                .join(", ")}`
+            : `Choose wheel ${wi + 1} for ${awk.name}`
+        }
+        onClick={editable ? () => onEditWheel?.(wi) : undefined}
+      />
+    );
+  });
   const covenantId = plan?.covenantId;
-  const wheelName = (id?: string) => (id ? wheelMeta?.[id]?.name ?? "Wheel" : undefined);
-  const covenantName = covenantId ? covenantMeta?.[covenantId]?.name : undefined;
-  const wheelStars = (id?: string) => (id ? roster.wheels[id]?.starLevel ?? 0 : 0);
-  const wheelStack = (id?: string) => (id ? roster.wheels[id]?.stackLevel ?? 0 : 0);
+  const covenantName = covenantId ? covenantMeta?.[covenantId]?.name ?? "Covenant" : undefined;
+  tiles.push(
+    <GearTile
+      key="covenant"
+      bare
+      art={covenantId ? `/assets/covenants/${covenantId}.webp` : undefined}
+      name={covenantName ?? (editable ? "No covenant" : "None")}
+      caption={covenantId ? "Covenant" : editable ? "Choose" : ""}
+      note={
+        plan?.covenantNote ? (
+          <span className="mt-0.5 block text-[var(--text-muted)]" title={plan.covenantNote}>
+            2nd pick
+          </span>
+        ) : undefined
+      }
+      label={
+        covenantId
+          ? `${editable ? "Change covenant" : "Covenant"} on ${awk.name}: ${covenantName}${
+              plan?.covenantNote ? `. ${plan.covenantNote}` : ""
+            }`
+          : `Choose a covenant for ${awk.name}`
+      }
+      onClick={editable ? onEditCovenant : undefined}
+    />
+  );
+
+  const chip =
+    "absolute top-2 flex h-[26px] min-w-[26px] items-center justify-center gap-[5px] rounded px-[7px] text-[12px] font-semibold";
+  const chipOff = "bg-[var(--bg-2)] text-[var(--text)] hover:bg-[#2c3641]";
+  const chipOn = "bg-[var(--text)] text-[var(--bg-2)]";
 
   return (
-    <div className="flex flex-col rounded-lg border border-[var(--border)] border-b-2 border-b-[var(--gold)] bg-[var(--panel)]">
-      {/* portrait — taller, name + realm overlaid */}
-      <div className="relative aspect-[3/4] shrink-0 overflow-hidden rounded-t-lg">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={`/assets/portraits/${awk.id}.webp`}
-          alt={awk.name}
-          loading="lazy"
-          className="h-full w-full object-cover object-top"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30" />
-        {onTogglePin && (
+    <>
+      {/* Wide screens */}
+      <article className="hidden min-w-0 flex-col overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--panel)] sm:flex">
+        <div className="grid flex-1 grid-cols-[46%_minmax(0,1fr)]">
+          <div className="relative bg-[var(--bg-2)]">
+            <div className="aspect-[3/5]" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={portrait}
+              alt=""
+              loading="lazy"
+              className="absolute inset-0 block h-full w-full object-cover object-top"
+            />
+            {onTogglePin && (
+              <button
+                type="button"
+                onClick={onTogglePin}
+                aria-pressed={!!pinned}
+                aria-label={`${pinned ? "Unpin" : "Pin"} ${awk.name}`}
+                title={pinned ? "Pinned. Click to unpin." : "Pin this character"}
+                className={`${chip} left-2 ${pinned ? chipOn : chipOff}`}
+              >
+                {PinGlyph}
+                <span className="xl:hidden 2xl:inline">{pinned ? "Pinned" : "Pin"}</span>
+              </button>
+            )}
             <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onTogglePin();
-              }}
-              title={
-                pinned
-                  ? "Pinned. Click to unpin."
-                  : "Pin this character"
-              }
+              type="button"
+              onClick={onClear}
+              aria-label={`Remove ${awk.name}`}
+              title="Remove from lineup"
+              className={`${chip} right-2 ${chipOff}`}
+            >
+              {RemoveGlyph}
+            </button>
+          </div>
+          <div className="flex min-w-0 flex-col px-3 pb-2 pt-2.5">
+            <h4 className="font-title flex items-baseline text-[19px] leading-[1.2] text-[var(--text)] xl:text-[16px] 2xl:text-[19px]">
+              {realmSquare}
+              <span className="min-w-0 break-words">{awk.name}</span>
+            </h4>
+            {role && <div className="mt-2 text-[15px] font-semibold leading-tight">{role}</div>}
+            <div className="mt-1.5 text-[13px] text-[var(--text-muted)]" title={levels}>
+              {standing}
+            </div>
+            {owned && skills && (
+              <div className="text-[13px] text-[var(--text-muted)]" title={levels}>
+                Skills {skills}
+              </div>
+            )}
+            <span className="min-h-[8px] flex-1" />
+            {wants && (
+              <p className="text-[13px] leading-[1.3]">
+                <span className="block text-[var(--text-muted)]">Covenant wants</span>
+                <span className="font-semibold">{wants}</span>
+              </p>
+            )}
+            {next && (
+              <p className="mt-1.5 text-[13px] font-semibold text-[var(--warn)]">{next}</p>
+            )}
+          </div>
+        </div>
+        <div className="grid grid-cols-3 gap-2.5 p-3 xl:gap-1.5 2xl:gap-2.5">{tiles}</div>
+      </article>
+
+      {/* Phones */}
+      <article className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--panel)] sm:hidden">
+        <div className="flex items-stretch">
+          <div className="flex min-w-0 flex-1 flex-col justify-center py-2 pl-3 pr-1.5">
+            <h4 className="flex items-center">
+              {realmSquare}
+              <b className="font-title text-[18px] leading-[1.2] [overflow-wrap:anywhere]">
+                {awk.name}
+              </b>
+            </h4>
+            <span className="mt-0.5 text-[14px]">
+              {role && <b className="font-semibold">{role}</b>}
+              <span className="text-[var(--text-muted)]">
+                {role ? " · " : ""}
+                {standing}
+              </span>
+            </span>
+          </div>
+          {onTogglePin && (
+            <button
+              type="button"
+              onClick={onTogglePin}
               aria-pressed={!!pinned}
-              className={`absolute left-1.5 top-1.5 z-20 flex h-6 w-6 items-center justify-center rounded-full border text-[11px] leading-none transition ${
-                pinned
-                  ? "border-[var(--gold)] bg-[var(--gold)] text-[#1b150a]"
-                  : "border-[var(--border-bright)] bg-[var(--bg-2)]/80 text-[var(--text-dim)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:border-[var(--gold)] hover:text-[var(--gold-bright)]"
+              aria-label={`${pinned ? "Unpin" : "Pin"} ${awk.name}`}
+              className={`flex min-h-[44px] w-12 flex-none flex-col items-center justify-center gap-[3px] ${
+                pinned ? chipOn : "text-[var(--text)]"
               }`}
             >
-              {/* Pin glyph. Filled when active so the state reads at a glance
-                  even on a small phone slot, where a subtle outline would not. */}
-              <svg viewBox="0 0 16 16" className="h-3 w-3" fill="currentColor" aria-hidden>
-                <path d="M9.6 1.2a1 1 0 0 1 1.4 0l3.8 3.8a1 1 0 0 1-.5 1.7l-1.9.4-3 3 .3 2.2a1 1 0 0 1-1.7.9L5.4 11 2.7 13.7a.7.7 0 1 1-1-1L4.5 10 2.3 7.8a1 1 0 0 1 .9-1.7l2.2.3 3-3 .4-1.9a1 1 0 0 1 .8-.3z" />
-              </svg>
+              {PinGlyph}
+              <span className="text-[11px] font-semibold leading-none">
+                {pinned ? "Pinned" : "Pin"}
+              </span>
             </button>
           )}
           <button
-          onClick={onClear}
-          title="Remove from lineup"
-          className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-sm text-white/85 backdrop-blur-sm transition hover:bg-[var(--realm-caro)]/80 hover:text-white"
-        >
-          ✕
-        </button>
-        <div className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 p-1.5">
-          <RealmSigil realm={awk.realm} size={15} />
-          <span className="font-display truncate text-sm font-semibold text-white">
-            {awk.name}
-          </span>
+            type="button"
+            onClick={onClear}
+            aria-label={`Remove ${awk.name}`}
+            className="flex min-h-[44px] w-11 flex-none items-center justify-center text-[var(--text)]"
+          >
+            {RemoveGlyph}
+          </button>
         </div>
-      </div>
-
-      {/* solid info panel — readable */}
-      <div className="flex flex-1 flex-col gap-1 p-2">
-        {role && (
-          <div className="self-start rounded bg-[var(--gold)]/90 px-1.5 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-[#1b150a]">
-            {role}
-          </div>
-        )}
-        <div className="flex gap-2">
-          {/* stats column */}
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <StatLine label="Lv">{level} / 90</StatLine>
-            <div className="flex items-center gap-1.5 leading-tight">
-              <span className="w-7 shrink-0 text-[11px] uppercase tracking-wider text-[var(--text-dim)]">
-                Enl
-              </span>
-              <Diamonds slot={slot} copies={copies} />
-            </div>
-            <StatLine label="Skl">{skillRow}</StatLine>
-            <StatLine label="Tal">{talRow}</StatLine>
-          </div>
-          {/* covenant on the right */}
-          <div className="flex w-16 shrink-0 flex-col items-center gap-0.5 border-l border-[var(--border)] pl-2">
-            {editable ? (
-              <button onClick={onEditCovenant} title="Change covenant">
-                <CovIcon id={covenantId} />
-              </button>
-            ) : (
-              <CovIcon id={covenantId} />
-            )}
-            <span className="w-full truncate text-center text-[11px] leading-tight text-[var(--text-muted)]">
-              {covenantName ?? (editable ? "Set" : "—")}
-            </span>
-            {plan?.covenantNote && (
-              <span
-                className="cursor-help rounded border border-[var(--border)] px-1 text-[9px] leading-tight text-[var(--text-muted)]"
-                title={plan.covenantNote}
-                aria-label={plan.covenantNote}
-              >
-                2nd pick
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* two wheel thumbnails */}
-        <div className="mt-1.5 grid grid-cols-2 gap-1.5">
-          {[0, 1].map((wi) => {
-            const id = wheelIds[wi];
-            const thumb = (
-              <WheelThumb
-                id={id}
-                name={wheelName(id)}
-                stars={wheelStars(id)}
-                stack={wheelStack(id)}
+        <div className="grid grid-cols-4 gap-2 px-2.5">
+          <div className="flex min-w-0 flex-col self-start text-center">
+            <span className="relative block aspect-[430/872] overflow-hidden rounded-md border border-[var(--border)] bg-[var(--bg-2)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={portrait}
+                alt=""
+                loading="lazy"
+                className="block h-full w-full object-cover object-top"
               />
-            );
-            return (
-              <div key={wi} className="min-w-0">
-                {editable ? (
-                  <button
-                    onClick={() => onEditWheel?.(wi)}
-                    title="Change wheel"
-                    className="block w-full"
-                  >
-                    {thumb}
-                  </button>
-                ) : (
-                  thumb
-                )}
-                <div className="mt-0.5 truncate text-center text-[11px] leading-tight text-[var(--text-dim)]">
-                  {wheelName(id) ?? "—"}
-                </div>
-              </div>
-            );
-          })}
+            </span>
+            {owned && skills && (
+              <span className="mt-1 block text-[12.5px] leading-tight text-[var(--text-muted)]">
+                Skills {skills}
+              </span>
+            )}
+          </div>
+          {tiles}
         </div>
-
-        {blurb && (
-          <p className="mt-1 line-clamp-2 text-[12.5px] leading-snug text-[var(--text-muted)]">
-            {blurb}
+        {wants && (
+          <p className="mx-3 mt-2 text-[14px] leading-[1.3]">
+            <span className="text-[var(--text-muted)]">Covenant wants</span>{" "}
+            <b className="font-semibold">{wants}</b>
           </p>
         )}
-      </div>
-    </div>
-  );
-}
-
-/** Small framed covenant icon (or an empty placeholder). */
-function CovIcon({ id }: { id?: string }) {
-  if (!id) {
-    return (
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-dashed border-[var(--border-bright)] text-xs text-[var(--text-dim)]">
-        ◇
-      </div>
-    );
-  }
-  return (
-    <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-[var(--gold)]/40">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={`/assets/covenants/${id}.webp`}
-        alt="covenant"
-        loading="lazy"
-        className="h-full w-full object-cover"
-      />
-    </div>
+        {next && (
+          <p className="mx-3 mt-1 text-[14px] font-semibold text-[var(--warn)]">{next}</p>
+        )}
+        <div className="h-[11px]" />
+      </article>
+    </>
   );
 }
 
@@ -683,7 +779,7 @@ export default function FormationBoard({
     plans: Record<string, SlotPlan>;
     posseId?: string;
   }) => void;
-  wheelMeta?: Record<string, { name: string }>;
+  wheelMeta?: Record<string, { name: string; rarity?: string }>;
   covenantMeta?: Record<string, { name: string }>;
   posseMeta?: Record<string, PosseInfo>;
   /** Which slots Generate must keep. Undefined hides the pin affordance. */
@@ -855,6 +951,8 @@ export default function FormationBoard({
   const distinctRealms = Array.from(new Set(realms));
   // Same cap the generator uses (isValidRealmComposition): two realms, Chaos included.
   const realmWarning = distinctRealms.length > 2;
+  // A team of only Chaos members changes what some covenants want.
+  const pureChaos = realms.length > 1 && realms.every((r) => r === "CHAOS");
 
   const posse = posseId ? posseMeta?.[posseId] : undefined;
 
@@ -1050,7 +1148,9 @@ export default function FormationBoard({
         </p>
       )}
 
-      <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+      {/* One card per row on a phone, two on a mid screen, all four in a row
+          once each has room for its portrait beside its text. */}
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
         {[0, 1, 2, 3].map((i) => {
           const id = slots[i] ?? null;
           const awk = id ? byId[id] ?? null : null;
@@ -1072,6 +1172,7 @@ export default function FormationBoard({
               covenantMeta={covenantMeta}
               pinned={pinnedSlots?.[i]}
               onTogglePin={onTogglePin ? () => onTogglePin(i) : undefined}
+              pureChaos={pureChaos}
             />
           );
         })}

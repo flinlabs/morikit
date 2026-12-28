@@ -28,7 +28,7 @@ export default function TeamFormation({
   team: TeamRecommendation;
   awakeners: Catalog["awakeners"];
   planFor: (c: CharacterAssignment) => SlotPlan;
-  wheelMeta?: Record<string, { name: string }>;
+  wheelMeta?: Record<string, { name: string; rarity?: string }>;
   covenantMeta?: Record<string, { name: string }>;
   posseMeta?: Record<string, PosseInfo>;
 }) {

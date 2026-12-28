@@ -230,7 +230,7 @@ export default function MetaPanel({
 }: {
   catalog: Catalog;
   planFor: (c: CharacterAssignment) => SlotPlan;
-  wheelMeta?: Record<string, { name: string }>;
+  wheelMeta?: Record<string, { name: string; rarity?: string }>;
   covenantMeta?: Record<string, { name: string }>;
   posseMeta?: Record<string, PosseInfo>;
   onOpenDetail?: (awakenerId: string) => void;

@@ -26,6 +26,9 @@ export default function Home() {
       // to stop without opening the detail modal or the Meta tab.
       viabilityFloor: a.annotation?.viabilityFloor ?? "E0",
       enlightenBreakpoints: a.annotation?.enlightenBreakpoints ?? [],
+      // Behind the one-line "what to do next" on a team card.
+      keySkillSlots: a.annotation?.keySkillSlots ?? [],
+      keyTalents: a.annotation?.keyTalents ?? [],
     })),
     wheels: Object.values(wheels).map((w) => ({
       id: w.id,

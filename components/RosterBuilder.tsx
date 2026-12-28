@@ -79,6 +79,9 @@ export interface Catalog {
     isLemurian: boolean;
     viabilityFloor?: EnlightenSlot;
     enlightenBreakpoints?: EnlightenSlot[];
+    /** Skills worth leveling first, and talents that matter for them. */
+    keySkillSlots?: string[];
+    keyTalents?: string[];
   }[];
   wheels: { id: string; name: string; realm: string; rarity: string; mainstatKey?: string; effect?: string }[];
   covenants: { id: string; name: string; mainstat?: string; effect?: string; effect3?: string }[];
@@ -689,8 +692,8 @@ export default function RosterBuilder({
 
   // Full id -> name lookups so a board can label any equipped wheel/covenant.
   const wheelMeta = useMemo(() => {
-    const m: Record<string, { name: string }> = {};
-    for (const w of catalog.wheels) m[w.id] = { name: w.name };
+    const m: Record<string, { name: string; rarity?: string }> = {};
+    for (const w of catalog.wheels) m[w.id] = { name: w.name, rarity: w.rarity };
     return m;
   }, [catalog.wheels]);
   const wheelInfoById = useMemo(() => {
@@ -850,6 +853,7 @@ export default function RosterBuilder({
   function planFromAssignment(c: CharacterAssignment): SlotPlan {
     return {
       role: humanRole(c.roleInThisTeam),
+      roleKey: c.roleInThisTeam,
       blurb: c.skillNote || c.talentNote || undefined,
       wheelIds: c.wheelAssignments.map((w) => w.wheelId).filter(Boolean),
       covenantId: c.covenantRecommendation?.covenantId || undefined,
@@ -910,6 +914,7 @@ export default function RosterBuilder({
         np[id] = {
           ...(existing ?? {}),
           role: existing?.role ?? (role ? humanRole(role) : undefined),
+          roleKey: existing?.roleKey ?? role,
           wheelIds: g.wheelIds,
           // Keep a covenant the saved plan already had (an imported code's).
           covenantId: existing?.covenantId ?? g.covenantId,

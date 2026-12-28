@@ -29,6 +29,8 @@
 
   --gold: #c9a55a;
   --gold-bright: #e6c06a;
+  /* Something to act on. 6.9:1 on the panel. */
+  --warn: #eb9a5c;
   --silver: #d6d0c3;
 
   --realm-chaos: #d2a544;
