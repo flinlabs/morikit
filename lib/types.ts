@@ -429,6 +429,11 @@ export interface CovenantCopy {
    * so it is close to permanent in practice.
    */
   boundTo?: string
+  /**
+   * Awakener wearing this copy, as set on the Covenants page. Lighter than
+   * binding: it only records who has the copy on, and can be changed freely.
+   */
+  wornBy?: string
 }
 
 export interface CovenantEntry {

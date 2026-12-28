@@ -1282,8 +1282,10 @@ export default function RosterBuilder({
       {view === "covenants" && (
         <CovenantsPage
           awakeners={catalog.awakeners}
+          covenants={catalog.covenants}
           ready={mounted}
           onOpenAwakener={openAwakener}
+          onOpenCovenant={(c) => setDetail({ kind: "covenant", id: c.id, name: c.name })}
         />
       )}
 

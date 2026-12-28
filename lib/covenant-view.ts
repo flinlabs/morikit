@@ -1,7 +1,7 @@
 // What the Covenants page says, worked out from the covenant goals. Pure, so it
 // can be tested without a browser.
 
-import type { EnlightenSlot } from './types'
+import type { EnlightenSlot, UserRoster } from './types'
 import { MENU_REALMS } from './awakener-menu'
 import {
   covenantEntry,
@@ -12,6 +12,14 @@ import {
   type CovenantRole,
 } from './covenant-goals'
 import { SUBSTAT_LABEL, type SubstatKey } from './substats'
+import { recommendedCovenantIds } from './bis-client'
+import {
+  covenantCopies,
+  covenantHolders,
+  getCovenantEntry,
+  wearableCopy,
+  wornCovenant,
+} from './roster'
 
 /** Keeper level at which covenants open. */
 export const COVENANT_KEEPER_LEVEL = 25
@@ -35,6 +43,8 @@ export interface CovenantListRow {
   owned: boolean
   /** "DPS · Support", or one of them. */
   builds: string
+  /** Name of the set they wear, when they wear one. */
+  set?: string
 }
 
 /**
@@ -44,7 +54,7 @@ export interface CovenantListRow {
 export function covenantList<T extends { id: string; name: string; realm: string }>(
   awakeners: T[],
   owned: (id: string) => boolean,
-  opts: { ownedOnly: boolean; search: string }
+  opts: { ownedOnly: boolean; search: string; wornSet?: (id: string) => string | undefined }
 ): { realm: string; rows: CovenantListRow[] }[] {
   const q = opts.search.trim().toLowerCase()
   const rows = awakeners
@@ -56,6 +66,7 @@ export function covenantList<T extends { id: string; name: string; realm: string
       builds: covenantRoles(a.id)
         .map((r) => BUILD_NAME[r])
         .join(' · '),
+      set: opts.wornSet?.(a.id),
     }))
     .filter((r) => (!opts.ownedOnly || r.owned) && (!q || r.name.toLowerCase().includes(q)))
     .sort((a, b) => a.name.localeCompare(b.name))
@@ -143,5 +154,82 @@ export function covenantGoal(
     })),
     extras,
     note: spellOut(covenantNote(awakenerId) ?? ''),
+  }
+}
+
+/* ---- The set they wear ---------------------------------------------------- */
+
+export type SetState = 'worn' | 'free' | 'taken' | 'unowned'
+
+export interface SetRow {
+  id: string
+  name: string
+  /** Place in the recommended list, from 1. Absent for a set that is not on it. */
+  rank?: number
+  state: SetState
+  /** "Wearing", "Not owned", "No free copy. Worn by Doll." Empty when it can be put on. */
+  status: string
+}
+
+export interface CovenantSetsView {
+  /** The set on the Awakener now. */
+  worn?: SetRow
+  /** Recommended sets for the build, best first. */
+  recommended: SetRow[]
+  /** True when one list stands for both of the Awakener's builds. */
+  sharedList: boolean
+  /** Every other set the player owns, by name. */
+  others: SetRow[]
+}
+
+/**
+ * The sets an Awakener can wear, with what stands in the way of each. Sets the
+ * catalogue does not know are left out.
+ */
+export function covenantSets(
+  awakenerId: string,
+  build: CovenantRole,
+  roster: UserRoster,
+  covenants: { id: string; name: string }[],
+  awakenerName: (id: string) => string
+): CovenantSetsView {
+  const byId = new Map(covenants.map((c) => [c.id, c.name]))
+  const wornId = wornCovenant(roster, awakenerId)?.covenantId
+  const rec = recommendedCovenantIds(awakenerId, build)
+  const ids = rec.ids.filter((id) => byId.has(id))
+
+  const row = (id: string, rank?: number): SetRow => {
+    const name = byId.get(id) ?? id
+    if (id === wornId) return { id, name, rank, state: 'worn', status: 'Wearing' }
+    if (!covenantCopies(getCovenantEntry(roster, id)).length) {
+      return { id, name, rank, state: 'unowned', status: 'Not owned' }
+    }
+    if (wearableCopy(roster, id, awakenerId)) return { id, name, rank, state: 'free', status: '' }
+    const held = covenantHolders(roster, id, awakenerId)
+    const parts = [
+      held.worn.length ? `worn by ${list(held.worn.map(awakenerName))}` : '',
+      held.bound.length ? `bound to ${list(held.bound.map(awakenerName))}` : '',
+    ].filter(Boolean)
+    const why = parts.join(', ')
+    return {
+      id,
+      name,
+      rank,
+      state: 'taken',
+      status: `No free copy. ${why.charAt(0).toUpperCase()}${why.slice(1)}.`,
+    }
+  }
+
+  const recommended = ids.map((id, i) => row(id, i + 1))
+  const others = covenants
+    .filter((c) => !ids.includes(c.id) && covenantCopies(getCovenantEntry(roster, c.id)).length)
+    .map((c) => row(c.id))
+    .sort((a, b) => a.name.localeCompare(b.name))
+  const worn = wornId ? (recommended.find((r) => r.id === wornId) ?? row(wornId)) : undefined
+  return {
+    worn,
+    recommended,
+    sharedList: rec.shared && covenantRoles(awakenerId).length > 1,
+    others,
   }
 }

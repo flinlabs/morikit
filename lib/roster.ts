@@ -448,11 +448,102 @@ export function bindCovenantCopy(
 ): UserRoster {
   const entry = getCovenantEntry(roster, covenantId)
   const copies = covenantCopies(entry).map((c) => {
-    if (c.id === copyId) return { ...c, boundTo: awakenerId }
+    if (c.id === copyId) {
+      // A copy bound to someone can no longer stay on somebody else.
+      const wornBy = awakenerId && c.wornBy !== awakenerId ? undefined : c.wornBy
+      return { ...c, boundTo: awakenerId, wornBy }
+    }
     if (awakenerId && c.boundTo === awakenerId) return { ...c, boundTo: undefined }
     return c
   })
   return setCovenantEntry(roster, covenantId, { copies })
+}
+
+// ---------------------------------------------------------------------------
+// Wearing a set
+// ---------------------------------------------------------------------------
+
+/** Whether `copy` is on an owned Awakener other than `awakenerId`. */
+function onSomeoneElse(roster: UserRoster, copy: CovenantCopy, awakenerId: string): boolean {
+  return !!copy.wornBy && copy.wornBy !== awakenerId && !!roster.awakeners[copy.wornBy]?.owned
+}
+
+/** The set an Awakener wears, and which copy of it. */
+export function wornCovenant(
+  roster: UserRoster,
+  awakenerId: string
+): { covenantId: string; copy: CovenantCopy } | undefined {
+  for (const [covenantId, entry] of Object.entries(roster.covenants)) {
+    const copy = copiesAvailableTo(entry, awakenerId).find((c) => c.wornBy === awakenerId)
+    if (copy) return { covenantId, copy }
+  }
+  return undefined
+}
+
+/**
+ * The copy of a set an Awakener would put on: the one they already wear, then
+ * one bound to them, then a free one. Undefined when the set is not owned or
+ * every copy is worn by or bound to someone else.
+ */
+export function wearableCopy(
+  roster: UserRoster,
+  covenantId: string,
+  awakenerId: string
+): CovenantCopy | undefined {
+  const open = copiesAvailableTo(getCovenantEntry(roster, covenantId), awakenerId).filter(
+    (c) => !onSomeoneElse(roster, c, awakenerId)
+  )
+  return (
+    open.find((c) => c.wornBy === awakenerId) ??
+    open.find((c) => c.boundTo === awakenerId) ??
+    open[0]
+  )
+}
+
+/** Who holds the copies of a set that `awakenerId` cannot put on. */
+export function covenantHolders(
+  roster: UserRoster,
+  covenantId: string,
+  awakenerId: string
+): { worn: string[]; bound: string[] } {
+  const worn: string[] = []
+  const bound: string[] = []
+  for (const c of covenantCopies(getCovenantEntry(roster, covenantId))) {
+    if (c.boundTo && c.boundTo !== awakenerId) bound.push(c.boundTo)
+    else if (onSomeoneElse(roster, c, awakenerId)) worn.push(c.wornBy as string)
+  }
+  return { worn, bound }
+}
+
+/** Takes off whatever set an Awakener wears. The copy keeps its pieces. */
+export function takeOffCovenant(roster: UserRoster, awakenerId: string): UserRoster {
+  let next = roster
+  for (const [covenantId, entry] of Object.entries(roster.covenants)) {
+    const copies = covenantCopies(entry)
+    if (!copies.some((c) => c.wornBy === awakenerId)) continue
+    next = setCovenantEntry(next, covenantId, {
+      copies: copies.map((c) => (c.wornBy === awakenerId ? { ...c, wornBy: undefined } : c)),
+    })
+  }
+  return next
+}
+
+/**
+ * Puts a set on an Awakener, taking off the one they wore. Nothing changes
+ * when no copy of the set is free for them.
+ */
+export function wearCovenant(
+  roster: UserRoster,
+  covenantId: string,
+  awakenerId: string
+): UserRoster {
+  const copy = wearableCopy(roster, covenantId, awakenerId)
+  if (!copy) return roster
+  const cleared = takeOffCovenant(roster, awakenerId)
+  const copies = covenantCopies(getCovenantEntry(cleared, covenantId)).map((c) =>
+    c.id === copy.id ? { ...c, wornBy: awakenerId } : c
+  )
+  return setCovenantEntry(cleared, covenantId, { copies })
 }
 
 function nextCopyOrdinal(copies: CovenantCopy[]): number {

@@ -67,6 +67,27 @@ function pickVariant(entry: BisEntry, role?: string): BisVariant | null {
   return entry.variants[0];
 }
 
+/**
+ * The covenant sets recommended for one build, best first, for the Covenants
+ * page. `shared` is true when the data holds a single list for the Awakener,
+ * so the same sets stand for every build. Empty when no list matches the
+ * build, so the page shows nothing instead of another build's sets.
+ */
+export function recommendedCovenantIds(
+  awakenerId: string,
+  build: "dps" | "support"
+): { ids: string[]; shared: boolean } {
+  const variants = DATA[awakenerId]?.variants ?? [];
+  const ids = (v?: BisVariant) => [...new Set((v?.covenants ?? []).map((c) => c.covenantId))];
+  if (variants.length <= 1) return { ids: ids(variants[0]), shared: variants.length === 1 };
+  const pick =
+    build === "dps"
+      ? variants.find((v) => /dps|carry/i.test(v.variant))
+      : (variants.find((v) => /sup/i.test(v.variant)) ??
+        variants.find((v) => /tank|defen|standard|heal/i.test(v.variant)));
+  return { ids: ids(pick), shared: false };
+}
+
 export interface GearContext {
   ownsWheel: (id: string) => boolean;
   ownsCovenant: (id: string) => boolean;
