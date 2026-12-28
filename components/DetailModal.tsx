@@ -742,7 +742,12 @@ export default function DetailModal({
       >
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-start gap-4 border-b border-[var(--border)] bg-[var(--panel)] p-4">
-          <div className="relative h-28 w-20 shrink-0 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg-2)]">
+          {/* A wheel shows its whole tall picture. */}
+          <div
+            className={`relative w-20 shrink-0 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg-2)] ${
+              target.kind === "wheel" ? "aspect-[430/872]" : "h-28"
+            }`}
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`/assets/${ASSET_DIR[target.kind]}/${target.id}.webp`}

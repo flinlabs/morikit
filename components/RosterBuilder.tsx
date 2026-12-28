@@ -11,9 +11,10 @@ import type {
   UserRoster,
 } from "@/lib/types";
 import type { GenerateResult } from "@/lib/generate";
-import { RealmSigil, REALMS, REALM_RANK, RARITY_RANK } from "./realm";
+import { RealmSigil, REALMS } from "./realm";
 import RosterAwakeners from "./RosterAwakeners";
-import { awakenerGroups } from "@/lib/roster-view";
+import RosterWheels from "./RosterWheels";
+import { awakenerGroups, wheelGroups } from "@/lib/roster-view";
 import DetailModal, { type DetailTarget } from "./DetailModal";
 import FormationBoard, {
   type SlotPlan,
@@ -23,8 +24,6 @@ import FormationBoard, {
 import { keeperHpMultiplier } from "@/lib/stats";
 import { recommendGearFor } from "@/lib/bis-client";
 import {
-  wheelMainstatText,
-  wheelEffectText,
   covenantCategoryText,
   posseEffectText,
   signatureWheelIds,
@@ -144,35 +143,6 @@ function Segmented<T extends string>({
         );
       })}
     </div>
-  );
-}
-
-function Select<T extends string>({
-  label,
-  value,
-  onChange,
-  options,
-}: {
-  label: string;
-  value: T;
-  onChange: (v: T) => void;
-  options: { value: T; label: string }[];
-}) {
-  return (
-    <label className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-      <span className="uppercase tracking-wider text-[var(--text-dim)]">{label}</span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value as T)}
-        className="rounded border border-[var(--border)] bg-[var(--panel)] px-2 py-1.5 text-sm text-[var(--text)] focus:border-[var(--gold)] focus:outline-none"
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </label>
   );
 }
 
@@ -308,7 +278,6 @@ interface TeamBoard {
 }
 
 type Tab = "awakeners" | "wheels" | "covenants" | "posses";
-type WheelSort = "rarity" | "realm" | "name";
 type WheelRarity = "ALL" | "MYTHIC" | "SSR" | "SR" | "R" | "N";
 
 const WHEEL_RARITY_GROUPS: { key: Exclude<WheelRarity, "ALL">; label: string }[] = [
@@ -363,7 +332,6 @@ export default function RosterBuilder({
   const roster = useRosterStore((s) => s.roster);
   const hydrate = useRosterStore((s) => s.hydrate);
   const importRoster = useRosterStore((s) => s.importRoster);
-  const setWheelOwned = useRosterStore((s) => s.setWheelOwned);
   const setCovenantOwned = useRosterStore((s) => s.setCovenantOwned);
   const setPosseUnlocked = useRosterStore((s) => s.setPosseUnlocked);
   const setArcRuleset = useRosterStore((s) => s.setArcRuleset);
@@ -383,7 +351,6 @@ export default function RosterBuilder({
   const [realmFilter, setRealmFilter] = useState<Realm | "ALL">("ALL");
   const [search, setSearch] = useState("");
   const [mode, setMode] = useState<"single" | "dtide">("single");
-  const [wheelSort, setWheelSort] = useState<WheelSort>("rarity");
   const [ownedOnly, setOwnedOnly] = useState(false);
   const [detail, setDetail] = useState<DetailTarget | null>(null);
   const [generating, setGenerating] = useState(false);
@@ -606,36 +573,24 @@ export default function RosterBuilder({
     [awakenerGroupsShown]
   );
 
-  const filteredWheels = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    // Realm filter is only meaningful for SSR wheels — every other rarity is
-    // realm-neutral, so applying a realm pill to them would empty the grid.
-    const realmApplies = wheelRarity === "SSR" || wheelRarity === "ALL";
-    const list = catalog.wheels
-      .filter((w) => (wheelRarity === "ALL" ? true : w.rarity === wheelRarity))
-      .filter((w) =>
-        realmFilter === "ALL" || !realmApplies ? true : w.realm === realmFilter
-      )
-      .filter((w) => (q ? w.name.toLowerCase().includes(q) : true))
-      .filter((w) => (ownedOnly ? !!roster.wheels[w.id]?.owned : true));
-    const byName = (x: { name: string }, y: { name: string }) =>
-      x.name.localeCompare(y.name);
-    return [...list].sort((a, b) => {
-      switch (wheelSort) {
-        case "name":
-          return byName(a, b);
-        case "realm":
-          return (REALM_RANK[a.realm] ?? 9) - (REALM_RANK[b.realm] ?? 9) || byName(a, b);
-        case "rarity":
-        default:
-          return (
-            (RARITY_RANK[a.rarity] ?? 9) - (RARITY_RANK[b.rarity] ?? 9) ||
-            (REALM_RANK[a.realm] ?? 9) - (REALM_RANK[b.realm] ?? 9) ||
-            byName(a, b)
-          );
-      }
-    });
-  }, [catalog.wheels, realmFilter, search, ownedOnly, wheelSort, wheelRarity, roster]);
+  // The Wheels tab lists by rarity first, and SSR wheels by realm. The search,
+  // the rarity and realm filters and "Owned only" narrow it.
+  const wheelGroupsShown = useMemo(
+    () =>
+      wheelGroups({
+        wheels: catalog.wheels,
+        isOwned: (id) => !!roster.wheels[id]?.owned,
+        query: search,
+        realm: realmFilter,
+        rarity: wheelRarity,
+        ownedOnly,
+      }),
+    [catalog.wheels, realmFilter, search, ownedOnly, wheelRarity, roster.wheels]
+  );
+  const filteredWheels = useMemo(
+    () => wheelGroupsShown.flatMap((g) => g.sub.flatMap((u) => u.wheels)),
+    [wheelGroupsShown]
+  );
 
   const filteredCovenants = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -1391,18 +1346,6 @@ export default function RosterBuilder({
       {/* Sort + filter row */}
       <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         {tab === "wheels" && (
-          <Select
-            label="Sort"
-            value={wheelSort}
-            onChange={setWheelSort}
-            options={[
-              { value: "rarity", label: "Rarity → Realm" },
-              { value: "realm", label: "Realm" },
-              { value: "name", label: "Name" },
-            ]}
-          />
-        )}
-        {tab === "wheels" && (
           <div className="flex flex-wrap gap-1.5">
             <button
               onClick={() => setWheelRarity("ALL")}
@@ -1500,60 +1443,15 @@ export default function RosterBuilder({
       )}
 
       {/* Wheels */}
-      {tab === "wheels" && (() => {
-        const renderTile = (w: (typeof filteredWheels)[number]) => {
-          const owned = mounted ? !!roster.wheels[w.id]?.owned : false;
-          return (
-            <GearTile
-              key={w.id}
-              id={w.id}
-              name={w.name}
-              category="wheels"
-              realm={w.realm}
-              owned={owned}
-              mainstat={
-                wheelMainstatText(w.id, roster.wheels[w.id]?.stackLevel ?? 0) ??
-                (w.mainstatKey ? MAINSTAT_LABEL[w.mainstatKey] ?? w.mainstatKey : undefined)
-              }
-              effect={wheelEffectText(w.id, roster.keeperLevel)}
-              onToggle={() => setWheelOwned(w.id, !owned)}
-              onDetails={() =>
-                setDetail({ kind: "wheel", id: w.id, name: w.name, realm: w.realm, rarity: w.rarity })
-              }
-            />
-          );
-        };
-        const grouped = wheelSort === "rarity" && wheelRarity === "ALL";
-        if (!grouped) {
-          return (
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {filteredWheels.map(renderTile)}
-            </div>
-          );
-        }
-        return (
-          <div className="space-y-6">
-            {WHEEL_RARITY_GROUPS.map((g) => {
-              const inGroup = filteredWheels.filter((w) => w.rarity === g.key);
-              if (inGroup.length === 0) return null;
-              return (
-                <div key={g.key}>
-                  <div className="mb-2 flex items-center gap-2">
-                    <h4 className="font-title text-xs uppercase tracking-wider text-[var(--gold-bright)]">
-                      {g.label}
-                    </h4>
-                    <span className="text-xs text-[var(--text-dim)]">{inGroup.length}</span>
-                    <div className="gold-rule ml-1 flex-1" />
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                    {inGroup.map(renderTile)}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        );
-      })()}
+      {tab === "wheels" && (
+        <RosterWheels
+          groups={wheelGroupsShown}
+          ready={mounted}
+          onDetails={(w) =>
+            setDetail({ kind: "wheel", id: w.id, name: w.name, realm: w.realm, rarity: w.rarity })
+          }
+        />
+      )}
 
       {/* Covenants */}
       {tab === "covenants" && (

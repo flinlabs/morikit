@@ -98,3 +98,82 @@ export function tileLines(opts: {
   }
   return { line, mark: '', tone: 'none', hint: '' }
 }
+
+/* ---------------------------------------------------------------------------
+   Wheels tab: by rarity first, and SSR wheels by realm.
+--------------------------------------------------------------------------- */
+
+export const WHEEL_RARITIES = ['MYTHIC', 'SSR', 'SR', 'R', 'N'] as const
+export type WheelRarityKey = (typeof WHEEL_RARITIES)[number]
+
+export const WHEEL_RARITY_NAME: Record<WheelRarityKey, string> = {
+  MYTHIC: 'Mythic',
+  SSR: 'SSR',
+  SR: 'SR',
+  R: 'R',
+  N: 'N',
+}
+
+export interface RosterWheel {
+  id: string
+  name: string
+  rarity: string
+  realm: string
+}
+
+export interface WheelGroup<T extends RosterWheel> {
+  rarity: WheelRarityKey
+  count: number
+  /** SSR wheels come one realm at a time. Every other rarity is one list. */
+  sub: { realm?: string; wheels: T[] }[]
+}
+
+/**
+ * The wheels that match the search and filters, by rarity from Mythic down to
+ * N. SSR wheels are split by realm in the order Chaos, Aequor, Caro, Ultra,
+ * with any SSR wheel that has no realm last. By name inside each list.
+ *
+ * Only SSR wheels belong to a realm, so a realm filter shows just those, and
+ * is ignored while a rarity that has no realms is picked.
+ */
+export function wheelGroups<T extends RosterWheel>(opts: {
+  wheels: T[]
+  isOwned: (id: string) => boolean
+  query?: string
+  realm?: Realm | 'ALL'
+  rarity?: WheelRarityKey | 'ALL'
+  ownedOnly?: boolean
+}): WheelGroup<T>[] {
+  const q = (opts.query ?? '').trim().toLowerCase()
+  const rarity = opts.rarity ?? 'ALL'
+  const realm = rarity === 'ALL' || rarity === 'SSR' ? (opts.realm ?? 'ALL') : 'ALL'
+  const byName = (x: T, y: T) => x.name.localeCompare(y.name)
+  const shown = opts.wheels.filter(
+    (w) =>
+      (rarity === 'ALL' || w.rarity === rarity) &&
+      (realm === 'ALL' || w.realm === realm) &&
+      (!q || w.name.toLowerCase().includes(q)) &&
+      (!opts.ownedOnly || opts.isOwned(w.id))
+  )
+  const realms = MENU_REALMS as readonly string[]
+  return WHEEL_RARITIES.map((r) => {
+    const inRarity = shown.filter((w) => w.rarity === r).sort(byName)
+    const sub =
+      r === 'SSR'
+        ? [
+            ...realms.map((realm) => ({
+              realm,
+              wheels: inRarity.filter((w) => w.realm === realm),
+            })),
+            { realm: 'NEUTRAL', wheels: inRarity.filter((w) => !realms.includes(w.realm)) },
+          ].filter((s) => s.wheels.length > 0)
+        : [{ wheels: inRarity }]
+    return { rarity: r, count: inRarity.length, sub }
+  }).filter((g) => g.count > 0)
+}
+
+/** The short line under a wheel's name: its stars and + level, or that it is not owned. */
+export function wheelLine(opts: { owned: boolean; stars: number; stack: number }): string {
+  if (!opts.owned) return 'Not owned'
+  return `${opts.stars} ${opts.stars === 1 ? 'star' : 'stars'} · +${opts.stack}`
+}

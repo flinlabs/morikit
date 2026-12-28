@@ -1,6 +1,13 @@
 import { describe, it, expect } from 'vitest'
-import { getAwakeners } from '@/lib/db'
-import { awakenerGroups, stepCopy, stoppingPoint, tileLines } from '@/lib/roster-view'
+import { getAwakeners, getWheels } from '@/lib/db'
+import {
+  awakenerGroups,
+  stepCopy,
+  stoppingPoint,
+  tileLines,
+  wheelGroups,
+  wheelLine,
+} from '@/lib/roster-view'
 import { MENU_REALMS } from '@/lib/awakener-menu'
 
 /* ---------------------------------------------------------------------------
@@ -107,5 +114,91 @@ describe('the lines on a tile', () => {
     expect(at.hint).toBe('Stopping point: E3. Spend further copies elsewhere.')
     const past = tileLines({ owned: true, slot: 'OE', copies: 2, level: 60, breakpoints: ['E3'] })
     expect(past.mark).toBe('At stop')
+  })
+})
+
+/* ---------------------------------------------------------------------------
+   The Wheels tab: by rarity first, and SSR wheels by realm.
+--------------------------------------------------------------------------- */
+
+const wheels = Object.values(getWheels()).map((w) => ({
+  id: w.id,
+  name: w.name,
+  rarity: w.rarity as string,
+  realm: w.realm as string,
+}))
+
+describe('wheel groups', () => {
+  const all = wheelGroups({ wheels, isOwned: none })
+
+  it('lists the rarities from Mythic down to N', () => {
+    expect(all.map((g) => g.rarity)).toEqual(['MYTHIC', 'SSR', 'SR', 'R', 'N'])
+  })
+
+  it('splits SSR wheels by realm in the order Chaos, Aequor, Caro, Ultra, then no realm', () => {
+    const ssr = all.find((g) => g.rarity === 'SSR')!
+    expect(ssr.sub.map((s) => s.realm)).toEqual(['CHAOS', 'AEQUOR', 'CARO', 'ULTRA', 'NEUTRAL'])
+    for (const s of ssr.sub) expect(s.wheels.every((w) => w.realm === s.realm)).toBe(true)
+  })
+
+  it('keeps every other rarity as one list with no realm heading', () => {
+    for (const g of all.filter((g) => g.rarity !== 'SSR')) {
+      expect(g.sub.length).toBe(1)
+      expect(g.sub[0].realm).toBeUndefined()
+    }
+  })
+
+  it('lists every wheel once, by name inside each list', () => {
+    const ids = all.flatMap((g) => g.sub.flatMap((s) => s.wheels.map((w) => w.id)))
+    expect(ids.length).toBe(wheels.length)
+    expect(new Set(ids).size).toBe(wheels.length)
+    for (const g of all) {
+      expect(g.count).toBe(g.sub.reduce((n, s) => n + s.wheels.length, 0))
+      for (const s of g.sub) {
+        expect(s.wheels.every((w) => w.rarity === g.rarity)).toBe(true)
+        const names = s.wheels.map((w) => w.name)
+        expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)))
+      }
+    }
+  })
+
+  it('narrows by rarity, search and owned', () => {
+    const sr = wheelGroups({ wheels, isOwned: none, rarity: 'SR' })
+    expect(sr.map((g) => g.rarity)).toEqual(['SR'])
+
+    const first = wheels[0]
+    const owned = wheelGroups({ wheels, isOwned: (id) => id === first.id, ownedOnly: true })
+    expect(owned.flatMap((g) => g.sub.flatMap((s) => s.wheels))).toEqual([first])
+
+    const q = first.name.slice(0, 5).toUpperCase()
+    const found = wheelGroups({ wheels, isOwned: none, query: q })
+    const names = found.flatMap((g) => g.sub.flatMap((s) => s.wheels.map((w) => w.name)))
+    expect(names).toContain(first.name)
+    expect(names.every((n) => n.toUpperCase().includes(q))).toBe(true)
+
+    expect(wheelGroups({ wheels, isOwned: none, query: 'zzzz' })).toEqual([])
+  })
+
+  it('shows only that realm for a realm filter, and ignores it for a rarity with no realms', () => {
+    const caro = wheelGroups({ wheels, isOwned: none, realm: 'CARO' })
+    expect(caro.map((g) => g.rarity)).toEqual(['SSR'])
+    expect(caro[0].sub.map((s) => s.realm)).toEqual(['CARO'])
+
+    const srAll = wheelGroups({ wheels, isOwned: none, rarity: 'SR' })
+    const srCaro = wheelGroups({ wheels, isOwned: none, rarity: 'SR', realm: 'CARO' })
+    expect(srCaro).toEqual(srAll)
+    expect(srCaro[0].count).toBeGreaterThan(0)
+  })
+})
+
+describe('the line on a wheel tile', () => {
+  it('gives the stars and the + level of an owned wheel', () => {
+    expect(wheelLine({ owned: true, stars: 3, stack: 12 })).toBe('3 stars · +12')
+    expect(wheelLine({ owned: true, stars: 1, stack: 3 })).toBe('1 star · +3')
+    expect(wheelLine({ owned: true, stars: 0, stack: 0 })).toBe('0 stars · +0')
+  })
+
+  it('says only that a wheel is not owned', () => {
+    expect(wheelLine({ owned: false, stars: 3, stack: 12 })).toBe('Not owned')
   })
 })
