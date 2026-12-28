@@ -12,7 +12,8 @@ import type {
   ArcRuleset,
 } from './types'
 
-const ROSTER_KEY = 'morimens_roster_v1'
+/** Where the collection is saved in the browser. Never rename: it would orphan every saved collection. */
+export const ROSTER_KEY = 'morimens_roster_v1'
 
 // ---------------------------------------------------------------------------
 // Default values

@@ -14,7 +14,7 @@
 
 import { useEffect, useState } from "react";
 
-const SEEN_KEY = "mtb.quickstart.seen.v1";
+export const SEEN_KEY = "mtb.quickstart.seen.v1";
 
 const STEPS: { title: string; body: React.ReactNode }[] = [
   {
