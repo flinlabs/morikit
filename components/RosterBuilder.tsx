@@ -1248,6 +1248,7 @@ export default function RosterBuilder({
             // an export code, a score) carries over to the next.
             key={activeTeam}
             title={showTabs ? `Team ${activeTeam + 1}` : "Your Lineup"}
+            howOpen
             onScore={(score) =>
               setTeamBoards((prev) =>
                 prev[activeTeam] && prev[activeTeam].score !== score

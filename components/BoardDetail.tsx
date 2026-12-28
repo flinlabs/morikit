@@ -19,6 +19,7 @@ import {
   wheelMainstatText,
 } from "@/lib/catalog-client";
 import { covenantPlan, enlightenText, nextStep } from "@/lib/team-card";
+import { teamPlays } from "@/lib/team-plays";
 import type { SlotPlan } from "./FormationBoard";
 
 export type BoardDetailWhat =
@@ -224,9 +225,7 @@ export default function BoardDetail({
           />
         </p>
         <p className={muted}>
-          {w?.owned
-            ? `Shown at ${stars} of 3 stars, where yours is.`
-            : "Shown at 0 of 3 stars."}
+          {w?.owned ? `Shown at ${stars} of 3 stars, where yours is.` : "Shown at 0 of 3 stars."}
         </p>
       </Section>
     ) : null;
@@ -324,15 +323,29 @@ export default function BoardDetail({
         {next && <p className={`${line} font-semibold text-[var(--warn)]`}>{next}</p>}
       </>
     );
+    const does = teamPlays([member.id]).members[0];
     body = (
-      <Section title="Setup">
-        <p className={line}>Wheel 1: {wheelLine(plan?.wheelIds?.[0])}</p>
-        <p className={line}>Wheel 2: {wheelLine(plan?.wheelIds?.[1])}</p>
-        <p className={line}>
-          Covenant: {plan?.covenantId ? covenantMeta?.[plan.covenantId]?.name ?? "Covenant" : "none"}
-        </p>
-        {goal && <p className={muted}>Covenant wants {goal.orderText}.</p>}
-      </Section>
+      <>
+        {does && (
+          <Section title={`What ${member.name} does`}>
+            {does.does.map((t) => (
+              <p key={t} className={line}>
+                {t}
+              </p>
+            ))}
+            {does.when && <p className={muted}>{does.when}</p>}
+          </Section>
+        )}
+        <Section title="Setup">
+          <p className={line}>Wheel 1: {wheelLine(plan?.wheelIds?.[0])}</p>
+          <p className={line}>Wheel 2: {wheelLine(plan?.wheelIds?.[1])}</p>
+          <p className={line}>
+            Covenant:{" "}
+            {plan?.covenantId ? (covenantMeta?.[plan.covenantId]?.name ?? "Covenant") : "none"}
+          </p>
+          {goal && <p className={muted}>Covenant wants {goal.orderText}.</p>}
+        </Section>
+      </>
     );
   }
 
@@ -417,6 +430,6 @@ export default function BoardDetail({
         </div>
       </section>
     </div>,
-    document.body
+    document.body,
   );
 }

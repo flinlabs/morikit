@@ -11,6 +11,7 @@ import { KeywordText } from "@/lib/template";
 import { covenantWants, enlightenText, nextStep } from "@/lib/team-card";
 import { nextSlotAfterPick } from "@/lib/awakener-menu";
 import { realmNotes } from "@/lib/realm-notes";
+import HowTeamWorks from "./HowTeamWorks";
 import AwakenerMenu from "./AwakenerMenu";
 import BoardDetail, { type BoardDetailWhat } from "./BoardDetail";
 import DetailModal, { type DetailTarget } from "./DetailModal";
@@ -812,6 +813,7 @@ export default function FormationBoard({
   onTogglePin,
   onScore,
   takenElsewhere,
+  howOpen,
 }: {
   title?: string;
   awakeners: AwkLite[];
@@ -838,6 +840,8 @@ export default function FormationBoard({
   onScore?: (score: number | undefined) => void;
   /** Members of the other boards, where teams may not share one (D-Tide). */
   takenElsewhere?: ReadonlySet<string>;
+  /** Start with "How this team works" open. Closed where several boards share a page. */
+  howOpen?: boolean;
 }) {
   const roster = useRosterStore((s) => s.roster);
 
@@ -1010,6 +1014,10 @@ export default function FormationBoard({
   const pureChaos = realms.length > 1 && realms.every((r) => r === "CHAOS");
 
   const posse = posseId ? posseMeta?.[posseId] : undefined;
+
+  // The one gap shown beside the score. The engine's note about a rewritten
+  // realm is passed over: "Realm effects on this team" says that in full.
+  const boardGap = scored?.coverageGaps?.find((g) => !/ present — /.test(g));
 
   // What the realms on this board switch on or off, for whoever is on it now.
   const realmLines = realmNotes(
@@ -1194,10 +1202,8 @@ export default function FormationBoard({
               memberCount={scored.memberCount}
             />
           )}
-          {scored?.coverageGaps?.length ? (
-            <span className="text-[11px] text-[var(--text-dim)]">
-              {scored.coverageGaps[0]}
-            </span>
+          {boardGap ? (
+            <span className="text-[11px] text-[var(--text-dim)]">{boardGap}</span>
           ) : null}
         </div>
       )}
@@ -1272,6 +1278,18 @@ export default function FormationBoard({
           ))}
         </div>
       )}
+
+      <HowTeamWorks
+        defaultOpen={howOpen}
+        members={slots
+          .map((id) => (id ? byId[id] : undefined))
+          .filter((a): a is AwkLite => !!a)
+          .map((a) => ({
+            id: a.id,
+            name: a.name,
+            role: plans?.[a.id]?.role ?? (a.roles?.[0] ? humanRole(a.roles[0]) : undefined),
+          }))}
+      />
 
       {dp && <ItemDrawer {...dp} />}
 

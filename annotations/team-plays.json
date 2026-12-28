@@ -1,0 +1,982 @@
+{
+  "about": "What each Awakener does, said from their own cards, Exalt, talents and enlightens. Numbers in a line hold at every skill level and enlighten unless the line names an enlighten. plans are for a known lineup of four and apply only when all four are on the board. forms are for an Awakener who changes into another form.",
+  "awakeners": {
+    "awakener-0001": {
+      "name": "\"24\"",
+      "does": [
+        "Her Exalt deals Pierce DMG and switches her between Depressed and Manic Personas.",
+        "Each of her cards has a Depressed Persona effect and a Manic Persona effect.",
+        "Her Rouse gives a different effect in each Realm: Chaos, Aequor, Caro or Ultra."
+      ],
+      "when": "From E2, Symbiotic Aberration inflicts Weakness in Depressed state and Vulnerable in Manic state."
+    },
+    "awakener-0002": {
+      "name": "Agrippa",
+      "does": [
+        "Her Exalt gives Shield and inflicts Poison on all enemies.",
+        "With Devour, her Exalt also gives STR and Alert, which increases Shield gained.",
+        "Reluctant Alms gives Shield and doubles the current Embryo Fusion."
+      ],
+      "when": "Colorless Spiral returns from the Discard pile to hand whenever Devour is triggered."
+    },
+    "awakener-0003": {
+      "name": "Aigis",
+      "does": [
+        "After her Rouse, each card she plays applies 1 turn of Vulnerable to all enemies.",
+        "Her Exalt hits all enemies and applies 2 turns of Vulnerable.",
+        "With Devour, her Exalt applies 1 turn of Petrify to all enemies, so they cannot act."
+      ],
+      "when": "Enemies that were Petrified before cannot be Petrified again."
+    },
+    "awakener-0004": {
+      "name": "Alva",
+      "does": [
+        "Her Exalt gives Shield and makes all enemies Vulnerable for 1 turn.",
+        "Her Exalt also discards Symptom Cards and State Cards from hand and draws a card for each one.",
+        "Combat Stance costs 0, gives Shield and dispels Sealed from all Awakeners."
+      ],
+      "when": "Precision Slash counts as a Strike, and each point of Shield increases its DMG by 3."
+    },
+    "awakener-0005": {
+      "name": "Aurita",
+      "does": [
+        "After her Rouse, each time she deals DMG she commands 1 Tentacle to attack.",
+        "Her Exalt expends up to 10 Gland Division for 1 more DMG instance each.",
+        "Gland Division costs 0, deals DMG and gives Aliemus when it is discarded."
+      ]
+    },
+    "awakener-0006": {
+      "name": "Caecus",
+      "does": [
+        "After his Rouse, each card he plays restores HP and gives him stacks of Counter.",
+        "His Exalt restores HP and inflicts 1 stack of Vulnerable on all enemies.",
+        "Protective Scales gives Shield and makes Counter trigger an additional time until his next turn."
+      ]
+    },
+    "awakener-0007": {
+      "name": "Casiah",
+      "does": [
+        "Telekinesis costs 0 and counts as a Strike. It adds 1 card from Ultra Space to hand for 2 less Arithmetica.",
+        "Poof! discards Symptom Cards and State Cards, shuffles the rest of the hand into the Draw Pile and redraws.",
+        "Her Exalt hits all enemies and draws cards. Each Casiah Command Card drawn hits a random enemy."
+      ],
+      "when": "After her Rouse, she gains Temporary STR for each card played."
+    },
+    "awakener-0008": {
+      "name": "Castor",
+      "does": [
+        "Onyx Plume costs 0, deals DMG and draws 1 card. Kept in hand at turn end, it gives Shield.",
+        "The first Onyx Plume played each turn inflicts Corrosion on all enemies.",
+        "Stygian Wings gives Shield and inflicts Weakness on all enemies for 1 turn."
+      ],
+      "when": "DMG dealt by Castor does not remove Corrosion. Active DMG or Tentacle DMG from the rest of the team does."
+    },
+    "awakener-0009": {
+      "name": "Celeste",
+      "does": [
+        "Tintless Dream and Everlasting Phantasm both restore HP.",
+        "Everlasting Phantasm inflicts Weakness on all enemies for 1 turn.",
+        "After her Exalt, lethal DMG triggers a revive. Below E3 it can only trigger once per battle."
+      ],
+      "when": "From E3, the revive can apply again after an interval of 6 turns."
+    },
+    "awakener-0010": {
+      "name": "Clementine",
+      "does": [
+        "Her Exalt hits all enemies, gives Keyflare and turns her Symbiosis into Psychic Trauma or Phobic Fixation.",
+        "Each stack of Psychic Trauma increases DMG taken by 3%. Each stack of Phobic Fixation reduces DMG dealt by 3%.",
+        "Soulsalve restores HP and temporarily reduces all enemies' STR. Her cards give STR through Quasar."
+      ],
+      "when": "From E2, her Base DMG rises for each Symbiosis her Exalt removes and again at the end of each battle."
+    },
+    "awakener-0011": {
+      "name": "Corposant",
+      "does": [
+        "Pilot cards give Shield, and when discarded they grant STR and Tentacle DMG.",
+        "Lightning Retribution hits randomly 5 times and returns to hand when it is discarded.",
+        "Her Exalt gives Shield and 3 Temporary Tentacles, then discards the hand and draws the same number."
+      ],
+      "when": "From E2, Ominous Semaphore inflicts Weakness on all enemies. From E3, her Exalt inflicts Vulnerable."
+    },
+    "awakener-0012": {
+      "name": "Daffodil",
+      "does": [
+        "Skull Reaver hits the enemy with the lowest HP. Each kill by Daffodil raises its Base DMG for the stage.",
+        "Heterogeneous Tides gives STR and makes all enemies Vulnerable.",
+        "The Exalt hits all enemies and creates a custom Thousand Mirage card."
+      ],
+      "when": "A Thousand Mirage can inflict Poison (Miasma base card) or give Temporary Counter (Mirror base card)."
+    },
+    "awakener-0013": {
+      "name": "Doll",
+      "does": [
+        "Outer Surgery restores HP and inflicts Weakness on all enemies.",
+        "Equivalent Exchange heals, discards all cards in hand and heals more for each card discarded.",
+        "Doll's Exalt restores HP and gives other Awakeners Aliemus."
+      ],
+      "when": "After the Rouse, Doll gains Shield whenever Doll performs Healing."
+    },
+    "awakener-0014": {
+      "name": "Doresain",
+      "does": [
+        "His Exalt hits the enemy with the lowest HP. Its Final DMG rises for every 1% HP the target has lost.",
+        "Netherward Path hits all enemies and inflicts 1 turn of Vulnerable. He loses 10% Current HP to play it.",
+        "He gathers a Corpse from each kill or Exalt on a Boss. Each Corpse puts 1 Evernight's Revel into hand."
+      ],
+      "when": "Holding 3 Corpses, his Exalt consumes them to restore HP and double its Crit. DMG Bonus."
+    },
+    "awakener-0015": {
+      "name": "Erica",
+      "does": [
+        "Her Exalt gives Shield, hits all enemies and applies 1 stack of Weakness and Vulnerable.",
+        "Unleash: Mecha costs 0 and gives Temporary STR and Keyflare.",
+        "When a card enters Ultra Space it becomes Retract: Mecha, which gives Temporary Alert and Keyflare."
+      ],
+      "when": "After her Rouse, she gains Temporary Alert whenever she generates Shield."
+    },
+    "awakener-0016": {
+      "name": "Faint",
+      "does": [
+        "The Exalt gives Counter. It also raises Death Resistance while that is below a set limit.",
+        "Sprouting Bud gives Shield and restores HP. It takes effect one more time once Death Resistance has triggered.",
+        "Nutrient Absorption gives STR and temporarily reduces all enemies' STR."
+      ],
+      "when": "With Devour, the Exalt inflicts Weakness on all enemies for 2 turns."
+    },
+    "awakener-0017": {
+      "name": "Faros",
+      "does": [
+        "Deep Currents inflicts Poison on all enemies each time Tentacle DMG is dealt this turn.",
+        "After the Rouse, each card Faros plays draws 1 card, up to 3 times per turn.",
+        "The Exalt gives Shield and puts up to 3 chosen cards from the Draw Pile into hand."
+      ]
+    },
+    "awakener-0018": {
+      "name": "Doll: Inferno",
+      "does": [
+        "The Exalt gives other Awakeners Aliemus, inflicts Poison on all enemies and grants DMG Amplification.",
+        "Self-Destruct offers Elation for team DMG Amplification or Curse to reduce all enemies' STR.",
+        "Fate's Descent gives Aliemus and recovers HP, with one more recovery for every 50 Aliemus held."
+      ],
+      "when": "In Boss Battles, Finale builds each turn and after each Exalt. At 10 stacks, Illusion's End goes into hand."
+    },
+    "awakener-0019": {
+      "name": "Helot: Catena",
+      "does": [
+        "Hatred Unleashed hits all enemies and inflicts an equal amount of Bleed.",
+        "Crimson Shackles becomes Bloodthirsty Flail after 3 plays. The Flail counts as a Strike and triggers Bleed.",
+        "During the turn of her Exalt, her Active DMG applies Bleed."
+      ],
+      "when": "From E3, her Exalt breaks the target's Shield and stops the target from obtaining Shield for 1 turn."
+    },
+    "awakener-0020": {
+      "name": "Ramona: Timeworn",
+      "does": [
+        "Her Exalt gives Keyflare and returns copies of the last 3 different Command Cards played in the previous turn.",
+        "Sight Unbound gives STR and adds 1 chosen card from the Draw Pile to hand for 1 less Arithmetica.",
+        "Her cards trigger stronger Loop effects by consuming 3 stacks of Negentropy."
+      ],
+      "when": "After her Rouse, each card she plays without triggering Loop gives 1 Negentropy and 50 Keyflare."
+    },
+    "awakener-0021": {
+      "name": "Goliath",
+      "does": [
+        "The Exalt offers Usurp, which gives Temporary STR based on Tentacle DMG.",
+        "Blade's Dominion deals DMG to all enemies, and STR has 3 times the effect on it.",
+        "Law of the Strongest temporarily removes all enemies' STR."
+      ]
+    },
+    "awakener-0022": {
+      "name": "Hameln",
+      "does": [
+        "Memory Rondo gives STR and adds 2 Insight to hand. Each Insight draws 1 card and gives 1 Arithmetica.",
+        "The Exalt deals Pierce DMG 3 times and steals STR. It adds Rondino to a chosen Command Card in hand.",
+        "After the Rouse, each turn starts with a Symphony of Harmony in hand."
+      ],
+      "when": "Symphony of Harmony makes the next Command Card cost 2 less, or cost 2 more and take effect 2 times."
+    },
+    "awakener-0023": {
+      "name": "Helot",
+      "does": [
+        "Her Exalt increases the Final DMG dealt by Strike cards this turn.",
+        "With Devour, her Exalt draws 3 Strike cards and raises the Temporary Hand Limit by 2.",
+        "Lasting Loathe hits all enemies, inflicts Bleed and adds 2 random Strike cards to hand."
+      ],
+      "when": "Shattering Strike gains Base DMG for each other Strike in hand, then discards all Strikes."
+    },
+    "awakener-0024": {
+      "name": "Horla",
+      "does": [
+        "Carol Psalm costs 0 and gives Aliemus to 1 other Awakener.",
+        "Her Exalt restores HP and gives other Awakeners Aliemus, Temporary Crit. Rate and Crit. DMG.",
+        "A Psalm that triggers Leap puts her in an Emotion state, which gives the team a passive buff."
+      ],
+      "when": "From E1, Snarl Psalm applies Vulnerable and Elegy Psalm applies Weakness to all enemies."
+    },
+    "awakener-0025": {
+      "name": "Jenkin",
+      "does": [
+        "Her Exalt places extra Get 'em, Brown! cards into hand at 0 Arithmetica Cost and gives Temporary Crit. DMG.",
+        "Get 'em! Brown! hits all enemies, and its DMG rises with each use in the battle.",
+        "Mice Assemble puts a Swarm Impact that hits X+4 times on top of the Draw Pile."
+      ],
+      "when": "Her Rouse gives Crit. Rate, plus Temporary Crit. DMG each time she deals DMG."
+    },
+    "awakener-0026": {
+      "name": "Karen",
+      "does": [
+        "The Exalt restores HP, inflicts Poison on all enemies and adds 1 Marvelous Cuisine to hand.",
+        "Marvelous Cuisine costs 0 and gives 1 Arithmetica. It can be used 3 times.",
+        "Toad Stew inflicts Poison and 1 turn of Weakness on all enemies and heals."
+      ]
+    },
+    "awakener-0027": {
+      "name": "Kathigu-Ra",
+      "does": [
+        "The Exalt deals Pierce DMG to all enemies and draws 2 of Kathigu-Ra's Command Cards.",
+        "Fiamma stacks strengthen a card. Each stack consumed gives 1 Combust.",
+        "At 10 Combust, Kathigu-Ra gains 2 Arithmetica and every Solarflare becomes Hyperflare."
+      ],
+      "when": "Hyperflare hits all enemies and gains STR bonus for each Arithmetica and each Combust it consumes."
+    },
+    "awakener-0028": {
+      "name": "Leigh",
+      "does": [
+        "Her Exalt restores HP and gives STR. With Devour it also restores 16% of lost HP.",
+        "After her Rouse, each card she plays adds Embryo Fusion.",
+        "Pain and Pleasure hits randomly 3 times. Next turn she gains 1 Shield for every 2 HP lost."
+      ]
+    },
+    "awakener-0029": {
+      "name": "Lily",
+      "does": [
+        "Forbidden Swamp gives Shield and inflicts Poison on all enemies.",
+        "Her Exalt gives Shield and restores HP from Endure. For 1 turn, attackers are inflicted with Poison.",
+        "Strike to Protect counts as a Strike. It gains DMG from Endure and triggers the target's Poison."
+      ],
+      "when": "While she is in the team, every point of HP lost gives 1 stack of Endure."
+    },
+    "awakener-0030": {
+      "name": "Liz",
+      "does": [
+        "Green Flames deals Pierce DMG and inflicts Poison equal to 50% of the damage.",
+        "Kept in hand or Ultra Space at turn end, Green Flames becomes Corrupted Flames, then Deadly Flames.",
+        "Her Exalt gives Temporary STR, then discards all Liz cards from hand and triggers their effects."
+      ],
+      "when": "After her Rouse, every 3 times she deals damage puts 1 Green Flames into hand."
+    },
+    "awakener-0031": {
+      "name": "Lotan",
+      "does": [
+        "The Exalt hits all enemies. Each Strike played this battle increases its DMG.",
+        "Blade of Defiance hits a random enemy 3 times. Each Strike played this turn lowers its cost by 1.",
+        "The Rouse increases Lotan's number of hits by 1."
+      ],
+      "when": "From E1, Blade of Defiance is considered a Strike. From E2, Tides of Hubris is too."
+    },
+    "awakener-0032": {
+      "name": "Miryam",
+      "does": [
+        "Her Rouse inflicts 1 stack of Weakness and Vulnerable on all enemies and spawns 1 Tentacle.",
+        "The Chosen One gives Aliemus to 1 other Awakener.",
+        "Her Exalt inflicts Poison on all enemies and gives a buff that depends on the Tentacle Stance."
+      ],
+      "when": "From E1, Exalted Pyre also grants Temporary Crit. DMG."
+    },
+    "awakener-0033": {
+      "name": "Mouchette",
+      "does": [
+        "Her Exalt hits all enemies and raises all Awakeners' Strike DMG this turn.",
+        "For every 2 Strike cards played she performs a Pursuit, up to 4 times per turn.",
+        "Mortal Blast and Shining☆Crush both count as Strikes."
+      ],
+      "when": "After her Rouse, each Dramatic Encounter raises her Strike Temporary Final DMG."
+    },
+    "awakener-0034": {
+      "name": "Murphy",
+      "does": [
+        "Her Exalt reduces all enemies' DMG by 50%. When attacked, you receive half the DMG as Sacrifice for 1 turn.",
+        "Vortex Reversed hits all enemies, inflicts Weakness and Vulnerable for 1 turn and removes Sacrifice stacks.",
+        "After her Rouse, each card she plays gives 1 Temporary Tentacle and Keyflare Regen, up to 3 times per turn."
+      ]
+    },
+    "awakener-0035": {
+      "name": "Murphy: Fauxborn",
+      "does": [
+        "When Murphy: Fauxborn is on the team, the Aequor Realm is replaced with Benthos: Aequor.",
+        "The Exalt inflicts Birth Ritual on all enemies and hits the enemy with Highest HP 5 times.",
+        "Waltz of Lemuria gives Keyflare and an effect that depends on the Tentacle Stance."
+      ],
+      "when": "From E2, Crit. Rate rises per Tentacle and Crit. DMG rises with Sacrifice stacks."
+    },
+    "awakener-0036": {
+      "name": "Nautila",
+      "does": [
+        "The Exalt gives Shield and Counter, increases current Shield by 50% and triggers Counter against all enemies.",
+        "No Trespassing gives Shield and Temporary Counter, with 3 times the Temporary Counter in Boss Battles.",
+        "Short-Term Memory gives Shield and gives Aliemus to 1 other Awakener."
+      ]
+    },
+    "awakener-0037": {
+      "name": "Nymphaea",
+      "does": [
+        "Her Exalt inflicts Poison on all enemies and triggers Poison in the same action.",
+        "Knell of Death inflicts Poison on all enemies and applies Weakness and Vulnerable.",
+        "Midnight Tide hits the enemy with the highest HP and applies an equal amount of Poison."
+      ],
+      "when": "After her Rouse, the Poison she inflicts increases at each turn end."
+    },
+    "awakener-0038": {
+      "name": "Ogier",
+      "does": [
+        "His Exalt gives Shield and Temporary STR.",
+        "Piercing Strike deals Pierce DMG and inflicts Vulnerable.",
+        "His Rouse gives STR, and he gains more STR each time he plays a card."
+      ]
+    },
+    "awakener-0039": {
+      "name": "Pandia",
+      "does": [
+        "Her Exalt hits all enemies 2 times. Each stack of Counter increases its DMG by 1.",
+        "Her Rouse gives Counter, and she gains more Counter each time she deals DMG.",
+        "Wax-Hot Desire gives Counter, steals STR from all enemies and removes all enemies' Counter."
+      ]
+    },
+    "awakener-0040": {
+      "name": "Pickman",
+      "does": [
+        "His Exalt raises other Awakeners' Exalt Final DMG, Shield and Healing this turn.",
+        "Chromaphage deals guaranteed Critical DMG to all enemies 3 times and steals STR each time.",
+        "Lifelike Rendition adds Embryo Fusion and lets him Discover a Relic that lasts 1 turn."
+      ],
+      "when": "Each Discover triggered this turn lowers the Base Arithmetica Cost of Chromaphage by 1."
+    },
+    "awakener-0041": {
+      "name": "Pollux",
+      "does": [
+        "The first Command Card he plays each turn gains Atonement by Pain: more DMG, Shield and Aliemus.",
+        "After each battle, his Base DMG and the Atonement by Pain DMG effect rise by 20% for the exploration.",
+        "His Exalt hits all enemies and adds 1 Sacred Heart to hand. Each Sacred Heart played gives 3 Sin Mark."
+      ],
+      "when": "The Atonement by Pain DMG effect is doubled in a Boss Battle."
+    },
+    "awakener-0042": {
+      "name": "Ramona",
+      "does": [
+        "Her Exalt gives Keyflare and adds 1 card from the Draw Pile or Discard Pile to hand at 0 Arithmetica Cost.",
+        "After her Rouse, each card she plays gives 1 Arithmetica, up to 3 times per turn.",
+        "Assault Thesis temporarily reduces all enemies' STR and draws 1 card."
+      ]
+    },
+    "awakener-0043": {
+      "name": "Ryker",
+      "does": [
+        "His Exalt hits all enemies and draws 1 to 6 cards at random. He gains STR for each card drawn.",
+        "Unexpected Gain adds a chosen card from the Draw Pile to hand. On a critical hit that card costs less.",
+        "His Rouse gives STR and a Chaotic Legacy Relic for the battle."
+      ],
+      "when": "The Octahedron Dice makes all enemies Vulnerable for 1 turn on a roll of 4 or higher."
+    },
+    "awakener-0044": {
+      "name": "Salvador",
+      "does": [
+        "Blessed are the Bones inflicts Weakness on all enemies and adds Embryo Fusion and Crimson Furnace.",
+        "His Exalt gives Shield and applies Vulnerable to all enemies for 1 turn.",
+        "End of Suffering hits all enemies. Its Redemption choice turns all Crimson Furnace into Shield."
+      ]
+    },
+    "awakener-0045": {
+      "name": "Sanga",
+      "does": [
+        "Her Exalt gives Shield and deals DMG to all enemies that grows with her Shield.",
+        "After her Rouse, each time she generates Shield she gains Tentacle DMG.",
+        "Her Exalt deals 1 extra instance of DMG in Boss Battles."
+      ]
+    },
+    "awakener-0046": {
+      "name": "Sorel",
+      "does": [
+        "Her Exalt hits randomly several times and restores HP at turn end.",
+        "Her Exalt consumes every Embryo in hand. Each one adds 3 instances of DMG.",
+        "After her Rouse, each instance of DMG she deals gives Temporary STR."
+      ],
+      "when": "Only Embryo cards in hand when she uses her Exalt are consumed."
+    },
+    "awakener-0047": {
+      "name": "Tawil",
+      "does": [
+        "The Exalt gives Keyflare and Discovers 5 Skill Cards from the current Realm. Up to 3 go into hand.",
+        "The next Tawil Command Card played after the Exalt takes effect 1 additional time.",
+        "Pinions of Time gives STR and shuffles Twin Wings into the Draw Pile. Each Wing shuffles in the next."
+      ],
+      "when": "A Wing card can be played for 500 Keyflare when Arithmetica is insufficient."
+    },
+    "awakener-0048": {
+      "name": "Thais",
+      "does": [
+        "Sacred Blood's Instinct adds Embryo Fusion and Keyflare, plus Weakness, Vulnerable or more Embryo Fusion.",
+        "Ancient Caress gives Aliemus to Thais and to 1 other Awakener.",
+        "The Exalt hits all enemies and places 2 copies of a chosen Command Card into hand."
+      ],
+      "when": "The Rouse gives a Scion of Purity. With no Embryo in hand, it can trigger Devour twice."
+    },
+    "awakener-0049": {
+      "name": "Tinct",
+      "does": [
+        "Her Exalt gives STR and Temporary Crit. Rate. It lowers the cost of 5 random cards in hand by 1 this turn.",
+        "Distant Melody gives Shield and Crit. Rate in the next turn.",
+        "Requiem steals STR from all enemies and guarantees that the next card played this turn will Leap."
+      ]
+    },
+    "awakener-0050": {
+      "name": "Tulu",
+      "does": [
+        "His Exalt gives 1 Tentacle, Temporary Tentacle DMG, Temporary STR and Temporary Crit. Rate.",
+        "Abyss Order deals Pierce DMG to all enemies and commands all Tentacles to attack.",
+        "When his Strike, Defense or Skill cards are discarded, 1 Tentacle attacks all enemies."
+      ]
+    },
+    "awakener-0051": {
+      "name": "Uvhash",
+      "does": [
+        "The Exalt hits all enemies, and STR takes 5x effect on it.",
+        "Screech, Blood! costs 0 Arithmetica and 10% of Current HP. It hits all enemies and gives STR.",
+        "After the Rouse, Uvhash is immune to Sealed and gains Crit. Rate and Crit. DMG."
+      ],
+      "when": "The Rouse bonus and the Aliemus from Boil, Blood! double when HP is below 25%."
+    },
+    "awakener-0052": {
+      "name": "Wanda",
+      "does": [
+        "Keeper of the Lost gives Counter and temporarily reduces all enemies' STR.",
+        "Her Exalt gives Shield and Counter and guarantees the next Leap this turn.",
+        "For 10 Dreamlure her Exalt puts all enemies in Murmur for 1 turn. Their Active DMG drops and attacks double."
+      ],
+      "when": "She gains 1 stack of Dreamlure at the start of each turn. Dreamlure carries over between battles."
+    },
+    "awakener-0053": {
+      "name": "Winkle",
+      "does": [
+        "The Exalt gives Shield and Counter and gives Aliemus to 1 other Awakener.",
+        "Energy Beam removes all enemy Barrier, deals DMG with 1 turn of Weakness and gives Keyflare.",
+        "After the Rouse, each card Winkle plays gives Aliemus and Counter."
+      ],
+      "when": "From E3, the Awakener chosen by the Exalt can release Exalt twice this turn."
+    },
+    "awakener-0054": {
+      "name": "Xu",
+      "does": [
+        "Fan-Sealed Kiss inflicts Poison on all enemies and temporarily reduces their STR.",
+        "Bonesick Longing deals guaranteed Critical Hit DMG to all enemies and triggers Poison.",
+        "Her Exalt gives 3 Arithmetica, inflicts Poison on all enemies and offers Betroth or Enthrall."
+      ],
+      "when": "Her Resonance 3 effects trigger once other Awakeners have played a total of 3 Command Cards."
+    },
+    "awakener-0055": {
+      "name": "Vortice",
+      "does": [
+        "When she is on the team, the Aequor Realm is replaced with Benthos: Aequor.",
+        "Her Exalt costs 200 Aliemus. It hits all enemies and deals extra DMG to the enemy with the highest HP.",
+        "Reload! gives Vortex Reload. After another Awakener's Exalt she fires Vortex! Shell! as a Pursuit."
+      ],
+      "when": "When the Posse Drowned Innocence is used, she performs her Pursuit Vortex! Shell! as well."
+    },
+    "awakener-0056": {
+      "name": "Arachne",
+      "does": [
+        "When she is in the party, the Ultra Realm is replaced with the Singularity: Ultra Realm.",
+        "Her Exalt costs 150 Aliemus and gives Temporary DMG Amplification and Shield.",
+        "Eternal Weave inflicts Final Verdict on all enemies, which kills a target whose HP falls to the stack count."
+      ],
+      "when": "With Singularity Warp, each Command Card another Awakener plays that turn spends 1 Weaver on her Pursuit."
+    },
+    "awakener-0057": {
+      "name": "Saya",
+      "does": [
+        "When she is in the party, the Caro Realm is replaced with the Propagation: Caro Realm.",
+        "Viscera Blossoms costs 0 and inflicts Corrosion on all enemies. It discards all Command Cards and redraws.",
+        "Her Exalt costs 200 Aliemus. It gives Shield and copies another Awakener's Basic Command Cards."
+      ],
+      "when": "Active DMG or Tentacle DMG removes Corrosion, and the target loses HP equal to 300% of those stacks."
+    },
+    "awakener-0058": {
+      "name": "Pontos",
+      "does": [
+        "When he is on the team, the Aequor Realm is replaced with Benthos: Aequor.",
+        "His Gaunt cards give Aliemus, Tentacle DMG, or Fixed DMG to the lowest-HP enemy.",
+        "His Exalt temporarily lowers all enemies' STR and deals Fixed DMG to the lowest-HP enemy."
+      ],
+      "when": "From E3, discarding a Gaunt lowers its Arithmetica Cost by 1."
+    },
+    "awakener-0059": {
+      "name": "Lotan: Cetarchon",
+      "does": [
+        "When she is in the party, the Chaos Realm is replaced with the Primordia: Chaos Realm.",
+        "Long Blade: Perish counts as a Strike and hits all enemies. Each Strike played this turn lowers its cost.",
+        "Her Exalt costs 200 Aliemus and consumes Great Blade: Whalefall to hit the enemy with the highest DMG."
+      ],
+      "when": "While Great Blade: Whalefall is in hand, all enemies deal 25% more DMG to your team."
+    },
+    "awakener-0060": {
+      "name": "Caraboo",
+      "does": [
+        "When she is in the party, the Caro Realm is replaced with the Propagation: Caro Realm.",
+        "Snowy Hex deals Fixed DMG to the highest-HP enemy and inflicts Weakness for 2 turns.",
+        "Her Exalt gives Shield and hits all enemies several times. With Devour, each hit inflicts Corrosion."
+      ],
+      "when": "Miracle Blessing adds Blessing cards. Each one gives a Gift and comes with a Price."
+    },
+    "awakener-0061": {
+      "name": "Ogier: Oathbound",
+      "does": [
+        "When he is in the party, the Chaos Realm is replaced with the Primordia: Chaos Realm.",
+        "His Exalt gives Shield and STR. Each stack of Undertow it consumes increases both.",
+        "Endless Shadow temporarily reduces all enemies' STR and gives STR, up to 5 more times for X Arithmetica."
+      ],
+      "when": "After his Rouse, Sin-Stained Spear applies Corrosion equal to the DMG it deals, once per turn."
+    },
+    "awakener-0062": {
+      "name": "Vivian",
+      "does": [
+        "When she is in the party, the Chaos Realm is replaced with the Primordia: Chaos Realm.",
+        "Soup Rains from Above inflicts Corrosion on all enemies.",
+        "Whatever's at Hand gives Aliemus to 1 other Awakener. Her Exalt recovers HP and gives STR."
+      ],
+      "when": "Her Skills and Exalt end in Quality Nap. She falls asleep and cannot act for the rest of the turn."
+    },
+    "awakener-0063": {
+      "name": "Tulu: Godking",
+      "does": [
+        "When he is on the team, the Aequor Realm is replaced with Benthos: Aequor.",
+        "With Resonance 3, his Strike inflicts Vulnerable and his Defense inflicts Weakness on all enemies.",
+        "Great Old Decree commands all Tentacles to attack all enemies and gives the other Awakeners Aliemus."
+      ],
+      "when": "In boss battles only, he becomes Tulu: Theophany when the team is about to be defeated or after six turns."
+    }
+  },
+  "plans": [
+    {
+      "members": [
+        "awakener-0003",
+        "awakener-0023",
+        "awakener-0033",
+        "awakener-0042"
+      ],
+      "names": [
+        "Aigis",
+        "Helot",
+        "Mouchette",
+        "Ramona"
+      ],
+      "lines": [
+        "Mouchette's Exalt hits all enemies and raises all Awakeners' Strike DMG this turn.",
+        "For every 2 Strike cards played, Mouchette performs a Pursuit, up to 4 times per turn.",
+        "Helot's Exalt increases the Final DMG dealt by Strike cards this turn. With Devour it draws 3 Strike cards.",
+        "Aigis's Exalt hits all enemies and applies 2 turns of Vulnerable. With Devour it adds 1 turn of Petrify.",
+        "Devour needs an Embryo in hand. Aigis's A Small Wish adds Embryo Fusion and applies Vulnerable.",
+        "Ramona's Exalt gives Keyflare and adds a card from the Draw or Discard Pile to hand at 0 Arithmetica Cost.",
+        "After Ramona's Rouse, each card she plays gives 1 Arithmetica, up to 3 times per turn."
+      ]
+    },
+    {
+      "members": [
+        "awakener-0003",
+        "awakener-0023",
+        "awakener-0033",
+        "awakener-0048"
+      ],
+      "names": [
+        "Aigis",
+        "Helot",
+        "Mouchette",
+        "Thais"
+      ],
+      "lines": [
+        "Mouchette's Exalt hits all enemies and raises all Awakeners' Strike DMG this turn.",
+        "For every 2 Strike cards played, Mouchette performs a Pursuit, up to 4 times per turn.",
+        "Helot's Exalt increases the Final DMG dealt by Strike cards this turn. With Devour it draws 3 Strike cards.",
+        "Aigis's Exalt hits all enemies and applies 2 turns of Vulnerable. With Devour it adds 1 turn of Petrify.",
+        "A Petrified enemy cannot act for 1 turn and cannot be Petrified again.",
+        "Devour needs an Embryo in hand. Thais's Sacred Blood's Instinct adds Embryo Fusion and Keyflare.",
+        "Thais's Ancient Caress gives Aliemus to 1 other Awakener."
+      ]
+    },
+    {
+      "members": [
+        "awakener-0005",
+        "awakener-0011",
+        "awakener-0057",
+        "awakener-0058"
+      ],
+      "names": [
+        "Aurita",
+        "Corposant",
+        "Saya",
+        "Pontos"
+      ],
+      "lines": [
+        "With Pontos on the team, the Aequor Realm is replaced with Benthos: Aequor.",
+        "A card's Aftershock effects trigger whenever it is discarded.",
+        "Corposant's Exalt and Aurita's Power of Friendship each discard all cards in hand and draw new ones.",
+        "Saya's Viscera Blossoms costs 0. It inflicts Corrosion on all enemies, discards all Command Cards and redraws.",
+        "When discarded, Corposant's Pilot cards grant STR and Tentacle DMG and Lightning Retribution returns to hand.",
+        "When discarded, Aurita's Gland Division gives Aliemus.",
+        "After Aurita's Rouse, each time she deals DMG she commands 1 Tentacle to attack.",
+        "Pontos's Exalt temporarily lowers all enemies' STR and deals Fixed DMG to the lowest-HP enemy.",
+        "The first Gauntwards' Call in a battle gives Shield and puts 3 different Gaunts into hand.",
+        "From E3, a discarded Gaunt costs 1 less Arithmetica."
+      ]
+    },
+    {
+      "members": [
+        "awakener-0006",
+        "awakener-0052",
+        "awakener-0053",
+        "awakener-0056"
+      ],
+      "names": [
+        "Caecus",
+        "Wanda",
+        "Winkle",
+        "Arachne"
+      ],
+      "lines": [
+        "With Arachne in the party, the Ultra Realm is replaced with the Singularity: Ultra Realm.",
+        "Arachne's Exalt costs 150 Aliemus and gives Temporary DMG Amplification and Shield.",
+        "Arachne's Eternal Weave inflicts Final Verdict on all enemies.",
+        "Counter deals Pure DMG equal to its stacks to an enemy that deals Active DMG to you.",
+        "Wanda's Keeper of the Lost gives Counter and temporarily reduces all enemies' STR.",
+        "After Caecus's Rouse, each card he plays restores HP and gives Counter.",
+        "Winkle's Exalt gives Shield and Counter and gives Aliemus to 1 other Awakener.",
+        "Winkle's Energy Beam deals DMG with 1 turn of Weakness and gives Keyflare."
+      ]
+    },
+    {
+      "members": [
+        "awakener-0008",
+        "awakener-0010",
+        "awakener-0024",
+        "awakener-0041"
+      ],
+      "names": [
+        "Castor",
+        "Clementine",
+        "Horla",
+        "Pollux"
+      ],
+      "lines": [
+        "The first Command Card Pollux plays each turn gains Atonement by Pain: more DMG, Shield and Aliemus.",
+        "After each battle, Pollux's Base DMG and the Atonement by Pain DMG effect rise by 20% for the exploration.",
+        "Pollux's Exalt hits all enemies, gives his next Command Card Atonement by Pain and adds Sacred Heart to hand.",
+        "Castor's Onyx Plume costs 0, deals DMG and draws 1 card. Kept in hand at turn end, it gives Shield.",
+        "The first Onyx Plume played each turn inflicts Corrosion on all enemies.",
+        "DMG dealt by Castor does not remove Corrosion. Active DMG from the other Awakeners does.",
+        "Horla's Exalt gives other Awakeners Temporary Crit. Rate and Crit. DMG. Carol Psalm gives 1 of them Aliemus.",
+        "From E1, Horla's Snarl Psalm applies Vulnerable and Elegy Psalm applies Weakness to all enemies.",
+        "Clementine's cards give STR through Quasar, and her Exalt gives Keyflare."
+      ]
+    },
+    {
+      "members": [
+        "awakener-0008",
+        "awakener-0012",
+        "awakener-0025",
+        "awakener-0056"
+      ],
+      "names": [
+        "Castor",
+        "Daffodil",
+        "Jenkin",
+        "Arachne"
+      ],
+      "lines": [
+        "With Arachne in the party, the Ultra Realm is replaced with the Singularity: Ultra Realm.",
+        "Arachne's Exalt costs 150 Aliemus and gives Temporary DMG Amplification and Shield.",
+        "With Singularity Warp, each Command Card another Awakener plays that turn spends 1 Weaver on her Pursuit.",
+        "Jenkin's Exalt adds extra Get 'em, Brown! cards to hand at 0 Arithmetica Cost and gives Temporary Crit. DMG.",
+        "Castor's Onyx Plume costs 0, deals DMG and draws 1 card. Kept in hand at turn end, it gives Shield.",
+        "The first Onyx Plume played each turn inflicts Corrosion on all enemies.",
+        "Daffodil's Exalt creates a Thousand Mirage, which can inflict Poison or give Temporary Counter.",
+        "Daffodil's Heterogeneous Tides gives STR and makes all enemies Vulnerable."
+      ]
+    },
+    {
+      "members": [
+        "awakener-0009",
+        "awakener-0028",
+        "awakener-0034",
+        "awakener-0055"
+      ],
+      "names": [
+        "Celeste",
+        "Leigh",
+        "Murphy",
+        "Vortice"
+      ],
+      "lines": [
+        "With Vortice on the team, the Aequor Realm is replaced with Benthos: Aequor.",
+        "Vortice's Exalt costs 200 Aliemus. It hits all enemies, with extra DMG to the enemy with the highest HP.",
+        "Reload! gives Vortex Reload. After another Awakener's Exalt, Vortice fires Vortex! Shell! as a Pursuit.",
+        "Murphy's Exalt reduces all enemies' DMG by 50%, gives Shield and commands all Tentacles to attack once.",
+        "Leigh's Exalt restores HP and gives STR. After her Rouse, each card she plays adds Embryo Fusion.",
+        "Celeste's Everlasting Phantasm restores HP and inflicts Weakness on all enemies for 1 turn.",
+        "After Celeste's Exalt, lethal DMG triggers a revive. Below E3 it can only trigger once per battle."
+      ]
+    },
+    {
+      "members": [
+        "awakener-0009",
+        "awakener-0034",
+        "awakener-0045",
+        "awakener-0055"
+      ],
+      "names": [
+        "Celeste",
+        "Murphy",
+        "Sanga",
+        "Vortice"
+      ],
+      "lines": [
+        "With Vortice on the team, the Aequor Realm is replaced with Benthos: Aequor.",
+        "Vortice's Exalt costs 200 Aliemus. It hits all enemies, with extra DMG to the enemy with the highest HP.",
+        "Reload! gives Vortex Reload. After another Awakener's Exalt, Vortice fires Vortex! Shell! as a Pursuit.",
+        "Vortex! Shell! deals Fixed DMG to the enemy with the highest HP.",
+        "Murphy's Exalt reduces all enemies' DMG by 50%, gives Shield and commands all Tentacles to attack once.",
+        "For that turn, you receive half the DMG of each attack as Sacrifice. Vortex Reversed removes Sacrifice stacks.",
+        "Sanga's Exalt gives Shield and deals DMG to all enemies that grows with every point of Shield.",
+        "Celeste's Everlasting Phantasm restores HP and inflicts Weakness on all enemies for 1 turn.",
+        "After Celeste's Exalt, lethal DMG triggers a revive. Below E3 it can only trigger once per battle."
+      ]
+    },
+    {
+      "members": [
+        "awakener-0010",
+        "awakener-0018",
+        "awakener-0029",
+        "awakener-0030"
+      ],
+      "names": [
+        "Clementine",
+        "Doll: Inferno",
+        "Lily",
+        "Liz"
+      ],
+      "lines": [
+        "Liz's Green Flames deals Pierce DMG and inflicts Poison equal to 50% of the damage.",
+        "Kept in hand or Ultra Space at turn end, Green Flames becomes Corrupted Flames, then Deadly Flames.",
+        "Liz's Exalt gives Temporary STR, then discards all Liz cards from hand and triggers their effects.",
+        "Lily's Forbidden Swamp gives Shield and inflicts Poison on all enemies.",
+        "Lily's Exalt gives Shield and restores HP from Endure. Strike to Protect triggers the target's Poison.",
+        "Doll: Inferno's Exalt inflicts Poison on all enemies and gives other Awakeners Aliemus.",
+        "Clementine's Soulsalve restores HP and temporarily reduces all enemies' STR. Her Exalt gives Keyflare.",
+        "Clementine's cards give STR through Quasar, which needs the card to trigger Dimension Shuttle."
+      ]
+    },
+    {
+      "members": [
+        "awakener-0010",
+        "awakener-0024",
+        "awakener-0027",
+        "awakener-0049"
+      ],
+      "names": [
+        "Clementine",
+        "Horla",
+        "Kathigu-Ra",
+        "Tinct"
+      ],
+      "lines": [
+        "Each Fiamma stack Kathigu-Ra consumes gives 1 Combust. At 10 Combust every Solarflare becomes Hyperflare.",
+        "Hyperflare hits all enemies and gains STR bonus for each Arithmetica and each Combust it consumes.",
+        "Tinct's Exalt lowers the cost of 5 random cards in hand by 1 this turn and gives STR and Temporary Crit. Rate.",
+        "Clementine's Exalt gives Keyflare and turns Symbiosis into Psychic Trauma or Phobic Fixation on all enemies.",
+        "Clementine's cards give STR through Quasar, which needs the card to trigger Dimension Shuttle.",
+        "Horla's Exalt gives other Awakeners Temporary Crit. Rate and Crit. DMG. Dirge Psalm gives STR.",
+        "From E1, Horla's Snarl Psalm applies Vulnerable and Elegy Psalm applies Weakness to all enemies."
+      ]
+    },
+    {
+      "members": [
+        "awakener-0014",
+        "awakener-0040",
+        "awakener-0048",
+        "awakener-0057"
+      ],
+      "names": [
+        "Doresain",
+        "Pickman",
+        "Thais",
+        "Saya"
+      ],
+      "lines": [
+        "Doresain's Exalt hits the enemy with the lowest HP. Its Final DMG rises for every 1% HP the target has lost.",
+        "Doresain gathers a Corpse per kill or per Exalt on a Boss. At 3 Corpses his Exalt doubles its Crit. DMG Bonus.",
+        "Pickman's Exalt raises other Awakeners' Exalt Final DMG, Shield and Healing this turn.",
+        "Pickman's Chromaphage deals guaranteed Critical DMG to all enemies 3 times and steals STR each time.",
+        "Thais adds Embryo Fusion and Keyflare with Sacred Blood's Instinct and gives 1 other Awakener Aliemus.",
+        "A Caro Exalt consumes an Embryo in hand to trigger Devour. Doresain's Devour adds Crit. Rate and STR.",
+        "With Saya in the party, the Caro Realm is replaced with the Propagation: Caro Realm.",
+        "Saya's Viscera Blossoms costs 0 and inflicts Corrosion on all enemies.",
+        "Active DMG removes Corrosion, and the target loses HP equal to 300% of the stacks removed."
+      ]
+    },
+    {
+      "members": [
+        "awakener-0016",
+        "awakener-0018",
+        "awakener-0037",
+        "awakener-0054"
+      ],
+      "names": [
+        "Faint",
+        "Doll: Inferno",
+        "Nymphaea",
+        "Xu"
+      ],
+      "lines": [
+        "Poison deals Pure DMG equal to its stacks at turn end.",
+        "Xu inflicts Poison on all enemies with Fan-Sealed Kiss and her Exalt. Bonesick Longing triggers Poison.",
+        "Xu's Betroth inflicts Spellbound. Each stack raises Fixed Poison taken by 5% and lowers DMG dealt by 1%.",
+        "Nymphaea's Exalt inflicts Poison on all enemies and triggers Poison in the same action.",
+        "Nymphaea's Knell of Death inflicts Poison on all enemies and applies Weakness and Vulnerable.",
+        "Doll: Inferno's Exalt inflicts Poison on all enemies and gives other Awakeners Aliemus.",
+        "From E1, Doll: Inferno's Self-Destruct applies Vulnerable with Elation or Weakness with Curse.",
+        "Faint's Exalt gives Counter and can raise Death Resistance. Sprouting Bud gives Shield and restores HP."
+      ]
+    },
+    {
+      "members": [
+        "awakener-0016",
+        "awakener-0040",
+        "awakener-0046",
+        "awakener-0048"
+      ],
+      "names": [
+        "Faint",
+        "Pickman",
+        "Sorel",
+        "Thais"
+      ],
+      "lines": [
+        "Sorel's Exalt consumes every Embryo in hand. Each one adds 3 instances of DMG.",
+        "When Embryo Fusion reaches its limit, an Embryo is placed into hand.",
+        "Every Caro Exalt consumes an Embryo in hand to trigger Devour. That includes Thais, Pickman and Faint.",
+        "Thais's Sacred Blood's Instinct adds Embryo Fusion and Keyflare. The Rouse gives a Scion of Purity.",
+        "Pickman's Lifelike Rendition adds Embryo Fusion. After his Rouse, each stack of Creativity adds more.",
+        "Pickman's Exalt raises other Awakeners' Exalt Final DMG, Shield and Healing this turn.",
+        "After Sorel's Rouse, each instance of DMG she deals gives Temporary STR.",
+        "Faint's Exalt gives Counter and can raise Death Resistance. Sprouting Bud gives Shield and restores HP."
+      ]
+    },
+    {
+      "members": [
+        "awakener-0021",
+        "awakener-0032",
+        "awakener-0035",
+        "awakener-0050"
+      ],
+      "names": [
+        "Goliath",
+        "Miryam",
+        "Murphy: Fauxborn",
+        "Tulu"
+      ],
+      "lines": [
+        "With Murphy: Fauxborn on the team, the Aequor Realm is replaced with Benthos: Aequor.",
+        "Murphy: Fauxborn's Exalt inflicts Birth Ritual on all enemies and hits the enemy with Highest HP 5 times.",
+        "Each stack of Birth Ritual inflicts Sacrifice equal to 1% of the Active or Tentacle DMG the enemy takes.",
+        "An enemy takes 1 DMG per stack of Sacrifice at turn end, then loses 50% of the stacks.",
+        "Murphy: Fauxborn's Waltz of Lemuria gives Keyflare and an effect that depends on the Tentacle Stance.",
+        "Miryam's Rouse inflicts 1 stack of Weakness and Vulnerable on all enemies and spawns 1 Tentacle.",
+        "Miryam's The Chosen One gives Aliemus to 1 other Awakener.",
+        "Miryam's Exalt inflicts Poison on all enemies and gives a buff that depends on the Tentacle Stance.",
+        "Goliath's Exalt offers Usurp for Temporary STR based on Tentacle DMG and places 3 Blade's Dominion into hand.",
+        "Tulu's Exalt gives 1 Tentacle, Temporary Tentacle DMG, Temporary STR and Temporary Crit. Rate.",
+        "Tulu's Abyss Order deals Pierce DMG to all enemies and commands all Tentacles to attack.",
+        "Soulforge Aptitude talents grow with each other Lemurian on the team. They apply in Astral Reign stages."
+      ]
+    },
+    {
+      "members": [
+        "awakener-0022",
+        "awakener-0026",
+        "awakener-0043",
+        "awakener-0047"
+      ],
+      "names": [
+        "Hameln",
+        "Karen",
+        "Ryker",
+        "Tawil"
+      ],
+      "lines": [
+        "Tawil's Pinions of Time shuffles Twin Wings into the Draw Pile. Each Wing shuffles in the next one.",
+        "A Wing card costs 2 Arithmetica, or 500 Keyflare when Arithmetica is insufficient.",
+        "Tawil's Exalt gives Keyflare and Discovers 5 Skill Cards from the current Realm. Up to 3 go into hand.",
+        "Karen's Exalt adds Marvelous Cuisine, which costs 0, gives 1 Arithmetica and can be used 3 times.",
+        "Hameln's Memory Rondo adds 2 Insight to hand. Each Insight draws 1 card and gives 1 Arithmetica.",
+        "Hameln's Exalt adds Rondino to a chosen Command Card in hand, so it takes effect 1 more time when played.",
+        "Ryker's Exalt hits all enemies and draws 1 to 6 cards at random.",
+        "Ryker's Unexpected Gain adds a chosen card from the Draw Pile to hand.",
+        "In Chaos, Silver Key Resonance gives 250 Keyflare at turn end and 5 Aliemus to all Awakeners after a Posse.",
+        "In Chaos, the second Posse unleashed becomes Unforgotten Twilight. It activates a chosen unlocked Posse twice.",
+        "Silver Key Resonance stops working when Chaos is mixed with other Realms."
+      ]
+    },
+    {
+      "members": [
+        "awakener-0032",
+        "awakener-0035",
+        "awakener-0050",
+        "awakener-0063"
+      ],
+      "names": [
+        "Miryam",
+        "Murphy: Fauxborn",
+        "Tulu",
+        "Tulu: Godking"
+      ],
+      "lines": [
+        "Tulu: Godking can become Tulu: Theophany in boss battles only.",
+        "He changes when the team is about to be defeated or after six turns elapse.",
+        "Until then he gains 1 Erosion each turn. At turn end the team takes DMG equal to 10% of its Max HP per stack.",
+        "Each Erosion stack cleared at the change grants Theophany +80% Max HP, so lasting longer makes him sturdier.",
+        "Each Etched Memory he holds at the change raises Theophany's Fixed DMG multipliers by 2.5%.",
+        "In a boss battle every Gnosis Rouse gives him 3 Etched Memory.",
+        "After his Gnosis Rouse, the first Exalt from each other Awakener in a battle gives him 1 Etched Memory.",
+        "The change spends all Awakeners' Aliemus.",
+        "Murphy: Fauxborn's Exalt inflicts Birth Ritual on all enemies and hits the enemy with Highest HP 5 times.",
+        "Tulu's Abyss Order deals Pierce DMG to all enemies and commands all Tentacles to attack.",
+        "Tulu's Exalt gives 1 Tentacle, Temporary Tentacle DMG, Temporary STR and Temporary Crit. Rate.",
+        "Miryam's Rouse inflicts 1 stack of Weakness and Vulnerable on all enemies and spawns 1 Tentacle.",
+        "Miryam's The Chosen One gives Aliemus to 1 other Awakener.",
+        "Miryam's Exalt inflicts Poison on all enemies and gives a buff that depends on the Tentacle Stance.",
+        "With Resonance 3, Tulu: Godking's Strike inflicts Vulnerable and his Defense inflicts Weakness on all enemies.",
+        "Resonance 3 needs the other Awakeners to have played a total of 3 Command Cards first.",
+        "Tulu: Godking's Exalt hits the Highest HP Enemy 3 times with DMG based on Tentacle DMG.",
+        "While Theophany is active the other Awakeners leave the field and he fights alone with his own HP.",
+        "Theophany keeps STR, Alert, Counter, DMG Amplification and Aequor effects. Most other buffs are suspended.",
+        "When Theophany reaches 0 HP or his six-turn countdown ends, Morimens deals Fixed DMG to all enemies.",
+        "The other Awakeners then return and the team is fully healed. Tulu: Godking leaves the battle.",
+        "After Morimens, a random Stars Surge triggers at the start of each turn.",
+        "Soulforge Aptitude talents grow with each other Lemurian on the team. They apply in Astral Reign stages."
+      ]
+    }
+  ],
+  "forms": {
+    "awakener-0063": {
+      "name": "Tulu: Theophany",
+      "lines": [
+        "In boss battles he gains 1 Erosion each turn. At the end of your turn the team takes 10% Max HP per stack.",
+        "Each Erosion stack cleared when he becomes Theophany grants Theophany +80% Max HP.",
+        "Each Etched Memory he holds at that moment raises Theophany's Fixed DMG multipliers by 2.5%.",
+        "He gains 3 Etched Memory when an Awakener plays Gnosis Rouse in a boss battle.",
+        "After his Gnosis Rouse, he gains 1 Etched Memory the first time each other Awakener uses Exalt.",
+        "While Theophany is active, the other Awakeners leave the field and he fights alone with his own HP.",
+        "When Theophany reaches 0 HP or his six-turn countdown ends, Morimens deals Fixed DMG to all enemies.",
+        "The other Awakeners then return fully healed, and Tulu: Godking leaves the battle.",
+        "After Morimens, a random Stars Surge triggers at the start of each turn."
+      ]
+    }
+  }
+}
