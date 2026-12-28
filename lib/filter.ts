@@ -658,6 +658,9 @@ export interface FilterOptions {
   // team's pinned units are locked to that board and the engine fills around
   // them. Overrides pinnedIds in dtide mode.
   dtidePins?: string[][]
+  // Tests only: run the original per-combination search instead of the fast
+  // one, so the two can be compared.
+  referenceSearch?: boolean
 }
 
 export function generateCandidateTeams(
@@ -723,47 +726,153 @@ export function generateCandidateTeams(
     ? combinations(fillPool, slotsToFill)
     : [[]]
 
-  const candidates: CandidateTeam[] = []
-
-  for (const fillIds of fillCombinations) {
-    const teamIds = [...pinnedIds, ...fillIds]
-    if (teamIds.length !== 4) continue
-
-    // Realm validity
-    if (!isValidRealmComposition(teamIds, awakeners)) continue
-
-    // Class limits (no more than one ASSAULT unit). Like minimum coverage,
-    // this is an engine heuristic rather than a game rule — the D-Tide
-    // last-resort pass waives it so a roster of leftover carries can still
-    // fill a board instead of leaving it empty.
-    if (!relaxCoverage && !withinClassLimits(teamIds, awakeners)) continue
-
-    // One primary carry per team (see withinCarryLimit). Also waived only by
-    // the D-Tide last-resort pass.
-    if (!relaxCoverage && !withinCarryLimit(teamIds, awakeners)) continue
-
-    // Realm gates (e.g. Murphy: Fauxborn only on mono-Aequor teams)
-    if (!withinRealmGates(teamIds, awakeners)) continue
-
-    // Preferred realm filter (soft — don't exclude, just deprioritize)
-    if (preferredRealm) {
-      const realms = getRealmsInTeam(teamIds, awakeners)
-      const hasChaos = hasChaosMember(teamIds, awakeners)
-      const matchesPreferred =
-        realms.includes(preferredRealm) ||
-        (preferredRealm === 'CHAOS' && hasChaos)
-      if (!matchesPreferred) continue
+  // Fast search (performance only, same results). The loop used to build a
+  // full CandidateTeam for every legal combination: half a million objects on
+  // a full roster, each with its own breakdown text. It now works out the same
+  // checks and the same score from per-unit tables, keeps a light record per
+  // legal combination, and builds the full CandidateTeam only for the teams
+  // that make the returned slice. Every number is computed with the same
+  // operations in the same order as buildCandidateTeam, so the scores, the
+  // order and the result are identical.
+  type Light = { awakenerIds: string[]; score: number }
+  const allIds = [...pinnedIds, ...fillPool]
+  const N = allIds.length
+  const REALM_BIT: Record<string, number> = { CHAOS: 1, CARO: 2, AEQUOR: 4, ULTRA: 8 }
+  const POP = [0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4]
+  const arcRuleset = roster.settings.arcRuleset
+  const uExists = new Uint8Array(N)
+  const uRealm = new Uint8Array(N)
+  const uAssault = new Uint8Array(N)
+  const uCarry = new Uint8Array(N)
+  const uGate = new Uint8Array(N)
+  const uLem = new Uint8Array(N)
+  const uDps = new Uint8Array(N)
+  const uSustain = new Uint8Array(N)
+  const uViab = new Float64Array(N)
+  let plain = !options.referenceSearch && new Set(pinnedIds).size === pinnedIds.length
+  for (let i = 0; i < N; i++) {
+    const id = allIds[i]
+    const a = awakeners[id]
+    if (!a) continue
+    uExists[i] = 1
+    if (a.realm && REALM_BIT[a.realm as string] === undefined) plain = false
+    uRealm[i] = REALM_BIT[a.realm as string] ?? 0
+    uAssault[i] = a.type === 'ASSAULT' ? 1 : 0
+    uCarry[i] = a.annotation?.teamRoles?.[0] === 'main_dps' ? 1 : 0
+    uGate[i] = a.annotation?.requiresCondition === 'lemurian_team_arc2' ? 1 : 0
+    uLem[i] = a.isLemurian ? 1 : 0
+    const roles = a.annotation ? a.annotation.teamRoles : []
+    uDps[i] = roles.includes('main_dps') || roles.includes('sub_dps') ? 1 : 0
+    uSustain[i] = REQUIRED_SUSTAIN.some((r) => roles.includes(r)) ? 1 : 0
+    let v = viabilityCache.get(id)
+    if (v === undefined) {
+      v = scoreViability(id, getAwakenerEntry(roster, id), a, roster, arcRuleset).score
+      viabilityCache.set(id, v)
     }
-
-    // Minimum role coverage (skipped only by the D-Tide last-resort pass;
-    // any gaps still surface in the team card's coverageGaps).
-    if (!relaxCoverage && !hasMinimumCoverage(teamIds, awakeners)) continue
-
-    candidates.push(buildCandidateTeam(teamIds, awakeners, roster, viabilityCache))
+    uViab[i] = v
+  }
+  // Synergy increments per pair, in the order synergScore adds them.
+  const pairInc: (number[] | null)[] = new Array(N * N).fill(null)
+  for (let i = 0; i < N; i++) {
+    for (let j = 0; j < N; j++) {
+      if (i === j) continue
+      const a = allIds[i]
+      const b = allIds[j]
+      const annA = awakeners[a]?.annotation
+      const annB = awakeners[b]?.annotation
+      const inc: number[] = []
+      const aLists = annA?.synergizesWith?.includes(b) ?? false
+      const bLists = annB?.synergizesWith?.includes(a) ?? false
+      if (aLists && bLists) inc.push(0.2)
+      else if (aLists || bLists) inc.push(0.12)
+      if (annA?.keyPairings?.some((p) => p.partnerId === b) || annB?.keyPairings?.some((p) => p.partnerId === a)) inc.push(0.15)
+      if (annA?.conflictsWith?.includes(b) || annB?.conflictsWith?.includes(a)) inc.push(-0.25)
+      if (inc.length) pairInc[i * N + j] = inc
+    }
+  }
+  const prefBit = preferredRealm ? REALM_BIT[preferredRealm as string] ?? 0 : 0
+  const P = pinnedIds.length
+  const light: Light[] = []
+  const lightKey: number[] = []
+  const t = [0, 0, 0, 0]
+  const consider = (): void => {
+    const realms = uRealm[t[0]] | uRealm[t[1]] | uRealm[t[2]] | uRealm[t[3]]
+    if (POP[realms] > 2) return
+    if (!relaxCoverage) {
+      if (uAssault[t[0]] + uAssault[t[1]] + uAssault[t[2]] + uAssault[t[3]] > 1) return
+      if (uCarry[t[0]] + uCarry[t[1]] + uCarry[t[2]] + uCarry[t[3]] > 1) return
+    }
+    if (uGate[t[0]] | uGate[t[1]] | uGate[t[2]] | uGate[t[3]]) {
+      for (let k = 0; k < 4; k++) if (uRealm[t[k]] !== 4 && uRealm[t[k]] !== 1) return
+    }
+    if (preferredRealm && !(realms & prefBit)) return
+    if (!relaxCoverage) {
+      if (!(uDps[t[0]] | uDps[t[1]] | uDps[t[2]] | uDps[t[3]])) return
+      if (!(uSustain[t[0]] | uSustain[t[1]] | uSustain[t[2]] | uSustain[t[3]])) return
+    }
+    let viabilitySum = 0
+    for (let k = 0; k < 4; k++) if (uExists[t[k]]) viabilitySum += uViab[t[k]]
+    let bonus = 0
+    for (let i = 0; i < 4; i++) {
+      for (let j = i + 1; j < 4; j++) {
+        const inc = pairInc[t[i] * N + t[j]]
+        if (inc) for (let x = 0; x < inc.length; x++) bonus += inc[x]
+      }
+    }
+    const synergyBonus = Math.min(bonus, 0.7)
+    const hasChaos = (realms & 1) !== 0
+    const nonChaos = realms & 14
+    const hasPenalty = (nonChaos & 8) !== 0 && (nonChaos & 6) !== 0
+    const penaltyDeduction = hasPenalty ? 0.1 : 0
+    const chaosSplashBonus = hasChaos && nonChaos !== 0 ? 0.05 : 0
+    let conditionPenalty = 0
+    for (let k = 0; k < 4; k++) {
+      if (!uGate[t[k]]) continue
+      let others = 0
+      for (let m = 0; m < 4; m++) if (m !== k && uLem[t[m]]) others++
+      conditionPenalty += (3 - Math.min(3, others)) * 0.2
+    }
+    let isolatedCarryPenalty = 0
+    for (let k = 0; k < 4; k++) {
+      if (!uCarry[t[k]] || uRealm[t[k]] === 1) continue
+      let allies = 0
+      for (let m = 0; m < 4; m++) if (m !== k && uExists[t[m]] && uRealm[t[m]] === uRealm[t[k]]) allies++
+      if (allies === 0) isolatedCarryPenalty += 0.1
+    }
+    const viabilityAverage = viabilitySum / 4
+    const score = viabilityAverage + synergyBonus + chaosSplashBonus - penaltyDeduction - conditionPenalty - isolatedCarryPenalty
+    const rounded = Math.round(score * 100) / 100
+    light.push({ awakenerIds: [allIds[t[0]], allIds[t[1]], allIds[t[2]], allIds[t[3]]], score: rounded })
+    lightKey.push(Math.round(rounded * 100))
+  }
+  // Same order as combinations(): index tuples in lexicographic order.
+  const fill = (depth: number, start: number): void => {
+    if (depth === 4) { consider(); return }
+    for (let i = start; i <= N - (4 - depth); i++) { t[depth] = i; fill(depth + 1, i + 1) }
+  }
+  if (plain) {
+    for (let k = 0; k < P; k++) t[k] = k
+    fill(P, P)
+  } else {
+    // A repeated pin, a realm this table does not know, or a test asking for
+    // the reference search: the original path.
+    for (const fillIds of fillCombinations) {
+      const c = buildCandidateTeamIfLegal([...pinnedIds, ...fillIds], awakeners, roster, viabilityCache, { relaxCoverage, preferredRealm })
+      if (c) { light.push({ awakenerIds: c.awakenerIds, score: c.score }); lightKey.push(Math.round(c.score * 100)) }
+    }
   }
 
-  // Sort by score descending
-  candidates.sort((a, b) => b.score - a.score)
+  // Sort by score descending, stable: scores are whole hundredths, so a bucket
+  // per value keeps the original order inside equal scores exactly as the
+  // stable Array.sort did.
+  const buckets = new Map<number, Light[]>()
+  for (let i = 0; i < light.length; i++) {
+    const bk = buckets.get(lightKey[i])
+    if (bk) bk.push(light[i])
+    else buckets.set(lightKey[i], [light[i]])
+  }
+  const candidates: Light[] = []
+  for (const k of Array.from(buckets.keys()).sort((x, y) => y - x)) for (const c of buckets.get(k)!) candidates.push(c)
 
   // Diversify the slice. Score-sorting alone lets permutations of one dense
   // cluster occupy every returned slot (thirty near-identical Ultra shuffles),
@@ -774,11 +883,11 @@ export function generateCandidateTeams(
   const PER_UNIT_SLICE_CAP = 8
   const pinnedSet = new Set(pinnedIds)
   const occurrences = new Map<string, number>()
-  const sliced: CandidateTeam[] = []
+  const sliced: Light[] = []
   // Identity, not composition: every candidate here is a distinct object built
   // once by the loop above, so a Set of references is both correct and free.
-  const taken = new Set<CandidateTeam>()
-  const take = (c: CandidateTeam): void => {
+  const taken = new Set<Light>()
+  const take = (c: Light): void => {
     taken.add(c)
     c.awakenerIds.forEach((id) => occurrences.set(id, (occurrences.get(id) ?? 0) + 1))
     sliced.push(c)
@@ -839,7 +948,33 @@ export function generateCandidateTeams(
 
   // Spend whatever is left on score again.
   greedyFill(maxResults)
-  return sliced
+  return sliced.map((c) => {
+    // buildCandidateTeam stays the authority on the score that is shown.
+    // tests/fast-search.test.ts checks the two agree.
+    return buildCandidateTeam(c.awakenerIds, awakeners, roster, viabilityCache)
+  })
+}
+
+/** The original per-combination path: every check, then the full candidate. */
+function buildCandidateTeamIfLegal(
+  teamIds: string[],
+  awakeners: Record<string, EnrichedAwakener>,
+  roster: UserRoster,
+  viabilityCache: ViabilityCache,
+  o: { relaxCoverage: boolean; preferredRealm?: Realm }
+): CandidateTeam | null {
+  if (teamIds.length !== 4) return null
+  if (!isValidRealmComposition(teamIds, awakeners)) return null
+  if (!o.relaxCoverage && !withinClassLimits(teamIds, awakeners)) return null
+  if (!o.relaxCoverage && !withinCarryLimit(teamIds, awakeners)) return null
+  if (!withinRealmGates(teamIds, awakeners)) return null
+  if (o.preferredRealm) {
+    const realms = getRealmsInTeam(teamIds, awakeners)
+    const hasChaos = hasChaosMember(teamIds, awakeners)
+    if (!(realms.includes(o.preferredRealm) || (o.preferredRealm === 'CHAOS' && hasChaos))) return null
+  }
+  if (!o.relaxCoverage && !hasMinimumCoverage(teamIds, awakeners)) return null
+  return buildCandidateTeam(teamIds, awakeners, roster, viabilityCache)
 }
 
 export interface DtideSolution {
