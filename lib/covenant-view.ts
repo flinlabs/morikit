@@ -603,3 +603,44 @@ export function setTotals(
 
   return { entered: pieces.length, three: effect(3), six: effect(6), rows }
 }
+
+/* ---- Wording shared with the details dialog -------------------------------- */
+
+/** "1 star", "3 stars". */
+export function starsText(stars: number): string {
+  return `${stars} ${stars === 1 ? 'star' : 'stars'}`
+}
+
+export interface CopyBinding {
+  /** "None", "Piece I", "Pieces I and III", "All six pieces", or "Whole set". */
+  pieces: string
+  /** Who they are bound to. Empty with nothing bound. */
+  who: string
+  /**
+   * Bound as a whole before pieces could be entered. Nothing on the Covenants
+   * page can undo that, so the dialog offers to remove it.
+   */
+  whole: boolean
+}
+
+/** A copy's binding, read piece by piece. */
+export function copyBinding(copy: CovenantCopy, nameOf: (id: string) => string): CopyBinding {
+  const who = copy.boundTo ? nameOf(copy.boundTo) : ''
+  const pieces = copy.pieces ?? []
+  if (!pieces.length) {
+    return copy.boundTo
+      ? { pieces: 'Whole set', who, whole: true }
+      : { pieces: 'None', who: '', whole: false }
+  }
+  const bound = pieces.filter((p) => pieceIsBound(copy, p))
+  if (!bound.length) return { pieces: 'None', who: '', whole: false }
+  const romans = bound.map((p) => ROMAN[p.slot - 1])
+  return {
+    pieces:
+      bound.length === 6
+        ? 'All six pieces'
+        : `${bound.length > 1 ? 'Pieces' : 'Piece'} ${list(romans)}`,
+    who,
+    whole: false,
+  }
+}

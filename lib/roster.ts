@@ -326,7 +326,7 @@ export function getCovenantEntry(
   return roster.covenants[covenantId] ?? { ...DEFAULT_COVENANT_ENTRY }
 }
 
-/** Investigation Level at which the Awakener-Covenant binding menu unlocks. */
+/** Keeper level at which covenant pieces can be bound to an Awakener. */
 export const COVENANT_BINDING_LEVEL = 60
 
 export function canBindCovenants(roster: UserRoster): boolean {
