@@ -1,4 +1,4 @@
-# Morimens Team Builder — Build Checklist
+# Morikit — Build Checklist
 
 The ground-truth status of the project, audited against the actual codebase (not the PRD).
 The PRD is design intent; this file is the living tracker. Update the status markers as work lands.

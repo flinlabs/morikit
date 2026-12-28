@@ -4,7 +4,7 @@ import "./globals.css";
 const geistSans = localFont({ src: "./fonts/GeistVF.woff", variable: "--font-geist-sans", weight: "100 900" });
 const geistMono = localFont({ src: "./fonts/GeistMonoVF.woff", variable: "--font-geist-mono", weight: "100 900" });
 export const metadata: Metadata = {
-  title: "Morimens Team Builder",
+  title: "Morikit · Morimens team builder",
   description:
     "Build Morimens teams from the characters you own, with wheel, covenant and posse recommendations. Unofficial fan tool.",
 };

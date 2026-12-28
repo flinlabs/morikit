@@ -1,6 +1,6 @@
-# Morimens Team Builder
+# Morikit
 
-An unofficial, fan-made team builder for [**Morimens**](https://morimens.qookkagames.com/), the gacha deck-building RPG. You record what you own (Awakeners, Wheels of Destiny, Covenants, Posses, your Keeper level) and the app builds optimized, fully-geared teams from your roster, then lets you fine-tune them on an in-game-style lineup board.
+Morikit is an unofficial, fan-made team builder for [**Morimens**](https://morimens.qookkagames.com/), the gacha deck-building RPG. You record what you own (Awakeners, Wheels of Destiny, Covenants, Posses, your Keeper level) and the app builds optimized, fully-geared teams from your roster, then lets you fine-tune them on an in-game-style lineup board.
 
 It is not affiliated with or endorsed by Qookka Games. Game data and art belong to their respective owners (see [Credits](#credits--data-sources)).
 

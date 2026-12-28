@@ -1032,10 +1032,10 @@ export default function RosterBuilder({ catalog }: { catalog: Catalog }) {
       <header className="mb-5 flex items-center justify-between">
         <div>
           <div className="font-title text-[12.5px] uppercase tracking-[0.35em] text-[var(--gold)]">
-            Morimens
+            Morimens team builder
           </div>
           <h1 className="font-display text-3xl font-semibold leading-none text-[var(--text)]">
-            Team Builder
+            Morikit
           </h1>
         </div>
         <div className="font-display text-right text-xs italic text-[var(--text-dim)]">
