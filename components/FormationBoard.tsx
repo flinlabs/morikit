@@ -9,6 +9,8 @@ import { RealmSigil, REALM_COLOR, REALM_RANK } from "./realm";
 import { wheelTooltip, covenantTooltip, posseEffectText, wheelFacts } from "@/lib/catalog-client";
 import { KeywordText } from "@/lib/template";
 import { covenantWants, enlightenText, nextStep } from "@/lib/team-card";
+import { nextSlotAfterPick } from "@/lib/awakener-menu";
+import AwakenerMenu from "./AwakenerMenu";
 import BoardDetail, { type BoardDetailWhat } from "./BoardDetail";
 import DetailModal, { type DetailTarget } from "./DetailModal";
 
@@ -781,7 +783,7 @@ function Slot({
 }
 
 type PickerState =
-  | { kind: "character"; slotIndex: number }
+  | { kind: "character"; slotIndex: number; side: "left" | "right" }
   | { kind: "wheels"; slotIndex: number; wheelIndex: number }
   | { kind: "covenants"; slotIndex: number }
   | { kind: "posse" };
@@ -804,6 +806,7 @@ export default function FormationBoard({
   pinnedSlots,
   onTogglePin,
   onScore,
+  takenElsewhere,
 }: {
   title?: string;
   awakeners: AwkLite[];
@@ -828,6 +831,8 @@ export default function FormationBoard({
   onTogglePin?: (slotIndex: number) => void;
   /** Told the board's score each time it is worked out, and undefined when the board is emptied. */
   onScore?: (score: number | undefined) => void;
+  /** Members of the other boards, where teams may not share one (D-Tide). */
+  takenElsewhere?: ReadonlySet<string>;
 }) {
   const roster = useRosterStore((s) => s.roster);
 
@@ -1001,27 +1006,29 @@ export default function FormationBoard({
 
   const posse = posseId ? posseMeta?.[posseId] : undefined;
 
+  // The menu floats on the side away from the slot it fills. Four cards sit in
+  // a row on a wide screen and two below that; a phone gets a sheet instead.
+  const fourInARow = () => window.matchMedia("(min-width: 1280px)").matches;
+  const sideFor = (i: number): "left" | "right" =>
+    (fourInARow() ? i >= 2 : i % 2 === 1) ? "left" : "right";
+  const openMenu = (i: number) =>
+    setPicker({ kind: "character", slotIndex: i, side: sideFor(i) });
+  const menuPeople = useMemo(
+    () =>
+      ownedAwakeners.map((a) => ({
+        id: a.id,
+        name: a.name,
+        realm: a.realm,
+        role: a.roles?.[0] ? humanRole(a.roles[0]) : undefined,
+      })),
+    [ownedAwakeners]
+  );
+
   // Build the drawer's item list + commit handler for the active picker.
   function drawerProps(): React.ComponentProps<typeof ItemDrawer> | null {
     if (!picker) return null;
-    if (picker.kind === "character") {
-      const taken = new Set(slots.filter((s): s is string => !!s));
-      return {
-        kind: "character",
-        title: "Deploy Awakener",
-        items: ownedAwakeners
-          .filter((a) => !taken.has(a.id))
-          .map((a) => ({ id: a.id, name: a.name, realm: a.realm, rarity: a.rarity })),
-        currentId: slots[picker.slotIndex] ?? undefined,
-        onSelect: (id) => {
-          const next = [...slots];
-          next[picker.slotIndex] = id;
-          onChangeSlots(next);
-          setPicker(null);
-        },
-        onClose: () => setPicker(null),
-      };
-    }
+    // Members are picked from the floating menu, not this panel.
+    if (picker.kind === "character") return null;
     if (picker.kind === "wheels" && gear) {
       const sid = slots[picker.slotIndex];
       const cur = sid && plans ? plans[sid]?.wheelIds ?? [] : [];
@@ -1204,7 +1211,7 @@ export default function FormationBoard({
               key={i}
               awk={awk}
               plan={id && plans ? plans[id] : undefined}
-              onClick={() => setPicker({ kind: "character", slotIndex: i })}
+              onClick={() => openMenu(i)}
               onClear={() => {
                 const next = [...slots];
                 next[i] = null;
@@ -1241,6 +1248,42 @@ export default function FormationBoard({
 
       {dp && <ItemDrawer {...dp} />}
 
+      {picker?.kind === "character" &&
+        (() => {
+          const i = picker.slotIndex;
+          const current = slots[i] ? byId[slots[i] as string] : undefined;
+          return (
+            <AwakenerMenu
+              title={current ? `Replace ${current.name}` : `Add to slot ${i + 1}`}
+              owned={menuPeople}
+              slots={slots}
+              slotIndex={i}
+              elsewhere={takenElsewhere}
+              side={picker.side}
+              onClose={() => setPicker(null)}
+              onPick={(id) => {
+                const next = [...slots];
+                next[i] = id;
+                onChangeSlots(next);
+                // Filling an empty slot moves on to the next empty one, so a team
+                // can be built in one go. Replacing someone, or filling the last
+                // slot, closes the menu.
+                const n = nextSlotAfterPick(slots, i);
+                setPicker(
+                  n === undefined
+                    ? null
+                    : {
+                        kind: "character",
+                        slotIndex: n,
+                        // Only move across when the row of four would hide the slot.
+                        side: fourInARow() ? sideFor(n) : picker.side,
+                      }
+                );
+              }}
+            />
+          );
+        })()}
+
       {(() => {
         if (!opened) return null;
         const i = opened.slotIndex;
@@ -1271,7 +1314,7 @@ export default function FormationBoard({
               } else if (what.kind === "covenant") {
                 setPicker({ kind: "covenants", slotIndex: i });
               } else {
-                setPicker({ kind: "character", slotIndex: i });
+                openMenu(i);
               }
             }}
             onFullDetails={() => {

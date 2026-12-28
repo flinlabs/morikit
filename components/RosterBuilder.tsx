@@ -1066,6 +1066,19 @@ export default function RosterBuilder({
   // Manual deploy / clear on a D-Tide board — same pinning contract as the
   // single-team board: hand-placed characters become pinned, cleared slots
   // unpin.
+  // For each D-Tide board, who is already on the other four. The five teams
+  // share no member, so the menu keeps these apart.
+  const dtideOthers = useMemo(
+    () =>
+      dtideSlots.map(
+        (_, ti) =>
+          new Set(
+            dtideSlots.flatMap((s, xi) => (xi === ti ? [] : s.filter((id): id is string => !!id)))
+          )
+      ),
+    [dtideSlots]
+  );
+
   function handleDtideSlotsChange(ti: number, nextSlots: (string | null)[]) {
     setDtidePinned((prev) =>
       prev.map((row, xi) =>
@@ -1297,6 +1310,7 @@ export default function RosterBuilder({
               plans={dtidePlans}
               posseId={dtidePosses[i]}
               onChangeSlots={(n) => handleDtideSlotsChange(i, n)}
+              takenElsewhere={dtideOthers[i]}
               gear={gearOptions}
               onChangeSlotGear={(si, patch) => {
                 const id = dtideSlots[i][si];
