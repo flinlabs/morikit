@@ -10,6 +10,7 @@ import {
   firstBuild,
   pieceAdvice,
   pieceCards,
+  setTotals,
   subValueText,
 } from '@/lib/covenant-view'
 import { MENU_REALMS } from '@/lib/awakener-menu'
@@ -772,5 +773,90 @@ describe('what to do next', () => {
         }
       }
     }
+  })
+})
+
+describe('what the pieces give', () => {
+  // Kathigu-Ra, DPS: Crit Rate, then Crit DMG, then DMG Amplification, then Keyflare Regen.
+  const who = id('Kathigu-Ra')
+  const feast = setId('Feast from Afar')
+  type R = ReturnType<typeof fullRoster>
+  type Sub = [string, number]
+  const copyOf = (r: R) => wornCovenant(r, who)!.copy
+  const put = (r: R, slot: 1 | 2 | 3 | 4 | 5 | 6, main: string, level: number, subs: Sub[]) =>
+    setCovenantPiece(r, feast, copyOf(r).id, {
+      slot,
+      mainStatKey: main,
+      level,
+      substats: subs.map(([statKey, lv]) => ({ statKey, level: lv })),
+    })
+  const start = () => wearCovenant(fullRoster(), feast, who)
+  const totals = (r: R) => setTotals(copyOf(r), who, 'dps')
+
+  it('lists the wanted stats in the build order even with nothing entered', () => {
+    const t = totals(start())
+    expect(t.entered).toBe(0)
+    expect(t.rows.map((r) => r.name)).toEqual([
+      'Crit Rate',
+      'Crit DMG',
+      'DMG Amplification',
+      'Keyflare Regen',
+    ])
+    expect(t.rows.every((r) => r.wanted && r.mains === '' && r.subs === '')).toBe(true)
+  })
+
+  it('counts the pieces towards the set effects', () => {
+    expect(totals(start()).three).toEqual({ active: false, text: '0 of 3 pieces entered' })
+    let r = put(put(start(), 1, 'CRIT_RATE', 12, []), 2, 'CRIT_RATE', 12, [])
+    expect(totals(r).three.text).toBe('2 of 3 pieces entered')
+    r = put(r, 3, 'CRIT_RATE', 12, [])
+    expect(totals(r).three).toEqual({ active: true, text: 'Active' })
+    expect(totals(r).six).toEqual({ active: false, text: '3 of 6 pieces entered' })
+    for (const slot of [4, 5, 6] as const) r = put(r, slot, 'DMG_AMP', 0, [])
+    expect(totals(r).six).toEqual({ active: true, text: 'Active' })
+  })
+
+  it('says where each main attribute sits and adds the sub attributes up', () => {
+    let r = put(start(), 1, 'CRIT_RATE', 12, [
+      ['CRIT_DMG', 5],
+      ['SIGIL_YIELD', 8],
+      ['KEYFLARE_REGEN', 3],
+    ])
+    r = put(r, 2, 'CRIT_RATE', 7, [
+      ['CRIT_DMG', 8],
+      ['CRIT_RATE', 4],
+      ['SIGIL_YIELD', 2],
+    ])
+    r = put(r, 3, 'CRIT_DMG', 0, [])
+    const rows = Object.fromEntries(totals(r).rows.map((x) => [x.name, x]))
+    expect(rows['Crit Rate']).toMatchObject({ mains: 'I +12 and II +7', mainCount: 2, subs: '+0.8%' })
+    expect(rows['Crit DMG']).toMatchObject({ mains: 'III +0', subs: '+3.9%', subLevels: 13 })
+    expect(rows['Keyflare Regen']).toMatchObject({ mains: '', subs: '+0.9' })
+    expect(rows['DMG Amplification']).toMatchObject({ mains: '', subs: '' })
+    // A stat the build does not want shows only because a piece carries it.
+    expect(rows['Sigil Yield']).toMatchObject({ wanted: false, subs: '+1.5%' })
+    expect(rows['Realm Mastery']).toBeUndefined()
+  })
+
+  it('puts the wanted stats first', () => {
+    const r = put(start(), 6, 'SIGIL_YIELD', 12, [['ALIEMUS_REGEN', 8]])
+    expect(totals(r).rows.map((x) => x.name)).toEqual([
+      'Crit Rate',
+      'Crit DMG',
+      'DMG Amplification',
+      'Keyflare Regen',
+      'Sigil Yield',
+      'Aliemus Regen',
+    ])
+  })
+
+  it('counts the bound main attributes', () => {
+    let r = put(put(start(), 1, 'CRIT_RATE', 12, []), 2, 'CRIT_RATE', 12, [])
+    r = setPieceBound(r, feast, copyOf(r).id, 1, true, who)
+    expect(totals(r).rows[0]).toMatchObject({
+      mains: 'I +12 bound and II +12',
+      mainCount: 2,
+      boundCount: 1,
+    })
   })
 })
