@@ -1,7 +1,6 @@
 import { create } from 'zustand'
 import type {
   CovenantCopy,
-  CovenantPiece,
   UserRoster,
   EnlightenSlot,
   SkillSlot,
@@ -24,11 +23,6 @@ import {
   removeCovenantCopy,
   updateCovenantCopy,
   bindCovenantCopy,
-  wearCovenant,
-  takeOffCovenant,
-  setCovenantPiece,
-  removeCovenantPiece,
-  setPieceBound,
   setPosseUnlocked,
   setArcRuleset,
   setKeeperLevel,
@@ -83,17 +77,6 @@ interface RosterStore {
   removeCovenantCopy: (id: string, copyId: string) => void
   updateCovenantCopy: (id: string, copyId: string, patch: Partial<CovenantCopy>) => void
   bindCovenantCopy: (id: string, copyId: string, awakenerId?: string) => void
-  wearCovenant: (id: string, awakenerId: string) => void
-  takeOffCovenant: (awakenerId: string) => void
-  setCovenantPiece: (id: string, copyId: string, piece: CovenantPiece) => void
-  removeCovenantPiece: (id: string, copyId: string, slot: CovenantPiece['slot']) => void
-  setPieceBound: (
-    id: string,
-    copyId: string,
-    slot: CovenantPiece['slot'],
-    bound: boolean,
-    awakenerId: string
-  ) => void
 
   // Posse actions
   setPosseUnlocked: (id: string, unlocked: boolean) => void
@@ -208,19 +191,6 @@ export const useRosterStore = create<RosterStore>((set, get) => ({
 
   bindCovenantCopy: (id, copyId, awakenerId) =>
     updateAndSave(set, (r) => bindCovenantCopy(r, id, copyId, awakenerId)),
-
-  wearCovenant: (id, awakenerId) => updateAndSave(set, (r) => wearCovenant(r, id, awakenerId)),
-
-  takeOffCovenant: (awakenerId) => updateAndSave(set, (r) => takeOffCovenant(r, awakenerId)),
-
-  setCovenantPiece: (id, copyId, piece) =>
-    updateAndSave(set, (r) => setCovenantPiece(r, id, copyId, piece)),
-
-  removeCovenantPiece: (id, copyId, slot) =>
-    updateAndSave(set, (r) => removeCovenantPiece(r, id, copyId, slot)),
-
-  setPieceBound: (id, copyId, slot, bound, awakenerId) =>
-    updateAndSave(set, (r) => setPieceBound(r, id, copyId, slot, bound, awakenerId)),
 
   setCovenantOwned: (id, owned) =>
     updateAndSave(set, (r) => setCovenantEntry(r, id, { owned })),

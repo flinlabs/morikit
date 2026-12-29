@@ -429,11 +429,6 @@ export interface CovenantCopy {
    * so it is close to permanent in practice.
    */
   boundTo?: string
-  /**
-   * Awakener wearing this copy, as set on the Covenants page. Lighter than
-   * binding: it only records who has the copy on, and can be changed freely.
-   */
-  wornBy?: string
 }
 
 export interface CovenantEntry {
@@ -460,23 +455,12 @@ export interface CovenantEntry {
 export interface CovenantPiece {
   slot: 1 | 2 | 3 | 4 | 5 | 6
   mainStatKey: string
-  /** @deprecated Never filled in. The main attribute is recorded by `level`. */
-  mainStatValue?: number
-  /** Main attribute level, 0 to 12. */
-  level?: number
-  /** Up to three sub attributes, each at level 1 to 8. */
+  mainStatValue: number
   substats: Array<{
     statKey: string
-    /** @deprecated Never filled in. The value follows from `level`. */
-    value?: number
+    value: number
     level: number
   }>
-  /**
-   * Whether the piece is bound to the Awakener wearing it. Binding is per
-   * piece. Absent on a copy that was bound as a whole before pieces could be
-   * entered: read it through `pieceIsBound()` in lib/roster.ts.
-   */
-  bound?: boolean
 }
 
 export interface PosseEntry {

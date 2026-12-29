@@ -443,6 +443,7 @@ export function recommendCovenant(
   /** Team Unique sets already worn on this team, keyed by set id → wearer's name. */
   teamUniqueHolders: Map<string, string> = new Map()
 ): CovenantRecommendation {
+  const variant = primaryVariant(awakener)
   const ids = recommendedCovenantsFor(awakener, role)
   const prioritySubstats = substatPriorityFor(awakener, role)
   const covenantName = (id: string) => getCovenants()[id]?.name ?? id
