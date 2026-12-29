@@ -6,7 +6,7 @@
 export type RosterTab = "awakeners" | "wheels" | "covenants" | "posses" | "selectors";
 export type WheelRarityFilter = "ALL" | "MYTHIC" | "SSR" | "SR" | "R" | "N";
 
-export function Segments<T extends string>({
+function Segments<T extends string>({
   label,
   options,
   value,

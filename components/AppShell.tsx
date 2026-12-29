@@ -12,7 +12,7 @@
 
 import type { ReactNode } from "react";
 
-export type SectionKey = "teams" | "inventory" | "meta" | "covenants";
+export type SectionKey = "teams" | "inventory" | "meta";
 
 const icon = {
   width: 22,
@@ -55,16 +55,6 @@ export const SECTIONS: { key: SectionKey; label: string; icon: ReactNode }[] = [
       </svg>
     ),
   },
-  {
-    key: "covenants",
-    label: "Covenants",
-    icon: (
-      <svg {...icon}>
-        <path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z" />
-        <path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9" />
-      </svg>
-    ),
-  },
 ];
 
 export default function AppShell({
@@ -94,7 +84,7 @@ export default function AppShell({
     <div className="min-h-screen md:pl-[72px]">
       <nav
         aria-label="Sections"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-[var(--border)] bg-[var(--bg-2)] pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:flex md:w-[72px] md:flex-col md:items-center md:gap-1 md:border-r md:border-t-0 md:py-1.5"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-[var(--border)] bg-[var(--bg-2)] pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:flex md:w-[72px] md:flex-col md:items-center md:gap-1 md:border-r md:border-t-0 md:py-1.5"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

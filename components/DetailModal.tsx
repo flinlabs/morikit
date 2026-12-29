@@ -5,13 +5,14 @@ import { useEffect, useState, type ChangeEvent, type MouseEvent, type ReactNode 
 import { useRosterStore } from "@/lib/store";
 import {
   covenantCopies,
+  canBindCovenants,
+  COVENANT_BINDING_LEVEL,
   rankCopiesFor,
   isStarterAwakener,
 } from "@/lib/roster";
 import { SUBSTAT_LABEL, substatFit, hasRecordedSubstats, type SubstatKey } from "@/lib/substats";
 import { BIS_TIER_LABEL } from "@/lib/bis-client";
 import { posseEffectText } from "@/lib/catalog-client";
-import { copyBinding, starsText } from "@/lib/covenant-view";
 import type { EnlightenSlot, SkillSlot, Realm, DescriptionArg, SkeySkillUpgrade, CovenantEntry } from "@/lib/types";
 import { RealmSigil, REALM_COLOR } from "./realm";
 import { ScaledText, maxScalingIndex, applySkillUpgrades, type StatResolver } from "@/lib/template";
@@ -25,6 +26,7 @@ import {
   isSlotUnlocked,
   plusCount,
   trackLabel,
+  copiesForSlot,
 } from "@/lib/enlighten";
 
 /* ---------------------------------------------------------------------------
@@ -578,7 +580,7 @@ function BisPanel({
                     {w.wheelName}
                   </span>
                   <span className="ml-auto shrink-0 tabular-nums text-[12px] text-[var(--text-dim)]">
-                    {owned ? `${starsText(e.starLevel)} · +${e.stackLevel}` : "not owned"}
+                    {owned ? `${e.starLevel}★ +${e.stackLevel}` : "not owned"}
                   </span>
                 </div>
               );
@@ -683,6 +685,10 @@ export default function DetailModal({
   const setWheelStarLevel = useRosterStore((s) => s.setWheelStarLevel);
   const setWheelStackLevel = useRosterStore((s) => s.setWheelStackLevel);
   const setCovenantOwned = useRosterStore((s) => s.setCovenantOwned);
+  const setCovenantThreePiece = useRosterStore((s) => s.setCovenantThreePiece);
+  const setCovenantSixPiece = useRosterStore((s) => s.setCovenantSixPiece);
+  const setCovenantCompletion = useRosterStore((s) => s.setCovenantCompletion);
+  const setCovenantSubstat = useRosterStore((s) => s.setCovenantSubstat);
   const addCovenantCopy = useRosterStore((s) => s.addCovenantCopy);
   const removeCovenantCopy = useRosterStore((s) => s.removeCovenantCopy);
   const updateCovenantCopy = useRosterStore((s) => s.updateCovenantCopy);
@@ -1194,7 +1200,7 @@ export default function DetailModal({
                           Main Stat
                         </span>
                         <span className="tabular-nums text-xs text-[var(--text-dim)]">
-                          +{stack}
+                          {stack > 0 ? `+${stack}` : "3★ base"}
                         </span>
                       </div>
                       <div className="flex items-baseline justify-between gap-2">
@@ -1211,7 +1217,7 @@ export default function DetailModal({
                         })()}
                       </div>
                       <p className="mt-0.5 text-[12.5px] text-[var(--text-dim)]">
-                        Grows with each + level past 3 stars, up to +12.
+                        Grows with each +X stack past 3★ (up to +12).
                       </p>
                       <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                         {d.ownerAwakenerName && (
@@ -1232,9 +1238,9 @@ export default function DetailModal({
                           <p className="mb-2 border-b border-[var(--border)] pb-2 text-[13px] text-[var(--text-muted)]">
                             Useful from{" "}
                             <span className="font-semibold text-[var(--gold-bright)]">
-                              {starsText(d.starFloor)}
+                              {d.starFloor}★
                             </span>
-                            {d.starFloorNote ? `. ${d.starFloorNote}` : "."}
+                            {d.starFloorNote ? ` — ${d.starFloorNote}` : "."}
                           </p>
                         )}
                         {(d.bisFor ?? []).length > 0 ? (
@@ -1269,7 +1275,7 @@ export default function DetailModal({
                         Current
                       </span>
                       <span className="flex items-center gap-1.5 font-display text-base font-semibold text-[var(--gold-bright)]">
-                        <span className="tabular-nums">{starsText(star)}</span>
+                        <span className="tabular-nums">{star}★</span>
                         <span className="text-[var(--text-dim)]">·</span>
                         <span className="tabular-nums">+{stack}</span>
                         {stack >= 12 && (
@@ -1284,6 +1290,7 @@ export default function DetailModal({
                       value={star}
                       min={0}
                       max={3}
+                      suffix="★"
                       onChange={(v) => setWheelStarLevel(target.id, v)}
                     />
                     <Stepper
@@ -1305,7 +1312,7 @@ export default function DetailModal({
                   </Section>
 
                   {d && d.descriptionTemplate ? (
-                    <Section title={`Effect at ${starsText(star)}`}>
+                    <Section title={`Effect at ${star}★`}>
                       <div className="rounded-lg border border-[var(--gold)]/30 bg-[var(--bg-2)] px-3 py-2.5">
                         <ScaledText
                           template={d.descriptionTemplate}
@@ -1316,7 +1323,7 @@ export default function DetailModal({
                       </div>
                       {maxScalingIndex(d.descriptionArgs) > 0 && (
                         <p className="text-[12.5px] text-[var(--text-dim)]">
-                          Values shown at {starsText(star)}.
+                          Values shown at {star}★.
                         </p>
                       )}
                       {rarity === "R" && arc === "ASTRAL_REIGN" && (
@@ -1343,7 +1350,14 @@ export default function DetailModal({
               const e = roster.covenants[target.id];
               const d = detail && detail.kind === "covenant" ? detail : null;
               const copies = covenantCopies(e ?? { owned: false, threePieceComplete: false, sixPieceComplete: false, completionPercent: 0 });
+              const canBind = canBindCovenants(roster);
               const owned = !!e?.owned;
+              // Bind targets are the awakeners the player actually has. A set
+              // bound to someone unowned would be dead weight the engine still
+              // has to route around.
+              const bindable = (d?.bindTargets ?? []).filter(
+                (t) => roster.awakeners[t.id]?.owned
+              );
               const nameOf = (id?: string) =>
                 d?.bindTargets?.find((t) => t.id === id)?.name ?? id ?? "";
               const three = copies.some((c) => c.threePieceComplete);
@@ -1355,18 +1369,12 @@ export default function DetailModal({
                   {owned && (
                     <Section title={copies.length > 1 ? `Sets owned (${copies.length})` : "Set"}>
                       <p className="text-[12.5px] text-[var(--text-dim)]">
-                        Each copy has its own pieces. Pieces are bound one at a time on the
-                        Covenants page. A bound piece&apos;s main attribute is 50% higher, and
-                        only that Awakener can use it.
+                        Each copy has its own pieces and substats. Binding a set to an
+                        Awakener makes it Prismatic: +50% main attribute, and no other
+                        Awakener can equip it.
                       </p>
 
-                      {copies.map((copy, i) => {
-                        const binding = copyBinding(copy, nameOf);
-                        const wearer =
-                          copy.wornBy && roster.awakeners[copy.wornBy]?.owned
-                            ? nameOf(copy.wornBy)
-                            : "";
-                        return (
+                      {copies.map((copy, i) => (
                         <div
                           key={copy.id}
                           className={`space-y-2 rounded-lg border px-3 py-2.5 ${
@@ -1379,6 +1387,11 @@ export default function DetailModal({
                             <span className="text-sm font-medium text-[var(--text)]">
                               Set {i + 1}
                             </span>
+                            {copy.boundTo && (
+                              <span className="rounded-full border border-[var(--gold)]/50 px-2 py-0.5 text-[11px] text-[var(--gold)]">
+                                Prismatic · {nameOf(copy.boundTo)}
+                              </span>
+                            )}
                             {copies.length > 1 && (
                               <button
                                 type="button"
@@ -1424,35 +1437,23 @@ export default function DetailModal({
                             <span className="text-sm text-[var(--text-dim)]">%</span>
                           </div>
 
-                          <div className="flex items-baseline gap-2">
-                            <span className="text-sm text-[var(--text)]">Worn by</span>
-                            <span
-                              className={`ml-auto text-right text-sm ${
-                                wearer ? "text-[var(--text)]" : "text-[var(--text-dim)]"
-                              }`}
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm text-[var(--text)]">Bound to</span>
+                            <select
+                              value={copy.boundTo ?? ""}
+                              disabled={!canBind}
+                              onChange={(ev) =>
+                                bindCovenantCopy(target.id, copy.id, ev.target.value || undefined)
+                              }
+                              className="ml-auto w-44 rounded border border-[var(--border)] bg-[var(--panel)] px-2 py-1 text-sm text-[var(--text)] focus:border-[var(--gold)] focus:outline-none disabled:opacity-50"
                             >
-                              {wearer || "No one"}
-                            </span>
-                          </div>
-
-                          <div className="flex items-baseline gap-2">
-                            <span className="text-sm text-[var(--text)]">Bound</span>
-                            <span
-                              className={`ml-auto text-right text-sm ${
-                                binding.who ? "text-[var(--gold-bright)]" : "text-[var(--text-dim)]"
-                              }`}
-                            >
-                              {binding.who ? `${binding.pieces} · ${binding.who}` : binding.pieces}
-                            </span>
-                            {binding.whole && (
-                              <button
-                                type="button"
-                                onClick={() => bindCovenantCopy(target.id, copy.id, undefined)}
-                                className="rounded border border-[var(--border)] px-2 py-0.5 text-[12px] text-[var(--text-dim)] hover:text-[var(--text)]"
-                              >
-                                Remove binding
-                              </button>
-                            )}
+                              <option value="">Unbound</option>
+                              {bindable.map((t) => (
+                                <option key={t.id} value={t.id}>
+                                  {t.name}
+                                </option>
+                              ))}
+                            </select>
                           </div>
 
                           <div className="grid grid-cols-2 gap-2">
@@ -1503,8 +1504,7 @@ export default function DetailModal({
                             />
                           )}
                         </div>
-                        );
-                      })}
+                      ))}
 
                       <button
                         type="button"
@@ -1514,6 +1514,12 @@ export default function DetailModal({
                         + Add duplicate set
                       </button>
 
+                      {!canBind && (
+                        <p className="text-[12.5px] text-[var(--text-dim)]">
+                          Binding unlocks at Investigation Level {COVENANT_BINDING_LEVEL}. Set your
+                          Keeper level in Roster settings.
+                        </p>
+                      )}
                       <p className="text-[12.5px] text-[var(--text-dim)]">
                         Good priority substats at lower completion can beat random substats at
                         higher completion.
@@ -1581,7 +1587,7 @@ export default function DetailModal({
               return (
                 <>
                   <Toggle
-                    label="Owned"
+                    label="Unlocked"
                     checked={!!e?.unlocked}
                     onChange={(v) => setPosseUnlocked(target.id, v)}
                   />

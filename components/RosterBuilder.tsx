@@ -40,8 +40,7 @@ import {
 } from "@/lib/catalog-client";
 import type { AcquisitionItem } from "@/lib/acquisition";
 import QuickStart from "./QuickStart";
-import AppShell, { type SectionKey } from "./AppShell";
-import CovenantsPage from "./CovenantsPage";
+import AppShell from "./AppShell";
 import TeamTabs, { REALM_ORDER, type TeamTab } from "./TeamTabs";
 import TeamNotes, { TeamWarnings } from "./TeamNotes";
 import { parseSkeydbCollection, applySkeydbCollection } from "@/lib/skeydb-import";
@@ -237,7 +236,7 @@ export default function RosterBuilder({
   const [teamBoards, setTeamBoards] = useState<TeamBoard[]>([]);
   const [activeTeam, setActiveTeam] = useState(0);
   // Top-level view: inventory customization vs team generation.
-  const [view, setView] = useState<SectionKey>("teams");
+  const [view, setView] = useState<"inventory" | "teams" | "meta">("teams");
 
   // --- Inventory backup (export / import) -----------------------------------
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -875,21 +874,6 @@ export default function RosterBuilder({
 
   const hasSelectors = Boolean(catalog.acquisitionItems?.length);
 
-  // Opens an Awakener's details from Plan or Covenants.
-  const openAwakener = (id: string) => {
-    const a = catalog.awakeners.find((x) => x.id === id);
-    if (!a) return;
-    setDetail({
-      kind: "awakener",
-      id: a.id,
-      name: a.name,
-      realm: a.realm,
-      rarity: a.rarity,
-      isDivineRealm: a.isDivineRealm,
-      isLemurian: a.isLemurian,
-    });
-  };
-
   return (
     // The sections, the logo and the quick start guide live in the frame.
     // The guide stays in the header of every section rather than in a footer,
@@ -1270,22 +1254,24 @@ export default function RosterBuilder({
           wheelMeta={wheelMeta}
           covenantMeta={covenantMeta}
           posseMeta={posseMeta}
-          onOpenDetail={openAwakener}
+          onOpenDetail={(id) => {
+            const a = catalog.awakeners.find((x) => x.id === id);
+            if (!a) return;
+            setDetail({
+              kind: "awakener",
+              id: a.id,
+              name: a.name,
+              realm: a.realm,
+              rarity: a.rarity,
+              isDivineRealm: a.isDivineRealm,
+              isLemurian: a.isLemurian,
+            });
+          }}
           onOpenWheel={(id) => {
             const w = catalog.wheels.find((x) => x.id === id);
             if (!w) return;
             setDetail({ kind: "wheel", id: w.id, name: w.name, realm: w.realm, rarity: w.rarity });
           }}
-        />
-      )}
-
-      {view === "covenants" && (
-        <CovenantsPage
-          awakeners={catalog.awakeners}
-          covenants={catalog.covenants}
-          ready={mounted}
-          onOpenAwakener={openAwakener}
-          onOpenCovenant={(c) => setDetail({ kind: "covenant", id: c.id, name: c.name })}
         />
       )}
 
