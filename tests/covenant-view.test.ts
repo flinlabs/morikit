@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import * as db from '@/lib/db'
 import { covenantRoles } from '@/lib/covenant-goals'
-import { covenantGoal, covenantList, covenantSets, firstBuild } from '@/lib/covenant-view'
+import {
+  covenantGoal,
+  covenantList,
+  covenantSets,
+  enteredText,
+  firstBuild,
+  pieceCards,
+  subValueText,
+} from '@/lib/covenant-view'
 import { MENU_REALMS } from '@/lib/awakener-menu'
 import { recommendedCovenantIds } from '@/lib/bis-client'
 import {
@@ -10,7 +18,11 @@ import {
   covenantCopies,
   createEmptyRoster,
   getCovenantEntry,
+  pieceIsBound,
+  removeCovenantPiece,
   setAwakenerOwned,
+  setCovenantPiece,
+  setPieceBound,
   setCovenantEntry,
   takeOffCovenant,
   wearCovenant,
@@ -96,7 +108,7 @@ describe("an Awakener's covenant goal", () => {
 
   it('says Any where no main attribute on a piece helps', () => {
     const g = covenantGoal(id('Agrippa'), 'dps')!
-    expect(g.pieces[5]).toEqual({ roman: 'VI', text: 'Any', filler: true })
+    expect(g.pieces[5]).toMatchObject({ roman: 'VI', text: 'Any', filler: true })
   })
 
   it('switches build, and uses the build they have when asked for one they lack', () => {
@@ -320,5 +332,186 @@ describe('the sets shown for an Awakener', () => {
     }).flatMap((g) => g.rows)
     expect(rows.find((x) => x.name === 'Doll')?.set).toBe('Life Drain')
     expect(rows.find((x) => x.name === 'Ramona')?.set).toBeUndefined()
+  })
+})
+
+describe('entering pieces', () => {
+  const life = () => setId('Life Drain')
+  const start = () => wearCovenant(fullRoster(), life(), id('Doll'))
+  const copyOf = (r: ReturnType<typeof fullRoster>) => wornCovenant(r, id('Doll'))!.copy
+  const add = (r: ReturnType<typeof fullRoster>, slot: 1 | 2 | 3 | 4 | 5 | 6, level = 0) =>
+    setCovenantPiece(r, life(), copyOf(r).id, {
+      slot,
+      mainStatKey: 'KEYFLARE_REGEN',
+      level,
+      substats: [],
+    })
+
+  it('adds a piece, keeps the pieces in order and replaces one in the same position', () => {
+    let r = add(add(start(), 4), 1)
+    expect(copyOf(r).pieces?.map((p) => p.slot)).toEqual([1, 4])
+    r = setCovenantPiece(r, life(), copyOf(r).id, {
+      slot: 4,
+      mainStatKey: 'SIGIL_YIELD',
+      level: 7,
+      substats: [{ statKey: 'CRIT_RATE', level: 5 }],
+    })
+    expect(copyOf(r).pieces?.length).toBe(2)
+    expect(copyOf(r).pieces?.[1]).toMatchObject({ mainStatKey: 'SIGIL_YIELD', level: 7 })
+  })
+
+  it('keeps levels inside what the game allows, and at most three sub attributes', () => {
+    const r = setCovenantPiece(start(), life(), copyOf(start()).id, {
+      slot: 2,
+      mainStatKey: 'CRIT_RATE',
+      level: 40,
+      substats: [
+        { statKey: 'CRIT_DMG', level: 0 },
+        { statKey: 'DMG_AMP', level: 99 },
+        { statKey: 'SIGIL_YIELD', level: 3 },
+        { statKey: 'REALM_MASTERY', level: 3 },
+      ],
+    })
+    const piece = copyOf(r).pieces![0]
+    expect(piece.level).toBe(12)
+    expect(piece.substats.map((x) => x.level)).toEqual([1, 8, 3])
+  })
+
+  it('removes a piece', () => {
+    const r = removeCovenantPiece(add(add(start(), 1), 2), life(), copyOf(start()).id, 1)
+    expect(copyOf(r).pieces?.map((p) => p.slot)).toEqual([2])
+  })
+
+  it('leaves the other copies and the other sets alone', () => {
+    const two = addCovenantCopy(start(), life())
+    const r = add(two, 3)
+    const others = covenantCopies(getCovenantEntry(r, life())).filter((c) => c.id !== copyOf(r).id)
+    expect(others.every((c) => !c.pieces?.length)).toBe(true)
+    expect(getCovenantEntry(r, setId('Paradox'))).toEqual(getCovenantEntry(two, setId('Paradox')))
+  })
+
+  it('binds one piece at a time, and the copy stays with the Awakener while one is bound', () => {
+    let r = add(add(start(), 1), 2)
+    r = setPieceBound(r, life(), copyOf(r).id, 1, true, id('Doll'))
+    expect(copyOf(r).pieces?.map((p) => p.bound)).toEqual([true, false])
+    expect(copyOf(r).boundTo).toBe(id('Doll'))
+    // Nobody else can put the copy on, even once Doll takes it off.
+    const off = takeOffCovenant(r, id('Doll'))
+    expect(wornCovenant(wearCovenant(off, life(), id('Ramona')), id('Ramona'))).toBeUndefined()
+
+    r = setPieceBound(r, life(), copyOf(r).id, 1, false, id('Doll'))
+    expect(copyOf(r).boundTo).toBeUndefined()
+  })
+
+  it('starts a new piece unbound beside bound ones', () => {
+    let r = add(start(), 1)
+    r = setPieceBound(r, life(), copyOf(r).id, 1, true, id('Doll'))
+    r = add(r, 2)
+    const copy = copyOf(r)
+    expect(copy.pieces!.map((p) => pieceIsBound(copy, p))).toEqual([true, false])
+  })
+
+  it('ends the binding when the last bound piece is removed', () => {
+    let r = add(add(start(), 1), 2)
+    r = setPieceBound(r, life(), copyOf(r).id, 1, true, id('Doll'))
+    r = removeCovenantPiece(r, life(), copyOf(r).id, 1)
+    expect(copyOf(r).boundTo).toBeUndefined()
+  })
+
+  it('reads every piece of a copy bound as a whole as bound', () => {
+    let r = start()
+    r = bindCovenantCopy(r, life(), copyOf(r).id, id('Doll'))
+    r = add(r, 1)
+    const copy = copyOf(r)
+    expect(pieceIsBound(copy, copy.pieces![0])).toBe(true)
+    // Unbinding that one piece leaves nothing bound, so the copy is free again.
+    r = setPieceBound(r, life(), copy.id, 1, false, id('Doll'))
+    expect(copyOf(r).boundTo).toBeUndefined()
+  })
+
+  it('ignores a piece that is not there when binding', () => {
+    const r = start()
+    expect(setPieceBound(r, life(), copyOf(r).id, 5, true, id('Doll'))).toEqual(r)
+  })
+})
+
+describe('the piece cards', () => {
+  const life = setId('Life Drain')
+  const worn = () => wearCovenant(fullRoster(), life, id('Kathigu-Ra'))
+  const copyOf = (r: ReturnType<typeof fullRoster>) => wornCovenant(r, id('Kathigu-Ra'))!.copy
+  const goal = covenantGoal(id('Kathigu-Ra'), 'dps')
+
+  it('shows six empty positions with what the build wants on each', () => {
+    const cards = pieceCards(copyOf(worn()), goal)
+    expect(cards.map((c) => c.roman)).toEqual(['I', 'II', 'III', 'IV', 'V', 'VI'])
+    expect(cards.every((c) => c.empty && !c.bound)).toBe(true)
+    expect(cards[0].wants).toBe('Wants Crit Rate')
+    expect(cards[3].wants).toBe('Wants Keyflare Regen')
+    expect(enteredText(cards)).toBe('0 of 6 entered')
+  })
+
+  it('offers the four main attributes of a position and marks the wanted ones', () => {
+    const cards = pieceCards(copyOf(worn()), goal)
+    expect(cards[0].options.map((o) => o.label)).toEqual([
+      'Crit Rate',
+      'Crit DMG',
+      'Aliemus Regen',
+      'Keyflare Regen',
+    ])
+    expect(cards[0].options.filter((o) => o.wanted).map((o) => o.label)).toEqual(['Crit Rate'])
+    const tied = pieceCards(copyOf(worn()), covenantGoal(id('Agrippa'), 'dps'))
+    expect(tied[0].options.filter((o) => o.wanted).map((o) => o.label)).toEqual([
+      'Crit Rate',
+      'Crit DMG',
+    ])
+    expect(tied[5].wants).toBe('Any main attribute')
+    expect(tied[5].options.some((o) => o.wanted)).toBe(false)
+  })
+
+  it('writes an entered piece out in full', () => {
+    let r = worn()
+    r = setCovenantPiece(r, life, copyOf(r).id, {
+      slot: 3,
+      mainStatKey: 'CRIT_RATE',
+      level: 12,
+      substats: [
+        { statKey: 'CRIT_DMG', level: 5 },
+        { statKey: 'SIGIL_YIELD', level: 5 },
+        { statKey: 'KEYFLARE_REGEN', level: 8 },
+      ],
+    })
+    r = setPieceBound(r, life, copyOf(r).id, 3, true, id('Kathigu-Ra'))
+    const cards = pieceCards(copyOf(r), goal)
+    expect(cards[2]).toMatchObject({ empty: false, main: 'Crit Rate', levelText: '+12', bound: true })
+    expect(cards[2].subs.map((s) => `${s.name} ${s.levelText} ${s.value}`)).toEqual([
+      'Crit DMG 5/8 +1.5%',
+      'Sigil Yield 5/8 +0.75%',
+      'Keyflare Regen 8/8 +2.4',
+    ])
+    expect(enteredText(cards)).toBe('1 of 6 entered')
+  })
+
+  it('gives each sub attribute its value at the top level', () => {
+    expect(
+      (
+        [
+          'CRIT_RATE',
+          'CRIT_DMG',
+          'KEYFLARE_REGEN',
+          'DMG_AMP',
+          'SIGIL_YIELD',
+          'DEATH_RESISTANCE',
+          'ALIEMUS_REGEN',
+          'REALM_MASTERY',
+        ] as const
+      ).map((k) => subValueText(k, 8))
+    ).toEqual(['+1.6%', '+2.4%', '+2.4', '+1.6%', '+1.2%', '+5.6%', '+0.8', '+4'])
+    expect(subValueText('CRIT_RATE', 1)).toBe('+0.2%')
+    expect(subValueText('NOT_A_STAT', 3)).toBe('')
+  })
+
+  it('works without a goal', () => {
+    const cards = pieceCards(copyOf(worn()))
+    expect(cards.every((c) => c.wants === '' && !c.options.some((o) => o.wanted))).toBe(true)
   })
 })

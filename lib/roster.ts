@@ -10,6 +10,7 @@ import type {
   EnlightenSlot,
   SkillSlot,
   ArcRuleset,
+  CovenantPiece,
 } from './types'
 
 /** Where the collection is saved in the browser. Never rename: it would orphan every saved collection. */
@@ -457,6 +458,102 @@ export function bindCovenantCopy(
     return c
   })
   return setCovenantEntry(roster, covenantId, { copies })
+}
+
+// ---------------------------------------------------------------------------
+// Pieces
+// ---------------------------------------------------------------------------
+
+export const MAX_MAIN_LEVEL = 12
+export const MAX_SUB_LEVEL = 8
+export const MAX_SUB_LINES = 3
+
+const within = (n: number, lo: number, hi: number) =>
+  Math.min(hi, Math.max(lo, Math.round(Number.isFinite(n) ? n : lo)))
+
+/**
+ * Whether a piece is bound. A copy bound as a whole before binding was per
+ * piece has no flag on its pieces, so every one of them counts as bound.
+ */
+export function pieceIsBound(copy: CovenantCopy, piece: CovenantPiece): boolean {
+  return piece.bound ?? !!copy.boundTo
+}
+
+function withPieces(
+  roster: UserRoster,
+  covenantId: string,
+  copyId: string,
+  change: (copy: CovenantCopy) => CovenantCopy
+): UserRoster {
+  const entry = getCovenantEntry(roster, covenantId)
+  const copies = covenantCopies(entry)
+  if (!copies.some((c) => c.id === copyId)) return roster
+  return setCovenantEntry(roster, covenantId, {
+    copies: copies.map((c) => (c.id === copyId ? change(c) : c)),
+  })
+}
+
+/** Adds a piece to a copy, or replaces the one in the same position. */
+export function setCovenantPiece(
+  roster: UserRoster,
+  covenantId: string,
+  copyId: string,
+  piece: CovenantPiece
+): UserRoster {
+  return withPieces(roster, covenantId, copyId, (copy) => {
+    const others = (copy.pieces ?? []).filter((p) => p.slot !== piece.slot)
+    const flagged = others.some((p) => p.bound !== undefined)
+    const clean: CovenantPiece = {
+      slot: piece.slot,
+      mainStatKey: piece.mainStatKey,
+      level: within(piece.level ?? 0, 0, MAX_MAIN_LEVEL),
+      substats: piece.substats.slice(0, MAX_SUB_LINES).map((s) => ({
+        statKey: s.statKey,
+        level: within(s.level, 1, MAX_SUB_LEVEL),
+      })),
+      // A new piece on a copy whose pieces are bound one by one starts unbound.
+      bound: piece.bound ?? (flagged ? false : undefined),
+    }
+    return { ...copy, pieces: [...others, clean].sort((a, b) => a.slot - b.slot) }
+  })
+}
+
+/** Removes the piece in one position. A binding with no bound piece left ends. */
+export function removeCovenantPiece(
+  roster: UserRoster,
+  covenantId: string,
+  copyId: string,
+  slot: CovenantPiece['slot']
+): UserRoster {
+  return withPieces(roster, covenantId, copyId, (copy) => {
+    const before = copy.pieces ?? []
+    const pieces = before.filter((p) => p.slot !== slot)
+    const flagged = before.some((p) => p.bound !== undefined)
+    const stillBound = pieces.some((p) => pieceIsBound(copy, p))
+    return { ...copy, pieces, boundTo: flagged && !stillBound ? undefined : copy.boundTo }
+  })
+}
+
+/**
+ * Binds one piece to the Awakener wearing it, or unbinds it. The copy counts
+ * as bound to that Awakener for as long as one of its pieces is.
+ */
+export function setPieceBound(
+  roster: UserRoster,
+  covenantId: string,
+  copyId: string,
+  slot: CovenantPiece['slot'],
+  bound: boolean,
+  awakenerId: string
+): UserRoster {
+  return withPieces(roster, covenantId, copyId, (copy) => {
+    if (!(copy.pieces ?? []).some((p) => p.slot === slot)) return copy
+    const pieces = (copy.pieces ?? []).map((p) => ({
+      ...p,
+      bound: p.slot === slot ? bound : pieceIsBound(copy, p),
+    }))
+    return { ...copy, pieces, boundTo: pieces.some((p) => p.bound) ? awakenerId : undefined }
+  })
 }
 
 // ---------------------------------------------------------------------------

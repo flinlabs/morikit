@@ -1,9 +1,10 @@
 // What the Covenants page says, worked out from the covenant goals. Pure, so it
 // can be tested without a browser.
 
-import type { EnlightenSlot, UserRoster } from './types'
+import type { CovenantCopy, CovenantPiece, EnlightenSlot, UserRoster } from './types'
 import { MENU_REALMS } from './awakener-menu'
 import {
+  SLOT_MAIN_STATS,
   covenantEntry,
   covenantNote,
   covenantRoles,
@@ -17,6 +18,7 @@ import {
   covenantCopies,
   covenantHolders,
   getCovenantEntry,
+  pieceIsBound,
   wearableCopy,
   wornCovenant,
 } from './roster'
@@ -93,7 +95,7 @@ export interface CovenantGoalView {
   /** "Crit Rate and Crit DMG, then Keyflare Regen" */
   orderText: string
   /** Main attribute to look for on each of the six pieces. */
-  pieces: { roman: string; text: string; filler: boolean }[]
+  pieces: { roman: string; text: string; filler: boolean; main: SubstatKey }[]
   /** Short side notes: what changes at E1, in an all-Chaos team, and what to avoid. */
   extras: string[]
   /** Why, in a sentence or two. Empty when nothing is recorded. */
@@ -151,6 +153,7 @@ export function covenantGoal(
       roman: ROMAN[g.slot - 1],
       text: g.filler ? 'Any' : names([g.main, ...g.alternates]).join(' or '),
       filler: g.filler,
+      main: g.main,
     })),
     extras,
     note: spellOut(covenantNote(awakenerId) ?? ''),
@@ -233,3 +236,88 @@ export function covenantSets(
     others,
   }
 }
+
+/* ---- The six pieces ------------------------------------------------------- */
+
+/** What one level of a sub attribute is worth. Each goes from 1/8 to 8/8. */
+const SUB_STEP: Record<SubstatKey, { step: number; percent: boolean }> = {
+  CRIT_RATE: { step: 0.2, percent: true },
+  CRIT_DMG: { step: 0.3, percent: true },
+  DMG_AMP: { step: 0.2, percent: true },
+  DEATH_RESISTANCE: { step: 0.7, percent: true },
+  SIGIL_YIELD: { step: 0.15, percent: true },
+  KEYFLARE_REGEN: { step: 0.3, percent: false },
+  ALIEMUS_REGEN: { step: 0.1, percent: false },
+  REALM_MASTERY: { step: 0.5, percent: false },
+}
+
+const isStat = (key: string): key is SubstatKey => key in SUBSTAT_LABEL
+const statName = (key: string) => (isStat(key) ? SUBSTAT_LABEL[key] : key)
+
+/** "+1%" for Crit Rate at 5/8, "+2.4" for Keyflare Regen at 8/8. */
+export function subValueText(statKey: string, level: number): string {
+  if (!isStat(statKey)) return ''
+  const { step, percent } = SUB_STEP[statKey]
+  return `+${Math.round(step * level * 100) / 100}${percent ? '%' : ''}`
+}
+
+export interface PieceCard {
+  slot: CovenantPiece['slot']
+  roman: string
+  empty: boolean
+  /** Key and name of the main attribute. Empty strings for an empty position. */
+  mainKey: string
+  main: string
+  level: number
+  /** "+12" */
+  levelText: string
+  subs: { statKey: string; name: string; level: number; levelText: string; value: string }[]
+  bound: boolean
+  /** "Wants Crit Rate or Crit DMG", "Any main attribute", or '' with no goal. */
+  wants: string
+  /** The main attributes this position can roll, with the wanted ones marked. */
+  options: { value: SubstatKey; label: string; wanted: boolean }[]
+}
+
+/** The six positions of a copy, entered or not, beside what the build wants. */
+export function pieceCards(copy: CovenantCopy, goal?: CovenantGoalView): PieceCard[] {
+  return ([1, 2, 3, 4, 5, 6] as const).map((slot) => {
+    const piece = copy.pieces?.find((p) => p.slot === slot)
+    const want = goal?.pieces[slot - 1]
+    const wanted = want && !want.filler ? want.text.split(' or ') : []
+    const level = piece?.level ?? 0
+    return {
+      slot,
+      roman: ROMAN[slot - 1],
+      empty: !piece,
+      mainKey: piece?.mainStatKey ?? '',
+      main: piece ? statName(piece.mainStatKey) : '',
+      level,
+      levelText: `+${level}`,
+      subs: (piece?.substats ?? []).map((s) => ({
+        statKey: s.statKey,
+        name: statName(s.statKey),
+        level: s.level,
+        levelText: `${s.level}/8`,
+        value: subValueText(s.statKey, s.level),
+      })),
+      bound: piece ? pieceIsBound(copy, piece) : false,
+      wants: !want ? '' : want.filler ? 'Any main attribute' : `Wants ${want.text}`,
+      options: SLOT_MAIN_STATS[slot].map((value) => ({
+        value,
+        label: SUBSTAT_LABEL[value],
+        wanted: wanted.includes(SUBSTAT_LABEL[value]),
+      })),
+    }
+  })
+}
+
+/** "4 of 6 entered" */
+export function enteredText(cards: PieceCard[]): string {
+  return `${cards.filter((c) => !c.empty).length} of 6 entered`
+}
+
+/** Every sub attribute a line can hold, in the app's usual order. */
+export const SUB_OPTIONS: { value: SubstatKey; label: string }[] = (
+  Object.keys(SUBSTAT_LABEL) as SubstatKey[]
+).map((value) => ({ value, label: SUBSTAT_LABEL[value] }))

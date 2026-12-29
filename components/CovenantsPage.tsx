@@ -2,8 +2,8 @@
 
 /* The Covenants section. Pick an Awakener on the left and see what their
    covenant should have: the stats in order, the main attribute to look for on
-   each of the six pieces, and the set they wear with the sets recommended for
-   them. On a phone the list is the page, and picking an Awakener opens their
+   each of the six pieces, the set they wear with the sets recommended for
+   them, and the pieces of that set. On a phone the list is the page, and picking an Awakener opens their
    goal with a way back. */
 
 import { useMemo, useState } from "react";
@@ -23,6 +23,7 @@ import { enlightenText } from "@/lib/team-card";
 import type { Catalog } from "./RosterBuilder";
 import { REALM_COLOR, REALMS } from "./realm";
 import { Segments } from "./RosterToolbar";
+import CovenantPieces from "./CovenantPieces";
 
 const REALM_NAME: Record<string, string> = Object.fromEntries(REALMS.map((r) => [r.key, r.label]));
 
@@ -132,6 +133,8 @@ export default function CovenantsPage({
   const wear = useRosterStore((s) => s.wearCovenant);
   const takeOff = useRosterStore((s) => s.takeOffCovenant);
   const [showOthers, setShowOthers] = useState(false);
+  // With a set on, the lists of other sets stay folded until asked for.
+  const [changing, setChanging] = useState(false);
   const [ownedOnly, setOwnedOnly] = useState(true);
   const [search, setSearch] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
@@ -173,6 +176,7 @@ export default function CovenantsPage({
     [who, ready, goal, roster, covenants, awakeners],
   );
   const wornFx = sets?.worn ? covenantSetEffects(sets.worn.id) : undefined;
+  const worn = who && ready ? wornCovenant(roster, who.id) : undefined;
   const openSet = (row: SetRow) => onOpenCovenant?.({ id: row.id, name: row.name });
 
   return (
@@ -227,6 +231,7 @@ export default function CovenantsPage({
                       aria-current={current ? "true" : undefined}
                       onClick={() => {
                         setPicked(r.id);
+                        setChanging(false);
                         window.scrollTo({ top: 0 });
                       }}
                       className={`flex w-full items-center gap-2.5 rounded-md border-l-2 px-1.5 py-1 text-left transition-colors ${
@@ -459,7 +464,18 @@ export default function CovenantsPage({
                           )}
                           <button
                             type="button"
-                            onClick={() => takeOff(who.id)}
+                            aria-expanded={changing}
+                            onClick={() => setChanging((v) => !v)}
+                            className="mr-2 mt-2.5 h-[34px] rounded-md border border-[var(--border-bright)] px-3 text-[14px] text-[var(--text)] hover:bg-[var(--bg-3)]"
+                          >
+                            {changing ? "Keep this set" : "Change set"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              takeOff(who.id);
+                              setChanging(false);
+                            }}
                             className="mt-2.5 h-[34px] rounded-md border border-[var(--border-bright)] px-3 text-[14px] text-[var(--text)] hover:bg-[var(--bg-3)]"
                           >
                             Take off
@@ -468,7 +484,7 @@ export default function CovenantsPage({
                       </div>
                     )}
 
-                    {sets.recommended.length > 0 && (
+                    {(!sets.worn || changing || !owned) && sets.recommended.length > 0 && (
                       <>
                         <h4 className="mt-5 text-[14px] font-semibold text-[var(--text)]">
                           Recommended sets
@@ -484,7 +500,10 @@ export default function CovenantsPage({
                               key={r.id}
                               row={r}
                               canWear={owned}
-                              onWear={(id) => wear(id, who.id)}
+                              onWear={(id) => {
+                                wear(id, who.id);
+                                setChanging(false);
+                              }}
                               onDetails={openSet}
                             />
                           ))}
@@ -492,7 +511,7 @@ export default function CovenantsPage({
                       </>
                     )}
 
-                    {owned && sets.others.length > 0 && (
+                    {owned && (!sets.worn || changing) && sets.others.length > 0 && (
                       <>
                         <button
                           type="button"
@@ -514,7 +533,10 @@ export default function CovenantsPage({
                                 key={r.id}
                                 row={r}
                                 canWear
-                                onWear={(id) => wear(id, who.id)}
+                                onWear={(id) => {
+                                  wear(id, who.id);
+                                  setChanging(false);
+                                }}
                                 onDetails={openSet}
                               />
                             ))}
@@ -523,6 +545,19 @@ export default function CovenantsPage({
                       </>
                     )}
                   </section>
+                )}
+
+                {owned && sets?.worn && worn && (
+                  <CovenantPieces
+                    key={`${who.id}:${worn.covenantId}:${worn.copy.id}`}
+                    awakenerId={who.id}
+                    awakenerName={who.name}
+                    covenantId={worn.covenantId}
+                    setName={sets.worn.name}
+                    copy={worn.copy}
+                    goal={goal}
+                    keeperLevel={roster.keeperLevel}
+                  />
                 )}
               </>
             )}
