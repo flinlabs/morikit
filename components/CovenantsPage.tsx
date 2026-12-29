@@ -1,14 +1,24 @@
 "use client";
 
 /* The Covenants section. Pick an Awakener on the left and see what their
-   covenant should have: the stats in order, and the main attribute to look for
-   on each of the six pieces. On a phone the list is the page, and picking an
-   Awakener opens their goal with a way back. */
+   covenant should have: the stats in order, the main attribute to look for on
+   each of the six pieces, and the set they wear with the sets recommended for
+   them. On a phone the list is the page, and picking an Awakener opens their
+   goal with a way back. */
 
 import { useMemo, useState } from "react";
 import { useRosterStore } from "@/lib/store";
 import type { CovenantRole } from "@/lib/covenant-goals";
-import { COVENANT_KEEPER_LEVEL, covenantGoal, covenantList, firstBuild } from "@/lib/covenant-view";
+import {
+  COVENANT_KEEPER_LEVEL,
+  covenantGoal,
+  covenantList,
+  covenantSets,
+  firstBuild,
+  type SetRow,
+} from "@/lib/covenant-view";
+import { covenantSetEffects } from "@/lib/catalog-client";
+import { wornCovenant } from "@/lib/roster";
 import { enlightenText } from "@/lib/team-card";
 import type { Catalog } from "./RosterBuilder";
 import { REALM_COLOR, REALMS } from "./realm";
@@ -22,17 +32,106 @@ const hide = (e: React.SyntheticEvent<HTMLImageElement>) => {
 
 const heading = "font-title text-[16px] font-bold leading-tight text-[var(--text)]";
 
+/* The pictures carry a wide empty margin, so each is drawn larger than its box. */
+function SetArt({ id, size, dim }: { id: string; size: number; dim?: boolean }) {
+  return (
+    <span aria-hidden className="block flex-none" style={{ width: size, height: size }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={`/assets/covenants/${id}.webp`}
+        alt=""
+        loading="lazy"
+        className={`h-full w-full scale-[1.3] object-contain ${dim ? "opacity-40 grayscale" : ""}`}
+        onError={hide}
+      />
+    </span>
+  );
+}
+
+const setName =
+  "font-title text-left text-[16px] font-bold leading-[1.25] text-[var(--text)] underline decoration-[var(--border-bright)] underline-offset-[3px] hover:decoration-[var(--text)]";
+
+/* One set in a list: its picture, name and 3 piece effect, then either a
+   button to put it on or the reason it cannot be. */
+function SetLine({
+  row,
+  canWear,
+  onWear,
+  onDetails,
+}: {
+  row: SetRow;
+  /** False for an Awakener who is not owned: the list is then only to read. */
+  canWear: boolean;
+  onWear: (id: string) => void;
+  onDetails: (row: SetRow) => void;
+}) {
+  const fx = covenantSetEffects(row.id);
+  return (
+    <li className="flex items-center gap-3 border-b border-[var(--border)] py-2.5">
+      {row.rank != null && (
+        <span className="font-title w-[14px] flex-none text-[15px] font-bold text-[var(--text-muted)]">
+          {row.rank}
+        </span>
+      )}
+      <SetArt id={row.id} size={48} dim={row.state === "unowned"} />
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-baseline gap-x-2.5">
+          <button type="button" onClick={() => onDetails(row)} className={setName}>
+            {row.name}
+          </button>
+          {fx?.teamUnique && (
+            <span className="text-[13px] text-[var(--text-muted)]">Team Unique</span>
+          )}
+        </div>
+        {fx?.three && (
+          <p className="text-[14px] leading-[1.35] text-[var(--text-muted)]">
+            3 pieces: {fx.three}
+          </p>
+        )}
+        {canWear && row.state === "taken" && (
+          <p className="text-[14px] leading-[1.35] text-[var(--warn)]">{row.status}</p>
+        )}
+      </div>
+      {canWear && row.state === "free" && (
+        <button
+          type="button"
+          onClick={() => onWear(row.id)}
+          aria-label={`Wear ${row.name}`}
+          className="h-[36px] flex-none rounded-md bg-[var(--text)] px-3.5 text-[14px] font-semibold text-[var(--bg-2)] hover:brightness-110"
+        >
+          Wear
+        </button>
+      )}
+      {row.state === "worn" && (
+        <span className="flex-none text-[14px] font-semibold text-[var(--gold-bright)]">
+          {row.status}
+        </span>
+      )}
+      {row.state === "unowned" && (
+        <span className="flex-none text-[14px] text-[var(--text-dim)]">{row.status}</span>
+      )}
+    </li>
+  );
+}
+
 export default function CovenantsPage({
   awakeners,
+  covenants,
   ready,
   onOpenAwakener,
+  onOpenCovenant,
 }: {
   awakeners: Catalog["awakeners"];
+  covenants: Catalog["covenants"];
   /** False until the saved collection has loaded, so nothing flashes as owned. */
   ready: boolean;
   onOpenAwakener?: (awakenerId: string) => void;
+  onOpenCovenant?: (covenant: { id: string; name: string }) => void;
 }) {
   const roster = useRosterStore((s) => s.roster);
+  const wear = useRosterStore((s) => s.wearCovenant);
+  const takeOff = useRosterStore((s) => s.takeOffCovenant);
+  const [showOthers, setShowOthers] = useState(false);
   const [ownedOnly, setOwnedOnly] = useState(true);
   const [search, setSearch] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
@@ -43,8 +142,12 @@ export default function CovenantsPage({
       covenantList(awakeners, (id) => ready && !!roster.awakeners[id]?.owned, {
         ownedOnly,
         search,
+        wornSet: (id) => {
+          const worn = ready ? wornCovenant(roster, id) : undefined;
+          return worn && covenants.find((c) => c.id === worn.covenantId)?.name;
+        },
       }),
-    [awakeners, roster.awakeners, ready, ownedOnly, search],
+    [awakeners, covenants, roster, ready, ownedOnly, search],
   );
 
   // A wide screen always shows someone: the one picked, or the first in the list.
@@ -56,6 +159,21 @@ export default function CovenantsPage({
   const build = who ? (builds[who.id] ?? firstBuild(who.id, who.roles?.[0])) : "support";
   const goal = who ? covenantGoal(who.id, build, slot) : undefined;
   const locked = ready && roster.keeperLevel < COVENANT_KEEPER_LEVEL;
+  const sets = useMemo(
+    () =>
+      who && ready && goal
+        ? covenantSets(
+            who.id,
+            goal.build,
+            roster,
+            covenants,
+            (id) => awakeners.find((a) => a.id === id)?.name ?? "another Awakener",
+          )
+        : undefined,
+    [who, ready, goal, roster, covenants, awakeners],
+  );
+  const wornFx = sets?.worn ? covenantSetEffects(sets.worn.id) : undefined;
+  const openSet = (row: SetRow) => onOpenCovenant?.({ id: row.id, name: row.name });
 
   return (
     <div className="md:grid md:grid-cols-[250px_minmax(0,1fr)] md:gap-7">
@@ -132,7 +250,7 @@ export default function CovenantsPage({
                           {r.name}
                         </span>
                         <span className="block text-[13px] text-[var(--text-muted)]">
-                          {r.owned ? r.builds : "Not owned"}
+                          {r.owned ? (r.set ?? "No set") : "Not owned"}
                         </span>
                       </span>
                     </button>
@@ -186,6 +304,11 @@ export default function CovenantsPage({
                   <span className={owned ? "" : "text-[var(--warn)]"}>
                     {owned ? enlightenText(slot, entry?.enlightenCopies ?? 0) : "Not owned"}
                   </span>
+                  {owned && sets && (
+                    <span className={sets.worn ? "text-[var(--text)]" : ""}>
+                      {sets.worn ? `Wearing ${sets.worn.name}` : "No set worn"}
+                    </span>
+                  )}
                 </p>
                 <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2">
                   {goal && goal.builds.length > 1 && (
@@ -286,6 +409,120 @@ export default function CovenantsPage({
                       {goal.note && <li className="text-[var(--text-muted)]">{goal.note}</li>}
                     </ul>
                   </>
+                )}
+
+                {sets && (
+                  <section aria-label="Covenant set" className="max-w-[720px]">
+                    <h3 className={`${heading} mt-7`}>Covenant set</h3>
+                    {!owned && (
+                      <p className="mt-1.5 text-[14px] text-[var(--text-muted)]">
+                        {who.name} is not owned, so no set can be put on yet.
+                      </p>
+                    )}
+                    {owned && !sets.worn && (
+                      <p className="mt-1.5 text-[14px] text-[var(--text-muted)]">
+                        No set worn. Pick the one {who.name} wears in the game.
+                      </p>
+                    )}
+                    {owned && sets.worn && (
+                      <div className="mt-2 flex items-start gap-3.5 rounded-md border border-[var(--border)] bg-[var(--panel)] px-3.5 py-3">
+                        <SetArt id={sets.worn.id} size={72} />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[13px] font-semibold text-[var(--gold-bright)]">
+                            Wearing
+                          </p>
+                          <div className="flex flex-wrap items-baseline gap-x-2.5">
+                            <button
+                              type="button"
+                              onClick={() => sets.worn && openSet(sets.worn)}
+                              className={`${setName} !text-[18px]`}
+                            >
+                              {sets.worn.name}
+                            </button>
+                            {wornFx?.teamUnique && (
+                              <span className="text-[13px] text-[var(--text-muted)]">
+                                Team Unique
+                              </span>
+                            )}
+                          </div>
+                          {wornFx?.three && (
+                            <p className="mt-1 text-[14px] leading-[1.4] text-[var(--text)]">
+                              <span className="mr-2 text-[var(--text-muted)]">3 pieces</span>
+                              {wornFx.three}
+                            </p>
+                          )}
+                          {wornFx?.six && (
+                            <p className="mt-0.5 text-[14px] leading-[1.4] text-[var(--text)]">
+                              <span className="mr-2 text-[var(--text-muted)]">6 pieces</span>
+                              {wornFx.six}
+                            </p>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => takeOff(who.id)}
+                            className="mt-2.5 h-[34px] rounded-md border border-[var(--border-bright)] px-3 text-[14px] text-[var(--text)] hover:bg-[var(--bg-3)]"
+                          >
+                            Take off
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {sets.recommended.length > 0 && (
+                      <>
+                        <h4 className="mt-5 text-[14px] font-semibold text-[var(--text)]">
+                          Recommended sets
+                          <span className="ml-2 font-normal text-[var(--text-muted)]">
+                            {sets.sharedList
+                              ? "The same sets are listed for both builds."
+                              : "Best first."}
+                          </span>
+                        </h4>
+                        <ol className="mt-1 border-t border-[var(--border)]">
+                          {sets.recommended.map((r) => (
+                            <SetLine
+                              key={r.id}
+                              row={r}
+                              canWear={owned}
+                              onWear={(id) => wear(id, who.id)}
+                              onDetails={openSet}
+                            />
+                          ))}
+                        </ol>
+                      </>
+                    )}
+
+                    {owned && sets.others.length > 0 && (
+                      <>
+                        <button
+                          type="button"
+                          aria-expanded={showOthers}
+                          onClick={() => setShowOthers((v) => !v)}
+                          className="mt-3 text-[14px] text-[#6fd6df] underline hover:text-[var(--text)]"
+                        >
+                          {showOthers
+                            ? "Hide the other sets you own"
+                            : `Show the other sets you own (${sets.others.length})`}
+                        </button>
+                        {showOthers && (
+                          <ul
+                            aria-label="Other sets you own"
+                            className="mt-2 border-t border-[var(--border)]"
+                          >
+                            {sets.others.map((r) => (
+                              <SetLine
+                                key={r.id}
+                                row={r}
+                                canWear
+                                onWear={(id) => wear(id, who.id)}
+                                onDetails={openSet}
+                              />
+                            ))}
+                          </ul>
+                        )}
+                      </>
+                    )}
+                  </section>
                 )}
               </>
             )}

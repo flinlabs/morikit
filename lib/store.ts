@@ -23,6 +23,8 @@ import {
   removeCovenantCopy,
   updateCovenantCopy,
   bindCovenantCopy,
+  wearCovenant,
+  takeOffCovenant,
   setPosseUnlocked,
   setArcRuleset,
   setKeeperLevel,
@@ -77,6 +79,8 @@ interface RosterStore {
   removeCovenantCopy: (id: string, copyId: string) => void
   updateCovenantCopy: (id: string, copyId: string, patch: Partial<CovenantCopy>) => void
   bindCovenantCopy: (id: string, copyId: string, awakenerId?: string) => void
+  wearCovenant: (id: string, awakenerId: string) => void
+  takeOffCovenant: (awakenerId: string) => void
 
   // Posse actions
   setPosseUnlocked: (id: string, unlocked: boolean) => void
@@ -191,6 +195,10 @@ export const useRosterStore = create<RosterStore>((set, get) => ({
 
   bindCovenantCopy: (id, copyId, awakenerId) =>
     updateAndSave(set, (r) => bindCovenantCopy(r, id, copyId, awakenerId)),
+
+  wearCovenant: (id, awakenerId) => updateAndSave(set, (r) => wearCovenant(r, id, awakenerId)),
+
+  takeOffCovenant: (awakenerId) => updateAndSave(set, (r) => takeOffCovenant(r, awakenerId)),
 
   setCovenantOwned: (id, owned) =>
     updateAndSave(set, (r) => setCovenantEntry(r, id, { owned })),
