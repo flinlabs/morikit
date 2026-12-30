@@ -15,6 +15,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useEscape } from "@/lib/use-escape";
 
 export const SEEN_KEY = "mtb.quickstart.seen.v1";
 
@@ -75,6 +76,8 @@ export default function QuickStart() {
       /* nothing to do */
     }
   };
+  // Escape skips the guide, the same as the Skip button.
+  useEscape(close, open);
 
   // The button stays in the header while the guide is open, so the header
   // does not shift.

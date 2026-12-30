@@ -12,6 +12,7 @@ import { covenantWants, enlightenText, nextStep } from "@/lib/team-card";
 import { nextSlotAfterPick } from "@/lib/awakener-menu";
 import { realmNotes } from "@/lib/realm-notes";
 import { roleLabel as humanRole } from "@/lib/role-labels";
+import { useEscape } from "@/lib/use-escape";
 import HowTeamWorks from "./HowTeamWorks";
 import AwakenerMenu from "./AwakenerMenu";
 import BoardDetail, { type BoardDetailWhat } from "./BoardDetail";
@@ -97,6 +98,15 @@ function ItemDrawer({
   const [rarity, setRarity] = useState<string | null>(null);
   const [hover, setHover] = useState<string | null>(null);
 
+  // Escape closes, and focus goes back to whatever was focused before.
+  useEscape(onClose);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const active = document.activeElement as HTMLElement | null;
+    const before = active && !panelRef.current?.contains(active) ? active : null;
+    return () => before?.focus?.();
+  }, []);
+
   const realms = useMemo(() => {
     const set = new Set<string>();
     for (const it of items) if (it.realm && it.realm !== "NEUTRAL") set.add(it.realm);
@@ -141,6 +151,10 @@ function ItemDrawer({
     <div className="fixed inset-0 z-[60]" onClick={onClose}>
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
       <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
         className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col border-l border-[var(--gold)]/30 bg-[var(--panel)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -150,6 +164,7 @@ function ItemDrawer({
           </span>
           <button
             onClick={onClose}
+            aria-label="Close"
             className="ml-auto flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border)] text-sm text-[var(--text-muted)] hover:text-[var(--text)]"
           >
             ✕
@@ -880,12 +895,14 @@ export default function FormationBoard({
     { loading: boolean; code?: string; error?: string } | null
   >(null);
   const [copied, setCopied] = useState(false);
+  useEscape(() => setExportState(null), !!exportState);
   const [importBox, setImportBox] = useState<{
     text: string;
     loading: boolean;
     error?: string;
     loadedWarnings?: number;
   } | null>(null);
+  useEscape(() => setImportBox(null), !!importBox);
 
   async function exportToMorimens() {
     setExportState({ loading: true });
@@ -1407,6 +1424,9 @@ export default function FormationBoard({
           onClick={() => setExportState(null)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Export to Morimens"
             className="w-full max-w-md rounded-xl border border-[var(--gold)]/40 bg-[var(--panel-2)] p-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
@@ -1460,6 +1480,9 @@ export default function FormationBoard({
           onClick={() => setImportBox(null)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Import a lineup"
             className="w-full max-w-md rounded-xl border border-[var(--realm-aequor)]/40 bg-[var(--panel-2)] p-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
