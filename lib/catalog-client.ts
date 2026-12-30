@@ -102,15 +102,6 @@ export function wheelEffectText(id: string, accountLevel?: number): string | und
   return plain(w.descriptionTemplate, w.descriptionArgs, accountLevel) || undefined;
 }
 
-/** Covenant 3-piece stat category only (no number), e.g. "Death Resistance". */
-export function covenantCategoryText(id: string): string | undefined {
-  const three = COVENANTS[id]?.setEffects?.find((s) => s.set === 3);
-  if (!three) return undefined;
-  const full = plain(three.descriptionTemplate, three.descriptionArgs);
-  const cat = full.split("+")[0].trim();
-  return cat && cat.length <= 28 ? cat : undefined;
-}
-
 /** Posse effect, with account-scaled values resolved at the keeper level. */
 export function posseEffectText(id: string, accountLevel?: number): string | undefined {
   const p = POSSES[id];

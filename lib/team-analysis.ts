@@ -283,7 +283,6 @@ export function analyzeTeam(
   // --- Summary ---------------------------------------------------------------
   const realm = realmLabel(awakenerIds, awakeners);
   const identity = archetypes[0];
-  const article = identity && /^[aeiou]/i.test(identity) ? "an" : "a";
   const summary = carryNames.length
     ? `${realm} team built around ${nameList(carryNames)}${identity ? ` (${identity.toLowerCase()})` : ""}.`
     : `${realm} support team.`;

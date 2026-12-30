@@ -1,7 +1,6 @@
 import type {
   EnrichedAwakener,
   AwakenerEntry,
-  WheelEntry,
   UserRoster,
   ViabilityResult,
   ViabilityTier,
@@ -328,34 +327,4 @@ export function getViableAwakenerIds(
   return Object.entries(scores)
     .filter(([, result]) => result.tier >= minTier)
     .map(([id]) => id)
-}
-
-export function getViabilityLabel(tier: ViabilityTier): string {
-  const labels: Record<ViabilityTier, string> = {
-    1: 'Not Ready',
-    2: 'Underinvested',
-    3: 'Functional',
-    4: 'Raid-Ready',
-  }
-  return labels[tier]
-}
-
-export function getViabilityColor(tier: ViabilityTier): string {
-  const colors: Record<ViabilityTier, string> = {
-    1: 'text-gray-500',
-    2: 'text-orange-400',
-    3: 'text-yellow-400',
-    4: 'text-green-400',
-  }
-  return colors[tier]
-}
-
-export function getViabilityDotColor(tier: ViabilityTier): string {
-  const colors: Record<ViabilityTier, string> = {
-    1: 'bg-gray-600',
-    2: 'bg-orange-400',
-    3: 'bg-yellow-400',
-    4: 'bg-green-400',
-  }
-  return colors[tier]
 }

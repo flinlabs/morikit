@@ -33,16 +33,6 @@ export const REALM_RANK: Record<string, number> = {
   NEUTRAL: MENU_REALMS.length,
 };
 
-// Lower rank = higher rarity, sorts first.
-export const RARITY_RANK: Record<string, number> = {
-  MYTHIC: 0,
-  Genesis: 1,
-  SSR: 2,
-  SR: 3,
-  R: 4,
-  N: 5,
-};
-
 export function RealmSigil({ realm, size = 18 }: { realm: string; size?: number }) {
   const color = REALM_COLOR[realm] ?? "var(--text-dim)";
   const common = {
