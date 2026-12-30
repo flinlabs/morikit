@@ -24,6 +24,8 @@ import {
   wornCovenant,
   secondCovenant,
   type WornLoadout,
+  copyLoadout,
+  wornLoadout,
 } from './roster'
 
 /** Keeper level at which covenants open. */
@@ -706,4 +708,75 @@ export function effectStatus(loadout: WornLoadout, covenantId: string): EffectSt
 export function positionsText(loadout: WornLoadout, covenantId: string): string {
   const romans = loadout.slots.filter((s) => s.covenantId === covenantId).map((s) => ROMAN[s.slot - 1])
   return romans.length ? list(romans) : 'None'
+}
+
+/* ---- Every set a player owns ------------------------------------------------ */
+
+export interface OwnedSetRow {
+  covenantId: string
+  copyId: string
+  setName: string
+  /** The player's label, or '' when the copy has none. */
+  label: string
+  /** The label when there is one, else the set name, numbered when a set has several copies. */
+  title: string
+  pieces: number
+  /** "5 of 6 pieces" */
+  piecesText: string
+  /** The owned Awakener who wears it, and their name. Empty strings when free. */
+  wearerId: string
+  wearer: string
+  /** "Kathigu-Ra" or "Not worn", with "second set" added when it is mixed in. */
+  wornText: string
+  /** The Awakener its pieces are bound to, or ''. Only they can wear it. */
+  boundTo: string
+}
+
+/** Every copy of every set the player owns, by set name and then in the order added. */
+export function ownedSets(
+  roster: UserRoster,
+  covenants: { id: string; name: string }[],
+  awakenerName: (id: string) => string
+): OwnedSetRow[] {
+  return [...covenants]
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .flatMap((set) => {
+      const copies = covenantCopies(getCovenantEntry(roster, set.id))
+      return copies.map((copy, i): OwnedSetRow => {
+        const wearerId = copy.wornBy && roster.awakeners[copy.wornBy]?.owned ? copy.wornBy : ''
+        const wearer = wearerId ? awakenerName(wearerId) : ''
+        const mixed = wearerId ? secondCovenant(roster, wearerId) : undefined
+        const second = mixed?.covenantId === set.id && mixed.copy.id === copy.id
+        const pieces = copy.pieces?.length ?? 0
+        const label = copy.label ?? ''
+        return {
+          covenantId: set.id,
+          copyId: copy.id,
+          setName: set.name,
+          label,
+          title: label || (copies.length > 1 ? `${set.name} ${i + 1}` : set.name),
+          pieces,
+          piecesText: `${pieces} of 6 pieces`,
+          wearerId,
+          wearer,
+          wornText: !wearer ? 'Not worn' : second ? `${wearer}, second set` : wearer,
+          boundTo: copy.boundTo ?? '',
+        }
+      })
+    })
+}
+
+/**
+ * Whether one copy's set effects are on. A worn copy counts the pieces in the
+ * positions it fills on its wearer, and a free copy counts all its pieces.
+ */
+export function copyEffects(roster: UserRoster, covenantId: string, copyId: string): EffectStatus {
+  const copy = covenantCopies(getCovenantEntry(roster, covenantId)).find((c) => c.id === copyId)
+  const wearer = copy?.wornBy && roster.awakeners[copy.wornBy]?.owned ? copy.wornBy : undefined
+  const worn = wearer ? wornLoadout(roster, wearer) : undefined
+  if (worn && [worn.main, worn.second].some((s) => s?.covenantId === covenantId && s.copy.id === copyId)) {
+    return effectStatus(worn, covenantId)
+  }
+  const bare = { id: copyId, threePieceComplete: false, sixPieceComplete: false, completionPercent: 0 }
+  return effectStatus(copyLoadout(covenantId, copy ?? bare), covenantId)
 }

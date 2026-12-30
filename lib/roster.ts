@@ -428,6 +428,36 @@ export function rankCopiesFor(
   })
 }
 
+/** The longest label a copy can carry. */
+export const MAX_COPY_LABEL = 24
+
+/** Names a copy, such as who it is for. An empty label clears it. */
+export function setCopyLabel(
+  roster: UserRoster,
+  covenantId: string,
+  copyId: string,
+  label: string
+): UserRoster {
+  const clean = label.replace(/\s+/g, ' ').trimStart().slice(0, MAX_COPY_LABEL)
+  return updateCovenantCopy(roster, covenantId, copyId, { label: clean || undefined })
+}
+
+/**
+ * Starts a new, empty copy of a set and says which one it is. A set that was
+ * not owned becomes owned with its first copy.
+ */
+export function newCovenantCopy(
+  roster: UserRoster,
+  covenantId: string
+): { roster: UserRoster; copyId: string } {
+  const before = new Set(covenantCopies(getCovenantEntry(roster, covenantId)).map((c) => c.id))
+  const next = before.size
+    ? addCovenantCopy(roster, covenantId)
+    : setCovenantEntry(roster, covenantId, { owned: true })
+  const made = covenantCopies(getCovenantEntry(next, covenantId)).find((c) => !before.has(c.id))
+  return { roster: next, copyId: made?.id ?? 'copy-1' }
+}
+
 /** Add an empty copy of a set (the player pulled a duplicate). */
 export function addCovenantCopy(roster: UserRoster, covenantId: string): UserRoster {
   const entry = getCovenantEntry(roster, covenantId)
@@ -446,9 +476,10 @@ export function removeCovenantCopy(
   covenantId: string,
   copyId: string
 ): UserRoster {
-  const entry = getCovenantEntry(roster, covenantId)
-  const copies = covenantCopies(entry).filter((c) => c.id !== copyId)
-  return setCovenantEntry(roster, covenantId, { copies, owned: copies.length > 0 })
+  // A copy someone wears comes off them first.
+  const base = wearCopy(roster, covenantId, copyId, undefined)
+  const copies = covenantCopies(getCovenantEntry(base, covenantId)).filter((c) => c.id !== copyId)
+  return setCovenantEntry(base, covenantId, { copies, owned: copies.length > 0 })
 }
 
 export function updateCovenantCopy(
@@ -611,12 +642,15 @@ function wornCopy(
   return undefined
 }
 
-/** The set an Awakener wears, and which copy of it. With two sets on, the main one. */
+/**
+ * The set an Awakener wears, and which copy of it. With two sets on, the main
+ * one. A second set left without a main set counts as the main one.
+ */
 export function wornCovenant(
   roster: UserRoster,
   awakenerId: string
 ): { covenantId: string; copy: CovenantCopy } | undefined {
-  return wornCopy(roster, awakenerId, false)
+  return wornCopy(roster, awakenerId, false) ?? wornCopy(roster, awakenerId, true)
 }
 
 /** The second set of an Awakener who mixes two, and which copy of it. */
@@ -624,7 +658,7 @@ export function secondCovenant(
   roster: UserRoster,
   awakenerId: string
 ): { covenantId: string; copy: CovenantCopy } | undefined {
-  return wornCovenant(roster, awakenerId) ? wornCopy(roster, awakenerId, true) : undefined
+  return wornCopy(roster, awakenerId, false) ? wornCopy(roster, awakenerId, true) : undefined
 }
 
 /**
@@ -710,13 +744,43 @@ export function wearCovenant(
 ): UserRoster {
   const copy = wearableCopy(roster, covenantId, awakenerId)
   if (!copy) return roster
+  return putOn(roster, covenantId, copy.id, awakenerId)
+}
+
+/** Makes one copy an Awakener's main set. A second set of another kind stays on. */
+function putOn(
+  roster: UserRoster,
+  covenantId: string,
+  copyId: string,
+  awakenerId: string
+): UserRoster {
   const cleared = mapWorn(roster, awakenerId, (c, id) =>
     isSecond(c) && id !== covenantId ? c : off(c)
   )
   const copies = covenantCopies(getCovenantEntry(cleared, covenantId)).map((c) =>
-    c.id === copy.id ? { ...c, wornBy: awakenerId, wornSlots: undefined } : c
+    c.id === copyId ? { ...c, wornBy: awakenerId, wornSlots: undefined } : c
   )
   return setCovenantEntry(cleared, covenantId, { copies })
+}
+
+/**
+ * Puts one exact copy on an Awakener as their main set, moving it off whoever
+ * wore it, or takes it off with no Awakener given. Nothing changes for an
+ * Awakener who is not owned, or for a copy bound to somebody else.
+ */
+export function wearCopy(
+  roster: UserRoster,
+  covenantId: string,
+  copyId: string,
+  awakenerId: string | undefined
+): UserRoster {
+  const copy = covenantCopies(getCovenantEntry(roster, covenantId)).find((c) => c.id === copyId)
+  if (!copy || copy.wornBy === awakenerId) return roster
+  const freed = copy.wornBy ? takeOffSet(roster, copy.wornBy, covenantId) : roster
+  if (!awakenerId) return freed
+  if (!roster.awakeners[awakenerId]?.owned) return roster
+  if (copy.boundTo && copy.boundTo !== awakenerId) return roster
+  return putOn(freed, covenantId, copyId, awakenerId)
 }
 
 /** The positions a second set starts on. Any position can be moved afterwards. */
@@ -784,6 +848,21 @@ export interface WornLoadout {
   slots: WornSlot[]
   /** A stand-in copy holding the worn pieces, for anything that judges six pieces together. */
   merged: CovenantCopy
+}
+
+/** One copy on its own as six positions, for entering its pieces with nobody wearing it. */
+export function copyLoadout(covenantId: string, copy: CovenantCopy): WornLoadout {
+  const slots = ([1, 2, 3, 4, 5, 6] as const).map((slot): WornSlot => {
+    const piece = copy.pieces?.find((p) => p.slot === slot)
+    return {
+      slot,
+      covenantId,
+      copyId: copy.id,
+      piece,
+      bound: piece ? pieceIsBound(copy, piece) : false,
+    }
+  })
+  return { main: { covenantId, copy }, slots, merged: copy }
 }
 
 /** What an Awakener wears, position by position, across one set or two. */

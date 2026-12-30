@@ -434,6 +434,8 @@ export interface CovenantCopy {
    * binding: it only records who has the copy on, and can be changed freely.
    */
   wornBy?: string
+  /** A name the player gives the copy, such as who it is for. */
+  label?: string
   /**
    * Set only on a second set, for an Awakener who mixes two: the positions (1
    * to 6) this copy fills on its wearer. Their main set fills the rest.

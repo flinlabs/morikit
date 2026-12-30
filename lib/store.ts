@@ -24,6 +24,9 @@ import {
   bindCovenantCopy,
   wearCovenant,
   wearSecondCovenant,
+  wearCopy,
+  setCopyLabel,
+  newCovenantCopy,
   takeOffCovenant,
   takeOffSet,
   setPieceSet,
@@ -81,6 +84,11 @@ interface RosterStore {
   bindCovenantCopy: (id: string, copyId: string, awakenerId?: string) => void
   wearCovenant: (id: string, awakenerId: string) => void
   wearSecondCovenant: (id: string, awakenerId: string) => void
+  /** Puts one exact copy on an Awakener, or takes it off with no Awakener. */
+  wearCopy: (id: string, copyId: string, awakenerId?: string) => void
+  setCopyLabel: (id: string, copyId: string, label: string) => void
+  /** Starts an empty copy of a set and returns its id. */
+  newCovenantCopy: (id: string) => string
   takeOffCovenant: (awakenerId: string) => void
   takeOffSet: (awakenerId: string, id: string) => void
   setPieceSet: (awakenerId: string, slot: number, id: string) => void
@@ -209,6 +217,18 @@ export const useRosterStore = create<RosterStore>((set, get) => ({
   wearCovenant: (id, awakenerId) => updateAndSave(set, (r) => wearCovenant(r, id, awakenerId)),
 
   takeOffCovenant: (awakenerId) => updateAndSave(set, (r) => takeOffCovenant(r, awakenerId)),
+  wearCopy: (id, copyId, awakenerId) =>
+    updateAndSave(set, (r) => wearCopy(r, id, copyId, awakenerId)),
+  setCopyLabel: (id, copyId, label) => updateAndSave(set, (r) => setCopyLabel(r, id, copyId, label)),
+  newCovenantCopy: (id) => {
+    let made = ''
+    updateAndSave(set, (r) => {
+      const next = newCovenantCopy(r, id)
+      made = next.copyId
+      return next.roster
+    })
+    return made
+  },
   wearSecondCovenant: (id, awakenerId) =>
     updateAndSave(set, (r) => wearSecondCovenant(r, id, awakenerId)),
   takeOffSet: (awakenerId, id) => updateAndSave(set, (r) => takeOffSet(r, awakenerId, id)),

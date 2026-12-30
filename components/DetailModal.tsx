@@ -1316,7 +1316,7 @@ export default function DetailModal({
                         >
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-medium text-[var(--text)]">
-                              Set {i + 1}
+                              {copy.label || `Set ${i + 1}`}
                             </span>
                             {copies.length > 1 && (
                               <button

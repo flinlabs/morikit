@@ -98,9 +98,10 @@ export default function CovenantPieces({
   totals,
   keeperLevel,
 }: {
-  awakenerId: string;
-  awakenerName: string;
-  /** What the Awakener wears, position by position, across one set or two. */
+  /** The Awakener who wears the set. Left out for a set nobody wears. */
+  awakenerId?: string;
+  awakenerName?: string;
+  /** The six positions and the set that fills each, across one set or two. */
   loadout: WornLoadout;
   setName: (covenantId: string) => string;
   goal?: CovenantGoalView;
@@ -269,7 +270,9 @@ export default function CovenantPieces({
                             key={set.covenantId}
                             type="button"
                             aria-pressed={set.covenantId === c.covenantId}
-                            onClick={() => setPieceSet(awakenerId, c.slot, set.covenantId)}
+                            onClick={() =>
+                              awakenerId && setPieceSet(awakenerId, c.slot, set.covenantId)
+                            }
                             className={`${choice} ${
                               set.covenantId === c.covenantId
                                 ? "border-[var(--text)] bg-[var(--text)] text-[var(--bg-2)]"
@@ -414,29 +417,43 @@ export default function CovenantPieces({
                         </p>
                       )}
 
-                      <label
-                        className={`mt-3.5 flex items-center gap-2 text-[14px] ${
-                          canBind || c.bound
-                            ? "cursor-pointer text-[var(--text)]"
-                            : "text-[var(--text-dim)]"
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={c.bound}
-                          disabled={!canBind && !c.bound}
-                          onChange={(e) =>
-                            setBound(c.covenantId, c.copyId, c.slot, e.target.checked, awakenerId)
-                          }
-                          className="h-[18px] w-[18px] flex-none accent-[var(--gold)]"
-                        />
-                        Bound to {awakenerName}
-                      </label>
-                      <p className="mt-1 text-[13px] leading-[1.4] text-[var(--text-muted)]">
-                        {canBind || c.bound
-                          ? "A bound piece's main attribute is 50% higher, and only this Awakener can use it. Unbinding costs 10 pieces of the same set."
-                          : `Binding unlocks at Keeper Lv ${COVENANT_BINDING_LEVEL}.`}
-                      </p>
+                      {awakenerId ? (
+                        <>
+                          <label
+                            className={`mt-3.5 flex items-center gap-2 text-[14px] ${
+                              canBind || c.bound
+                                ? "cursor-pointer text-[var(--text)]"
+                                : "text-[var(--text-dim)]"
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={c.bound}
+                              disabled={!canBind && !c.bound}
+                              onChange={(e) =>
+                                setBound(
+                                  c.covenantId,
+                                  c.copyId,
+                                  c.slot,
+                                  e.target.checked,
+                                  awakenerId,
+                                )
+                              }
+                              className="h-[18px] w-[18px] flex-none accent-[var(--gold)]"
+                            />
+                            Bound to {awakenerName}
+                          </label>
+                          <p className="mt-1 text-[13px] leading-[1.4] text-[var(--text-muted)]">
+                            {canBind || c.bound
+                              ? "A bound piece's main attribute is 50% higher, and only this Awakener can use it. Unbinding costs 10 pieces of the same set."
+                              : `Binding unlocks at Keeper Lv ${COVENANT_BINDING_LEVEL}.`}
+                          </p>
+                        </>
+                      ) : (
+                        <p className="mt-3.5 text-[13px] leading-[1.4] text-[var(--text-muted)]">
+                          Put this set on an Awakener to bind its pieces.
+                        </p>
+                      )}
 
                       <button
                         type="button"

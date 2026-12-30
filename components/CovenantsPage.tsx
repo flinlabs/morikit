@@ -4,7 +4,8 @@
    covenant should have: the stats in order, the main attribute to look for on
    each of the six pieces, the set they wear with the sets recommended for
    them, and the pieces of that set. A second set can be mixed in, with each
-   piece from one set or the other. On a phone the list is the page, and picking an Awakener opens their
+   piece from one set or the other. The Sets view lists every set owned, to
+   label one or enter its pieces with nobody wearing it. On a phone the list is the page, and picking an Awakener opens their
    goal with a way back. */
 
 import { useMemo, useState } from "react";
@@ -31,6 +32,7 @@ import type { Catalog } from "./RosterBuilder";
 import { REALM_COLOR, REALMS } from "./realm";
 import { Segments } from "./RosterToolbar";
 import CovenantPieces from "./CovenantPieces";
+import CovenantSets, { SetArt } from "./CovenantSets";
 
 const REALM_NAME: Record<string, string> = Object.fromEntries(REALMS.map((r) => [r.key, r.label]));
 
@@ -40,22 +42,6 @@ const hide = (e: React.SyntheticEvent<HTMLImageElement>) => {
 
 const heading = "font-title text-[16px] font-bold leading-tight text-[var(--text)]";
 
-/* The pictures carry a wide empty margin, so each is drawn larger than its box. */
-function SetArt({ id, size, dim }: { id: string; size: number; dim?: boolean }) {
-  return (
-    <span aria-hidden className="block flex-none" style={{ width: size, height: size }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={`/assets/covenants/${id}.webp`}
-        alt=""
-        loading="lazy"
-        className={`h-full w-full scale-[1.3] object-contain ${dim ? "opacity-40 grayscale" : ""}`}
-        onError={hide}
-      />
-    </span>
-  );
-}
-
 const setButton =
   "h-[34px] rounded-md border border-[var(--border-bright)] px-3 text-[14px] text-[var(--text)] hover:bg-[var(--bg-3)]";
 
@@ -63,12 +49,15 @@ const setButton =
 function WornPanel({
   label,
   positions,
+  note,
   row,
   status,
   onDetails,
   children,
 }: {
   label: string;
+  /** The player's own label for this copy. */
+  note?: string;
   /** The positions this set fills, when two sets are worn. */
   positions?: string;
   row: SetRow;
@@ -95,6 +84,7 @@ function WornPanel({
           >
             {row.name}
           </button>
+          {note && <span className="text-[14px] text-[var(--text)]">{note}</span>}
           {fx?.teamUnique && (
             <span className="text-[13px] text-[var(--text-muted)]">Team Unique</span>
           )}
@@ -223,6 +213,7 @@ export default function CovenantsPage({
   const [ownedOnly, setOwnedOnly] = useState(true);
   const [search, setSearch] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
+  const [view, setView] = useState<"awakeners" | "sets">("awakeners");
   const [builds, setBuilds] = useState<Record<string, CovenantRole>>({});
 
   const groups = useMemo(
@@ -286,6 +277,38 @@ export default function CovenantsPage({
   // Nothing to plan for an Awakener who is not owned, or before covenants unlock.
   const todo = !owned || !goal || locked ? [] : advice ? covenantTodo(advice) : ["Put on a set."];
 
+  const switcher = (
+    <div className="mb-3 flex">
+      <Segments
+        label="Show"
+        options={[
+          { value: "awakeners", label: "Awakeners" },
+          { value: "sets", label: "Sets" },
+        ]}
+        value={view}
+        onChange={setView}
+      />
+    </div>
+  );
+
+  if (view === "sets") {
+    return (
+      <CovenantSets
+        awakeners={awakeners}
+        covenants={covenants}
+        ready={ready}
+        switcher={switcher}
+        onOpenCovenant={onOpenCovenant}
+        onShowAwakener={(id) => {
+          setPicked(id);
+          setChanging(false);
+          setView("awakeners");
+          window.scrollTo({ top: 0 });
+        }}
+      />
+    );
+  }
+
   return (
     <div className="md:grid md:grid-cols-[250px_minmax(0,1fr)] md:gap-7">
       {/* The list. On a phone it gives way to the goal once someone is picked. */}
@@ -295,6 +318,7 @@ export default function CovenantsPage({
           picked ? "hidden md:block" : ""
         } md:sticky md:top-[68px] md:max-h-[calc(100vh-84px)] md:self-start md:overflow-y-auto md:pr-1`}
       >
+        {switcher}
         <input
           type="search"
           value={search}
@@ -557,6 +581,7 @@ export default function CovenantsPage({
                     {owned && sets.worn && worn && (
                       <WornPanel
                         label={sets.second ? "Main set" : "Wearing"}
+                        note={worn.main.copy.label}
                         positions={sets.second ? positionsText(worn, sets.worn.id) : undefined}
                         row={sets.worn}
                         status={effectStatus(worn, sets.worn.id)}
@@ -596,6 +621,7 @@ export default function CovenantsPage({
                       <>
                         <WornPanel
                           label="Second set"
+                          note={worn.second?.copy.label}
                           positions={positionsText(worn, sets.second.id)}
                           row={sets.second}
                           status={effectStatus(worn, sets.second.id)}
