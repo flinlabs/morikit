@@ -3,7 +3,8 @@
 /* The Covenants section. Pick an Awakener on the left and see what their
    covenant should have: the stats in order, the main attribute to look for on
    each of the six pieces, the set they wear with the sets recommended for
-   them, and the pieces of that set. On a phone the list is the page, and picking an Awakener opens their
+   them, and the pieces of that set. A second set can be mixed in, with each
+   piece from one set or the other. On a phone the list is the page, and picking an Awakener opens their
    goal with a way back. */
 
 import { useMemo, useState } from "react";
@@ -15,13 +16,16 @@ import {
   covenantList,
   covenantSets,
   covenantTodo,
+  effectStatus,
   firstBuild,
   pieceAdvice,
+  positionsText,
   setTotals,
+  type EffectStatus,
   type SetRow,
 } from "@/lib/covenant-view";
 import { covenantSetEffects } from "@/lib/catalog-client";
-import { wornCovenant } from "@/lib/roster";
+import { secondCovenant, wornCovenant, wornLoadout } from "@/lib/roster";
 import { enlightenText } from "@/lib/team-card";
 import type { Catalog } from "./RosterBuilder";
 import { REALM_COLOR, REALMS } from "./realm";
@@ -49,6 +53,69 @@ function SetArt({ id, size, dim }: { id: string; size: number; dim?: boolean }) 
         onError={hide}
       />
     </span>
+  );
+}
+
+const setButton =
+  "h-[34px] rounded-md border border-[var(--border-bright)] px-3 text-[14px] text-[var(--text)] hover:bg-[var(--bg-3)]";
+
+/* A set the Awakener wears: its effects, whether each is on, and its buttons. */
+function WornPanel({
+  label,
+  positions,
+  row,
+  status,
+  onDetails,
+  children,
+}: {
+  label: string;
+  /** The positions this set fills, when two sets are worn. */
+  positions?: string;
+  row: SetRow;
+  status: EffectStatus;
+  onDetails: (row: SetRow) => void;
+  children: React.ReactNode;
+}) {
+  const fx = covenantSetEffects(row.id);
+  return (
+    <div className="mt-2 flex items-start gap-3.5 rounded-md border border-[var(--border)] bg-[var(--panel)] px-3.5 py-3">
+      <SetArt id={row.id} size={72} />
+      <div className="min-w-0 flex-1">
+        <p className="text-[13px] font-semibold text-[var(--gold-bright)]">
+          {label}
+          {positions && (
+            <span className="ml-2 font-normal text-[var(--text-muted)]">Pieces {positions}</span>
+          )}
+        </p>
+        <div className="flex flex-wrap items-baseline gap-x-2.5">
+          <button
+            type="button"
+            onClick={() => onDetails(row)}
+            className={`${setName} !text-[18px]`}
+          >
+            {row.name}
+          </button>
+          {fx?.teamUnique && (
+            <span className="text-[13px] text-[var(--text-muted)]">Team Unique</span>
+          )}
+        </div>
+        {fx?.three && (
+          <p className="mt-1 text-[14px] leading-[1.4] text-[var(--text)]">
+            <span className="mr-2 text-[var(--text-muted)]">3 pieces</span>
+            {fx.three}
+            <EffectState state={status.three} />
+          </p>
+        )}
+        {fx?.six && (
+          <p className="mt-0.5 text-[14px] leading-[1.4] text-[var(--text)]">
+            <span className="mr-2 text-[var(--text-muted)]">6 pieces</span>
+            {fx.six}
+            <EffectState state={status.six} />
+          </p>
+        )}
+        <div className="mt-2.5 flex flex-wrap gap-2">{children}</div>
+      </div>
+    </div>
   );
 }
 
@@ -147,10 +214,12 @@ export default function CovenantsPage({
 }) {
   const roster = useRosterStore((s) => s.roster);
   const wear = useRosterStore((s) => s.wearCovenant);
-  const takeOff = useRosterStore((s) => s.takeOffCovenant);
+  const wearSecond = useRosterStore((s) => s.wearSecondCovenant);
+  const takeOff = useRosterStore((s) => s.takeOffSet);
   const [showOthers, setShowOthers] = useState(false);
-  // With a set on, the lists of other sets stay folded until asked for.
-  const [changing, setChanging] = useState(false);
+  // With a set on, the lists of other sets stay folded until asked for, and
+  // say which of the two sets the pick is for.
+  const [changing, setChanging] = useState<false | "main" | "second">(false);
   const [ownedOnly, setOwnedOnly] = useState(true);
   const [search, setSearch] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
@@ -162,8 +231,11 @@ export default function CovenantsPage({
         ownedOnly,
         search,
         wornSet: (id) => {
-          const worn = ready ? wornCovenant(roster, id) : undefined;
-          return worn && covenants.find((c) => c.id === worn.covenantId)?.name;
+          const name = (set?: { covenantId: string }) =>
+            set && covenants.find((c) => c.id === set.covenantId)?.name;
+          const main = ready ? name(wornCovenant(roster, id)) : undefined;
+          const second = main ? name(secondCovenant(roster, id)) : undefined;
+          return second ? `${main} and ${second}` : main;
         },
       }),
     [awakeners, covenants, roster, ready, ownedOnly, search],
@@ -191,17 +263,26 @@ export default function CovenantsPage({
         : undefined,
     [who, ready, goal, roster, covenants, awakeners],
   );
-  const wornFx = sets?.worn ? covenantSetEffects(sets.worn.id) : undefined;
-  const worn = who && ready ? wornCovenant(roster, who.id) : undefined;
+  const worn = useMemo(
+    () => (who && ready ? wornLoadout(roster, who.id) : undefined),
+    [who, ready, roster],
+  );
   const openSet = (row: SetRow) => onOpenCovenant?.({ id: row.id, name: row.name });
   const advice = useMemo(
-    () => (who && worn && goal ? pieceAdvice(worn.copy, who.id, goal.build, slot) : undefined),
+    () => (who && worn && goal ? pieceAdvice(worn.merged, who.id, goal.build, slot) : undefined),
     [who, worn, goal, slot],
   );
   const totals = useMemo(
-    () => (who && worn && goal ? setTotals(worn.copy, who.id, goal.build, slot) : undefined),
+    () => (who && worn && goal ? setTotals(worn.merged, who.id, goal.build, slot) : undefined),
     [who, worn, goal, slot],
   );
+  // A pick from the lists goes to whichever of the two sets is being chosen.
+  const putOn = (id: string) => {
+    if (!who) return;
+    if (changing === "second") wearSecond(id, who.id);
+    else wear(id, who.id);
+    setChanging(false);
+  };
   // Nothing to plan for an Awakener who is not owned, or before covenants unlock.
   const todo = !owned || !goal || locked ? [] : advice ? covenantTodo(advice) : ["Put on a set."];
 
@@ -337,7 +418,9 @@ export default function CovenantsPage({
                   </span>
                   {owned && sets && (
                     <span className={sets.worn ? "text-[var(--text)]" : ""}>
-                      {sets.worn ? `Wearing ${sets.worn.name}` : "No set worn"}
+                      {sets.worn
+                        ? `Wearing ${sets.worn.name}${sets.second ? ` and ${sets.second.name}` : ""}`
+                        : "No set worn"}
                     </span>
                   )}
                 </p>
@@ -471,61 +554,87 @@ export default function CovenantsPage({
                         No set worn. Pick the one {who.name} wears in the game.
                       </p>
                     )}
-                    {owned && sets.worn && (
-                      <div className="mt-2 flex items-start gap-3.5 rounded-md border border-[var(--border)] bg-[var(--panel)] px-3.5 py-3">
-                        <SetArt id={sets.worn.id} size={72} />
-                        <div className="min-w-0 flex-1">
-                          <p className="text-[13px] font-semibold text-[var(--gold-bright)]">
-                            Wearing
-                          </p>
-                          <div className="flex flex-wrap items-baseline gap-x-2.5">
-                            <button
-                              type="button"
-                              onClick={() => sets.worn && openSet(sets.worn)}
-                              className={`${setName} !text-[18px]`}
-                            >
-                              {sets.worn.name}
-                            </button>
-                            {wornFx?.teamUnique && (
-                              <span className="text-[13px] text-[var(--text-muted)]">
-                                Team Unique
-                              </span>
-                            )}
-                          </div>
-                          {wornFx?.three && (
-                            <p className="mt-1 text-[14px] leading-[1.4] text-[var(--text)]">
-                              <span className="mr-2 text-[var(--text-muted)]">3 pieces</span>
-                              {wornFx.three}
-                              {totals && <EffectState state={totals.three} />}
-                            </p>
-                          )}
-                          {wornFx?.six && (
-                            <p className="mt-0.5 text-[14px] leading-[1.4] text-[var(--text)]">
-                              <span className="mr-2 text-[var(--text-muted)]">6 pieces</span>
-                              {wornFx.six}
-                              {totals && <EffectState state={totals.six} />}
-                            </p>
-                          )}
+                    {owned && sets.worn && worn && (
+                      <WornPanel
+                        label={sets.second ? "Main set" : "Wearing"}
+                        positions={sets.second ? positionsText(worn, sets.worn.id) : undefined}
+                        row={sets.worn}
+                        status={effectStatus(worn, sets.worn.id)}
+                        onDetails={openSet}
+                      >
+                        <button
+                          type="button"
+                          aria-expanded={changing === "main"}
+                          onClick={() => setChanging(changing === "main" ? false : "main")}
+                          className={setButton}
+                        >
+                          {changing === "main" ? "Keep this set" : "Change set"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (sets.worn) takeOff(who.id, sets.worn.id);
+                            setChanging(false);
+                          }}
+                          className={setButton}
+                        >
+                          Take off
+                        </button>
+                        {!sets.second && (
                           <button
                             type="button"
-                            aria-expanded={changing}
-                            onClick={() => setChanging((v) => !v)}
-                            className="mr-2 mt-2.5 h-[34px] rounded-md border border-[var(--border-bright)] px-3 text-[14px] text-[var(--text)] hover:bg-[var(--bg-3)]"
+                            aria-expanded={changing === "second"}
+                            onClick={() => setChanging(changing === "second" ? false : "second")}
+                            className={setButton}
                           >
-                            {changing ? "Keep this set" : "Change set"}
+                            {changing === "second" ? "No second set" : "Add a second set"}
+                          </button>
+                        )}
+                      </WornPanel>
+                    )}
+                    {owned && sets.second && worn && (
+                      <>
+                        <WornPanel
+                          label="Second set"
+                          positions={positionsText(worn, sets.second.id)}
+                          row={sets.second}
+                          status={effectStatus(worn, sets.second.id)}
+                          onDetails={openSet}
+                        >
+                          <button
+                            type="button"
+                            aria-expanded={changing === "second"}
+                            onClick={() => setChanging(changing === "second" ? false : "second")}
+                            className={setButton}
+                          >
+                            {changing === "second" ? "Keep this set" : "Change set"}
                           </button>
                           <button
                             type="button"
                             onClick={() => {
-                              takeOff(who.id);
+                              if (sets.second) takeOff(who.id, sets.second.id);
                               setChanging(false);
                             }}
-                            className="mt-2.5 h-[34px] rounded-md border border-[var(--border-bright)] px-3 text-[14px] text-[var(--text)] hover:bg-[var(--bg-3)]"
+                            className={setButton}
                           >
                             Take off
                           </button>
-                        </div>
-                      </div>
+                        </WornPanel>
+                        <p className="mt-2 text-[13px] leading-[1.4] text-[var(--text-muted)]">
+                          A 6 pieces effect needs all six pieces from one set. Open a piece below to
+                          move it to the other set.
+                        </p>
+                      </>
+                    )}
+                    {owned && changing === "second" && (
+                      <p className="mt-4 text-[14px] font-semibold text-[var(--text)]">
+                        Pick the second set.
+                        {!sets.second && (
+                          <span className="ml-2 font-normal text-[var(--text-muted)]">
+                            It starts on pieces IV, V and VI.
+                          </span>
+                        )}
+                      </p>
                     )}
 
                     {(!sets.worn || changing || !owned) && sets.recommended.length > 0 && (
@@ -544,10 +653,7 @@ export default function CovenantsPage({
                               key={r.id}
                               row={r}
                               canWear={owned}
-                              onWear={(id) => {
-                                wear(id, who.id);
-                                setChanging(false);
-                              }}
+                              onWear={putOn}
                               onDetails={openSet}
                             />
                           ))}
@@ -577,10 +683,7 @@ export default function CovenantsPage({
                                 key={r.id}
                                 row={r}
                                 canWear
-                                onWear={(id) => {
-                                  wear(id, who.id);
-                                  setChanging(false);
-                                }}
+                                onWear={putOn}
                                 onDetails={openSet}
                               />
                             ))}
@@ -593,12 +696,11 @@ export default function CovenantsPage({
 
                 {owned && sets?.worn && worn && (
                   <CovenantPieces
-                    key={`${who.id}:${worn.covenantId}:${worn.copy.id}`}
+                    key={`${who.id}:${worn.main.copy.id}:${worn.second?.copy.id ?? ""}`}
                     awakenerId={who.id}
                     awakenerName={who.name}
-                    covenantId={worn.covenantId}
-                    setName={sets.worn.name}
-                    copy={worn.copy}
+                    loadout={worn}
+                    setName={(id) => covenants.find((c) => c.id === id)?.name ?? "Covenant"}
                     goal={goal}
                     advice={advice}
                     totals={totals}

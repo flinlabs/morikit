@@ -25,7 +25,10 @@ import {
   updateCovenantCopy,
   bindCovenantCopy,
   wearCovenant,
+  wearSecondCovenant,
   takeOffCovenant,
+  takeOffSet,
+  setPieceSet,
   setCovenantPiece,
   removeCovenantPiece,
   setPieceBound,
@@ -84,7 +87,10 @@ interface RosterStore {
   updateCovenantCopy: (id: string, copyId: string, patch: Partial<CovenantCopy>) => void
   bindCovenantCopy: (id: string, copyId: string, awakenerId?: string) => void
   wearCovenant: (id: string, awakenerId: string) => void
+  wearSecondCovenant: (id: string, awakenerId: string) => void
   takeOffCovenant: (awakenerId: string) => void
+  takeOffSet: (awakenerId: string, id: string) => void
+  setPieceSet: (awakenerId: string, slot: number, id: string) => void
   setCovenantPiece: (id: string, copyId: string, piece: CovenantPiece) => void
   removeCovenantPiece: (id: string, copyId: string, slot: CovenantPiece['slot']) => void
   setPieceBound: (
@@ -212,6 +218,11 @@ export const useRosterStore = create<RosterStore>((set, get) => ({
   wearCovenant: (id, awakenerId) => updateAndSave(set, (r) => wearCovenant(r, id, awakenerId)),
 
   takeOffCovenant: (awakenerId) => updateAndSave(set, (r) => takeOffCovenant(r, awakenerId)),
+  wearSecondCovenant: (id, awakenerId) =>
+    updateAndSave(set, (r) => wearSecondCovenant(r, id, awakenerId)),
+  takeOffSet: (awakenerId, id) => updateAndSave(set, (r) => takeOffSet(r, awakenerId, id)),
+  setPieceSet: (awakenerId, slot, id) =>
+    updateAndSave(set, (r) => setPieceSet(r, awakenerId, slot, id)),
 
   setCovenantPiece: (id, copyId, piece) =>
     updateAndSave(set, (r) => setCovenantPiece(r, id, copyId, piece)),

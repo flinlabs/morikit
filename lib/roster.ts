@@ -466,7 +466,7 @@ export function bindCovenantCopy(
     if (c.id === copyId) {
       // A copy bound to someone can no longer stay on somebody else.
       const wornBy = awakenerId && c.wornBy !== awakenerId ? undefined : c.wornBy
-      return { ...c, boundTo: awakenerId, wornBy }
+      return { ...c, boundTo: awakenerId, wornBy, wornSlots: wornBy ? c.wornSlots : undefined }
     }
     if (awakenerId && c.boundTo === awakenerId) return { ...c, boundTo: undefined }
     return c
@@ -579,16 +579,37 @@ function onSomeoneElse(roster: UserRoster, copy: CovenantCopy, awakenerId: strin
   return !!copy.wornBy && copy.wornBy !== awakenerId && !!roster.awakeners[copy.wornBy]?.owned
 }
 
-/** The set an Awakener wears, and which copy of it. */
+/** A copy worn as a second set, beside the wearer's main set. */
+const isSecond = (copy: CovenantCopy): boolean => copy.wornSlots !== undefined
+
+function wornCopy(
+  roster: UserRoster,
+  awakenerId: string,
+  second: boolean
+): { covenantId: string; copy: CovenantCopy } | undefined {
+  for (const [covenantId, entry] of Object.entries(roster.covenants)) {
+    const copy = copiesAvailableTo(entry, awakenerId).find(
+      (c) => c.wornBy === awakenerId && isSecond(c) === second
+    )
+    if (copy) return { covenantId, copy }
+  }
+  return undefined
+}
+
+/** The set an Awakener wears, and which copy of it. With two sets on, the main one. */
 export function wornCovenant(
   roster: UserRoster,
   awakenerId: string
 ): { covenantId: string; copy: CovenantCopy } | undefined {
-  for (const [covenantId, entry] of Object.entries(roster.covenants)) {
-    const copy = copiesAvailableTo(entry, awakenerId).find((c) => c.wornBy === awakenerId)
-    if (copy) return { covenantId, copy }
-  }
-  return undefined
+  return wornCopy(roster, awakenerId, false)
+}
+
+/** The second set of an Awakener who mixes two, and which copy of it. */
+export function secondCovenant(
+  roster: UserRoster,
+  awakenerId: string
+): { covenantId: string; copy: CovenantCopy } | undefined {
+  return wornCovenant(roster, awakenerId) ? wornCopy(roster, awakenerId, true) : undefined
 }
 
 /**
@@ -626,22 +647,46 @@ export function covenantHolders(
   return { worn, bound }
 }
 
-/** Takes off whatever set an Awakener wears. The copy keeps its pieces. */
-export function takeOffCovenant(roster: UserRoster, awakenerId: string): UserRoster {
+/** Changes the copies an Awakener wears, across every set. The copies keep their pieces. */
+function mapWorn(
+  roster: UserRoster,
+  awakenerId: string,
+  change: (copy: CovenantCopy, covenantId: string) => CovenantCopy
+): UserRoster {
   let next = roster
   for (const [covenantId, entry] of Object.entries(roster.covenants)) {
     const copies = covenantCopies(entry)
     if (!copies.some((c) => c.wornBy === awakenerId)) continue
     next = setCovenantEntry(next, covenantId, {
-      copies: copies.map((c) => (c.wornBy === awakenerId ? { ...c, wornBy: undefined } : c)),
+      copies: copies.map((c) => (c.wornBy === awakenerId ? change(c, covenantId) : c)),
     })
   }
   return next
 }
 
+const off = (copy: CovenantCopy): CovenantCopy => ({ ...copy, wornBy: undefined, wornSlots: undefined })
+
+/** Takes off everything an Awakener wears. The copies keep their pieces. */
+export function takeOffCovenant(roster: UserRoster, awakenerId: string): UserRoster {
+  return mapWorn(roster, awakenerId, off)
+}
+
 /**
- * Puts a set on an Awakener, taking off the one they wore. Nothing changes
- * when no copy of the set is free for them.
+ * Takes one set off an Awakener. With the main set gone, a second set becomes
+ * the main one and fills all six positions.
+ */
+export function takeOffSet(roster: UserRoster, awakenerId: string, covenantId: string): UserRoster {
+  const wasMain = wornCovenant(roster, awakenerId)?.covenantId === covenantId
+  return mapWorn(roster, awakenerId, (c, id) =>
+    id === covenantId ? off(c) : wasMain ? { ...c, wornSlots: undefined } : c
+  )
+}
+
+/**
+ * Puts a set on an Awakener as their main set, taking off the main set they
+ * wore. A second set stays on, unless it is the set being put on, which then
+ * becomes the main one. Nothing changes when no copy of the set is free for
+ * them.
  */
 export function wearCovenant(
   roster: UserRoster,
@@ -650,11 +695,110 @@ export function wearCovenant(
 ): UserRoster {
   const copy = wearableCopy(roster, covenantId, awakenerId)
   if (!copy) return roster
-  const cleared = takeOffCovenant(roster, awakenerId)
+  const cleared = mapWorn(roster, awakenerId, (c, id) =>
+    isSecond(c) && id !== covenantId ? c : off(c)
+  )
   const copies = covenantCopies(getCovenantEntry(cleared, covenantId)).map((c) =>
-    c.id === copy.id ? { ...c, wornBy: awakenerId } : c
+    c.id === copy.id ? { ...c, wornBy: awakenerId, wornSlots: undefined } : c
   )
   return setCovenantEntry(cleared, covenantId, { copies })
+}
+
+/** The positions a second set starts on. Any position can be moved afterwards. */
+export const SECOND_SET_SLOTS = [4, 5, 6]
+
+/**
+ * Puts a second set on an Awakener, for mixing pieces of two sets. It takes
+ * over the positions of the second set they wore, or IV, V and VI. Nothing
+ * changes without a main set, for the main set itself, or when no copy is free.
+ */
+export function wearSecondCovenant(
+  roster: UserRoster,
+  covenantId: string,
+  awakenerId: string
+): UserRoster {
+  const main = wornCovenant(roster, awakenerId)
+  if (!main || main.covenantId === covenantId) return roster
+  const copy = wearableCopy(roster, covenantId, awakenerId)
+  if (!copy) return roster
+  const slots = secondCovenant(roster, awakenerId)?.copy.wornSlots ?? SECOND_SET_SLOTS
+  const cleared = mapWorn(roster, awakenerId, (c) => (isSecond(c) ? off(c) : c))
+  const copies = covenantCopies(getCovenantEntry(cleared, covenantId)).map((c) =>
+    c.id === copy.id ? { ...c, wornBy: awakenerId, wornSlots: slots } : c
+  )
+  return setCovenantEntry(cleared, covenantId, { copies })
+}
+
+/**
+ * Says which of an Awakener's two sets fills a position. Nothing changes for
+ * an Awakener who wears one set, or for a set they do not wear.
+ */
+export function setPieceSet(
+  roster: UserRoster,
+  awakenerId: string,
+  slot: number,
+  covenantId: string
+): UserRoster {
+  const main = wornCovenant(roster, awakenerId)
+  const second = secondCovenant(roster, awakenerId)
+  if (!main || !second || (covenantId !== main.covenantId && covenantId !== second.covenantId)) {
+    return roster
+  }
+  const others = (second.copy.wornSlots ?? []).filter((s) => s !== slot)
+  const wornSlots = covenantId === second.covenantId ? [...others, slot].sort((a, b) => a - b) : others
+  const copies = covenantCopies(getCovenantEntry(roster, second.covenantId)).map((c) =>
+    c.id === second.copy.id ? { ...c, wornSlots } : c
+  )
+  return setCovenantEntry(roster, second.covenantId, { copies })
+}
+
+export interface WornSlot {
+  slot: CovenantPiece['slot']
+  /** The set that fills this position, and which copy of it. */
+  covenantId: string
+  copyId: string
+  /** The piece entered there, if any. */
+  piece?: CovenantPiece
+  bound: boolean
+}
+
+export interface WornLoadout {
+  main: { covenantId: string; copy: CovenantCopy }
+  second?: { covenantId: string; copy: CovenantCopy }
+  /** The six positions, each from the set that fills it. */
+  slots: WornSlot[]
+  /** A stand-in copy holding the worn pieces, for anything that judges six pieces together. */
+  merged: CovenantCopy
+}
+
+/** What an Awakener wears, position by position, across one set or two. */
+export function wornLoadout(roster: UserRoster, awakenerId: string): WornLoadout | undefined {
+  const main = wornCovenant(roster, awakenerId)
+  if (!main) return undefined
+  const second = secondCovenant(roster, awakenerId)
+  const slots = ([1, 2, 3, 4, 5, 6] as const).map((slot): WornSlot => {
+    const from = second?.copy.wornSlots?.includes(slot) ? second : main
+    const piece = from.copy.pieces?.find((p) => p.slot === slot)
+    return {
+      slot,
+      covenantId: from.covenantId,
+      copyId: from.copy.id,
+      piece,
+      bound: piece ? pieceIsBound(from.copy, piece) : false,
+    }
+  })
+  return {
+    main,
+    second,
+    slots,
+    merged: {
+      id: main.copy.id,
+      threePieceComplete: false,
+      sixPieceComplete: false,
+      completionPercent: 0,
+      pieces: slots.flatMap((s) => (s.piece ? [{ ...s.piece, bound: s.bound }] : [])),
+    },
+  }
 }
 
 function nextCopyOrdinal(copies: CovenantCopy[]): number {

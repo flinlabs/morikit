@@ -7,18 +7,24 @@
 
 import { Fragment, useState } from "react";
 import { useRosterStore } from "@/lib/store";
-import type { CovenantCopy, CovenantPiece } from "@/lib/types";
+import type { CovenantPiece } from "@/lib/types";
 import {
   SUB_OPTIONS,
   enteredText,
-  pieceCards,
+  loadoutCards,
   type CovenantGoalView,
   type LineVerdict,
   type PieceAdvice,
   type PieceCard,
   type SetTotals,
 } from "@/lib/covenant-view";
-import { COVENANT_BINDING_LEVEL, MAX_MAIN_LEVEL, MAX_SUB_LEVEL, MAX_SUB_LINES } from "@/lib/roster";
+import {
+  COVENANT_BINDING_LEVEL,
+  MAX_MAIN_LEVEL,
+  MAX_SUB_LEVEL,
+  MAX_SUB_LINES,
+  type WornLoadout,
+} from "@/lib/roster";
 
 type Slot = CovenantPiece["slot"];
 
@@ -85,9 +91,8 @@ function Stepper({
 export default function CovenantPieces({
   awakenerId,
   awakenerName,
-  covenantId,
+  loadout,
   setName,
-  copy,
   goal,
   advice,
   totals,
@@ -95,9 +100,9 @@ export default function CovenantPieces({
 }: {
   awakenerId: string;
   awakenerName: string;
-  covenantId: string;
-  setName: string;
-  copy: CovenantCopy;
+  /** What the Awakener wears, position by position, across one set or two. */
+  loadout: WornLoadout;
+  setName: (covenantId: string) => string;
   goal?: CovenantGoalView;
   /** What each position needs. Left out when there is no goal to judge by. */
   advice?: PieceAdvice[];
@@ -108,19 +113,22 @@ export default function CovenantPieces({
   const setPiece = useRosterStore((s) => s.setCovenantPiece);
   const removePiece = useRosterStore((s) => s.removeCovenantPiece);
   const setBound = useRosterStore((s) => s.setPieceBound);
+  const setPieceSet = useRosterStore((s) => s.setPieceSet);
   const [open, setOpen] = useState<Slot | null>(null);
 
-  const cards = pieceCards(copy, goal);
+  const cards = loadoutCards(loadout, goal, setName);
+  // With two sets on, each position says which one it is from and can be moved.
+  const worn = loadout.second ? [loadout.main, loadout.second] : [];
   const canBind = keeperLevel >= COVENANT_BINDING_LEVEL;
 
   // Writes one position back, keeping whatever the change does not touch.
   const save = (card: PieceCard, patch: Partial<CovenantPiece>) =>
-    setPiece(covenantId, copy.id, {
+    setPiece(card.covenantId, card.copyId, {
       slot: card.slot,
       mainStatKey: card.mainKey,
       level: card.level,
       substats: card.subs.map((s) => ({ statKey: s.statKey, level: s.level })),
-      bound: copy.pieces?.find((p) => p.slot === card.slot)?.bound,
+      bound: loadout.slots.find((s) => s.slot === card.slot)?.piece?.bound,
       ...patch,
     });
 
@@ -164,8 +172,15 @@ export default function CovenantPieces({
                   }`}
                 >
                   <span className="flex w-full items-baseline justify-between gap-2">
-                    <span className="font-title text-[15px] font-bold text-[var(--text-muted)]">
-                      {c.roman}
+                    <span className="flex min-w-0 items-baseline gap-2">
+                      <span className="font-title text-[15px] font-bold text-[var(--text-muted)]">
+                        {c.roman}
+                      </span>
+                      {worn.length > 0 && (
+                        <span className="truncate text-[12px] text-[var(--text-muted)]">
+                          {c.setName}
+                        </span>
+                      )}
                     </span>
                     {c.bound && (
                       <span className="text-[13px] font-semibold text-[var(--gold-bright)]">
@@ -233,7 +248,7 @@ export default function CovenantPieces({
                     <h4 className="font-title text-[17px] font-bold text-[var(--text)]">
                       Piece {c.roman}
                       <span className="ml-2.5 font-sans text-[14px] font-normal text-[var(--text-muted)]">
-                        {setName}
+                        {c.setName}
                       </span>
                     </h4>
                     <button
@@ -244,6 +259,29 @@ export default function CovenantPieces({
                       Done
                     </button>
                   </div>
+
+                  {worn.length > 0 && (
+                    <>
+                      <p className={`${label} mt-2`}>Set</p>
+                      <div role="group" aria-label="Set" className="mt-1 flex flex-wrap gap-1.5">
+                        {worn.map((set) => (
+                          <button
+                            key={set.covenantId}
+                            type="button"
+                            aria-pressed={set.covenantId === c.covenantId}
+                            onClick={() => setPieceSet(awakenerId, c.slot, set.covenantId)}
+                            className={`${choice} ${
+                              set.covenantId === c.covenantId
+                                ? "border-[var(--text)] bg-[var(--text)] text-[var(--bg-2)]"
+                                : "border-[var(--border)] text-[var(--text)] hover:border-[var(--border-bright)]"
+                            }`}
+                          >
+                            {setName(set.covenantId)}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
 
                   <p className={`${label} mt-2`}>Main attribute</p>
                   <div
@@ -388,7 +426,7 @@ export default function CovenantPieces({
                           checked={c.bound}
                           disabled={!canBind && !c.bound}
                           onChange={(e) =>
-                            setBound(covenantId, copy.id, c.slot, e.target.checked, awakenerId)
+                            setBound(c.covenantId, c.copyId, c.slot, e.target.checked, awakenerId)
                           }
                           className="h-[18px] w-[18px] flex-none accent-[var(--gold)]"
                         />
@@ -403,7 +441,7 @@ export default function CovenantPieces({
                       <button
                         type="button"
                         onClick={() => {
-                          removePiece(covenantId, copy.id, c.slot);
+                          removePiece(c.covenantId, c.copyId, c.slot);
                           setOpen(null);
                         }}
                         className="mt-3 text-[14px] text-[var(--warn)] underline hover:brightness-110"

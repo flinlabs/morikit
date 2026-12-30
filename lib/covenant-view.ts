@@ -22,6 +22,8 @@ import {
   pieceIsBound,
   wearableCopy,
   wornCovenant,
+  secondCovenant,
+  type WornLoadout,
 } from './roster'
 
 /** Keeper level at which covenants open. */
@@ -178,6 +180,8 @@ export interface SetRow {
 export interface CovenantSetsView {
   /** The set on the Awakener now. */
   worn?: SetRow
+  /** The second set, for an Awakener who mixes pieces of two. */
+  second?: SetRow
   /** Recommended sets for the build, best first. */
   recommended: SetRow[]
   /** True when one list stands for both of the Awakener's builds. */
@@ -199,12 +203,14 @@ export function covenantSets(
 ): CovenantSetsView {
   const byId = new Map(covenants.map((c) => [c.id, c.name]))
   const wornId = wornCovenant(roster, awakenerId)?.covenantId
+  const secondId = secondCovenant(roster, awakenerId)?.covenantId
   const rec = recommendedCovenantIds(awakenerId, build)
   const ids = rec.ids.filter((id) => byId.has(id))
 
   const row = (id: string, rank?: number): SetRow => {
     const name = byId.get(id) ?? id
     if (id === wornId) return { id, name, rank, state: 'worn', status: 'Wearing' }
+    if (id === secondId) return { id, name, rank, state: 'worn', status: 'Second set' }
     if (!covenantCopies(getCovenantEntry(roster, id)).length) {
       return { id, name, rank, state: 'unowned', status: 'Not owned' }
     }
@@ -232,6 +238,7 @@ export function covenantSets(
   const worn = wornId ? (recommended.find((r) => r.id === wornId) ?? row(wornId)) : undefined
   return {
     worn,
+    second: secondId ? (recommended.find((r) => r.id === secondId) ?? row(secondId)) : undefined,
     recommended,
     sharedList: rec.shared && covenantRoles(awakenerId).length > 1,
     others,
@@ -278,39 +285,72 @@ export interface PieceCard {
   wants: string
   /** The main attributes this position can roll, with the wanted ones marked. */
   options: { value: SubstatKey; label: string; wanted: boolean }[]
+  /** The set this position is filled from, and which copy. Empty strings when built from a bare copy. */
+  covenantId: string
+  copyId: string
+  setName: string
 }
 
 /** The six positions of a copy, entered or not, beside what the build wants. */
 export function pieceCards(copy: CovenantCopy, goal?: CovenantGoalView): PieceCard[] {
   return ([1, 2, 3, 4, 5, 6] as const).map((slot) => {
     const piece = copy.pieces?.find((p) => p.slot === slot)
-    const want = goal?.pieces[slot - 1]
-    const wanted = want && !want.filler ? want.text.split(' or ') : []
-    const level = piece?.level ?? 0
-    return {
-      slot,
-      roman: ROMAN[slot - 1],
-      empty: !piece,
-      mainKey: piece?.mainStatKey ?? '',
-      main: piece ? statName(piece.mainStatKey) : '',
-      level,
-      levelText: `+${level}`,
-      subs: (piece?.substats ?? []).map((s) => ({
-        statKey: s.statKey,
-        name: statName(s.statKey),
-        level: s.level,
-        levelText: `${s.level}/8`,
-        value: subValueText(s.statKey, s.level),
-      })),
-      bound: piece ? pieceIsBound(copy, piece) : false,
-      wants: !want ? '' : want.filler ? 'Any main attribute' : `Wants ${want.text}`,
-      options: SLOT_MAIN_STATS[slot].map((value) => ({
-        value,
-        label: SUBSTAT_LABEL[value],
-        wanted: wanted.includes(SUBSTAT_LABEL[value]),
-      })),
-    }
+    return pieceCard(slot, piece, piece ? pieceIsBound(copy, piece) : false, goal)
   })
+}
+
+/**
+ * The six positions of what an Awakener wears, each from the set that fills
+ * it. With two sets on, a card says which set it belongs to.
+ */
+export function loadoutCards(
+  loadout: WornLoadout,
+  goal: CovenantGoalView | undefined,
+  setName: (covenantId: string) => string
+): PieceCard[] {
+  return loadout.slots.map((s) => ({
+    ...pieceCard(s.slot, s.piece, s.bound, goal),
+    covenantId: s.covenantId,
+    copyId: s.copyId,
+    setName: setName(s.covenantId),
+  }))
+}
+
+function pieceCard(
+  slot: CovenantPiece['slot'],
+  piece: CovenantPiece | undefined,
+  bound: boolean,
+  goal?: CovenantGoalView
+): PieceCard {
+  const want = goal?.pieces[slot - 1]
+  const wanted = want && !want.filler ? want.text.split(' or ') : []
+  const level = piece?.level ?? 0
+  return {
+    slot,
+    roman: ROMAN[slot - 1],
+    empty: !piece,
+    mainKey: piece?.mainStatKey ?? '',
+    main: piece ? statName(piece.mainStatKey) : '',
+    level,
+    levelText: `+${level}`,
+    subs: (piece?.substats ?? []).map((s) => ({
+      statKey: s.statKey,
+      name: statName(s.statKey),
+      level: s.level,
+      levelText: `${s.level}/8`,
+      value: subValueText(s.statKey, s.level),
+    })),
+    bound,
+    wants: !want ? '' : want.filler ? 'Any main attribute' : `Wants ${want.text}`,
+    options: SLOT_MAIN_STATS[slot].map((value) => ({
+      value,
+      label: SUBSTAT_LABEL[value],
+      wanted: wanted.includes(SUBSTAT_LABEL[value]),
+    })),
+    covenantId: '',
+    copyId: '',
+    setName: '',
+  }
 }
 
 /** "4 of 6 entered" */
@@ -538,9 +578,6 @@ export function covenantTodo(advice: PieceAdvice[]): string[] {
 export interface SetTotals {
   /** Pieces entered, 0 to 6. */
   entered: number
-  /** "Active", or "1 of 3 pieces entered" while the effect still waits. */
-  three: { active: boolean; text: string }
-  six: { active: boolean; text: string }
   /** One row a stat: the build's wanted stats first, then any other stat found. */
   rows: {
     statKey: SubstatKey
@@ -571,10 +608,6 @@ export function setTotals(
   const wanted = substatGoals(awakenerId, build, {
     enlighten: Math.max(0, SLOT_ORDER.indexOf(slot)),
   })
-  const effect = (need: number) => ({
-    active: pieces.length >= need,
-    text: pieces.length >= need ? 'Active' : `${pieces.length} of ${need} pieces entered`,
-  })
   const order = [...wanted, ...(Object.keys(SUBSTAT_LABEL) as SubstatKey[]).filter((k) => !wanted.includes(k))]
 
   const rows = order
@@ -601,7 +634,7 @@ export function setTotals(
     })
     .filter((r) => r.wanted || r.mainCount > 0 || r.subLevels > 0)
 
-  return { entered: pieces.length, three: effect(3), six: effect(6), rows }
+  return { entered: pieces.length, rows }
 }
 
 /* ---- Wording shared with the details dialog -------------------------------- */
@@ -643,4 +676,34 @@ export function copyBinding(copy: CovenantCopy, nameOf: (id: string) => string):
     who,
     whole: false,
   }
+}
+
+/* ---- One set or two -------------------------------------------------------- */
+
+export interface EffectStatus {
+  /** How many of the six positions hold an entered piece of this set. */
+  pieces: number
+  /** "Active", or "1 of 3 pieces entered" while the effect still waits. */
+  three: { active: boolean; text: string }
+  six: { active: boolean; text: string }
+}
+
+/**
+ * Whether a worn set's effects are on. A set counts the entered pieces in the
+ * positions it fills, so two sets with three pieces each both have their
+ * 3 pieces effect on and neither has its 6 pieces effect.
+ */
+export function effectStatus(loadout: WornLoadout, covenantId: string): EffectStatus {
+  const pieces = loadout.slots.filter((s) => s.covenantId === covenantId && s.piece).length
+  const effect = (need: number) => ({
+    active: pieces >= need,
+    text: pieces >= need ? 'Active' : `${pieces} of ${need} pieces entered`,
+  })
+  return { pieces, three: effect(3), six: effect(6) }
+}
+
+/** The positions a set fills, in words: "I, II and III", or "None". */
+export function positionsText(loadout: WornLoadout, covenantId: string): string {
+  const romans = loadout.slots.filter((s) => s.covenantId === covenantId).map((s) => ROMAN[s.slot - 1])
+  return romans.length ? list(romans) : 'None'
 }

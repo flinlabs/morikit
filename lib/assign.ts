@@ -35,6 +35,7 @@ import {
   rankCopiesFor,
   copyProgress,
   wornCovenant,
+  secondCovenant,
   getPosseEntry,
 } from './roster'
 import { getBisData, getCovenants, getTierLists, getWheels, getWheelPurposeOverrides, type BisVariant } from './db'
@@ -853,6 +854,9 @@ export function buildTeamRecommendation(
     if (!awakener || !getAwakenerEntry(roster, id).owned) continue
     const worn = wornCovenant(roster, id)
     if (!worn) continue
+    // A second set mixed in beside it is spoken for too.
+    const second = secondCovenant(roster, id)
+    if (second) usedCovenantIds.add(copyKey(second.covenantId, second.copy.id))
     const unique = isTeamUniqueCovenant(worn.covenantId)
     if (unique && teamUniqueHolders.has(worn.covenantId)) continue
     usedCovenantIds.add(copyKey(worn.covenantId, worn.copy.id))
@@ -862,7 +866,7 @@ export function buildTeamRecommendation(
       copyId: worn.copy.id,
       worn: true,
       prismatic: worn.copy.boundTo === id,
-      sixPieceAvailable: copyProgress(worn.copy).six,
+      sixPieceAvailable: !second && copyProgress(worn.copy).six,
       completionPercent: worn.copy.completionPercent,
       prioritySubstats: substatPriorityFor(awakener, awakener.annotation?.teamRoles?.[0] ?? 'flex'),
     }

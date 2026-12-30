@@ -10,7 +10,8 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useRosterStore } from "@/lib/store";
-import { wornCovenant } from "@/lib/roster";
+import { wornLoadout } from "@/lib/roster";
+import { effectStatus, positionsText } from "@/lib/covenant-view";
 import type { EnlightenSlot } from "@/lib/types";
 import { ScaledText } from "@/lib/template";
 import {
@@ -241,14 +242,21 @@ export default function BoardDetail({
     artClass = "h-[104px] w-[104px]";
     changeLabel = "Change set";
     // The set the player has put on this member on the Covenants page.
-    const worn = owned ? wornCovenant(roster, member.id) : undefined;
-    const wearing = worn?.covenantId === id ? worn.copy : undefined;
+    const worn = owned ? wornLoadout(roster, member.id) : undefined;
+    const wearing = worn && [worn.main, worn.second].some((set) => set?.covenantId === id);
+    const entered = worn && wearing ? effectStatus(worn, id).pieces : 0;
     facts = (
       <>
         {fx?.teamUnique && <p className={muted}>Team Unique</p>}
-        {wearing && (
+        {worn && wearing && !worn.second && (
           <p className={line}>
-            {member.name} wears this set. {wearing.pieces?.length ?? 0} of 6 pieces entered.
+            {member.name} wears this set. {entered} of 6 pieces entered.
+          </p>
+        )}
+        {worn && wearing && worn.second && (
+          <p className={line}>
+            {member.name} wears this set on pieces {positionsText(worn, id)}, mixed with a second
+            set. {entered} entered.
           </p>
         )}
         {plan?.covenantNote && <p className={line}>{plan.covenantNote}</p>}

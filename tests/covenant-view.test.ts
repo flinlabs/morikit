@@ -6,6 +6,7 @@ import {
   covenantList,
   covenantSets,
   covenantTodo,
+  effectStatus,
   enteredText,
   firstBuild,
   pieceAdvice,
@@ -32,6 +33,7 @@ import {
   takeOffCovenant,
   wearCovenant,
   wornCovenant,
+  wornLoadout,
 } from '@/lib/roster'
 import { awakenerIdByName, fullRoster } from './helpers'
 
@@ -808,14 +810,15 @@ describe('what the pieces give', () => {
   })
 
   it('counts the pieces towards the set effects', () => {
-    expect(totals(start()).three).toEqual({ active: false, text: '0 of 3 pieces entered' })
+    const fx = (x: R) => effectStatus(wornLoadout(x, who)!, feast)
+    expect(fx(start()).three).toEqual({ active: false, text: '0 of 3 pieces entered' })
     let r = put(put(start(), 1, 'CRIT_RATE', 12, []), 2, 'CRIT_RATE', 12, [])
-    expect(totals(r).three.text).toBe('2 of 3 pieces entered')
+    expect(fx(r).three.text).toBe('2 of 3 pieces entered')
     r = put(r, 3, 'CRIT_RATE', 12, [])
-    expect(totals(r).three).toEqual({ active: true, text: 'Active' })
-    expect(totals(r).six).toEqual({ active: false, text: '3 of 6 pieces entered' })
+    expect(fx(r).three).toEqual({ active: true, text: 'Active' })
+    expect(fx(r).six).toEqual({ active: false, text: '3 of 6 pieces entered' })
     for (const slot of [4, 5, 6] as const) r = put(r, slot, 'DMG_AMP', 0, [])
-    expect(totals(r).six).toEqual({ active: true, text: 'Active' })
+    expect(fx(r).six).toEqual({ active: true, text: 'Active' })
   })
 
   it('says where each main attribute sits and adds the sub attributes up', () => {
