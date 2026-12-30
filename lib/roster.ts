@@ -661,6 +661,17 @@ export function secondCovenant(
   return wornCopy(roster, awakenerId, false) ? wornCopy(roster, awakenerId, true) : undefined
 }
 
+/** The copies of a set an Awakener could put on: not bound to or worn by somebody else. */
+export function freeCopies(
+  roster: UserRoster,
+  covenantId: string,
+  awakenerId: string
+): CovenantCopy[] {
+  return copiesAvailableTo(getCovenantEntry(roster, covenantId), awakenerId).filter(
+    (c) => !onSomeoneElse(roster, c, awakenerId)
+  )
+}
+
 /**
  * The copy of a set an Awakener would put on: the one they already wear, then
  * one bound to them, then a free one. Undefined when the set is not owned or
@@ -671,9 +682,7 @@ export function wearableCopy(
   covenantId: string,
   awakenerId: string
 ): CovenantCopy | undefined {
-  const open = copiesAvailableTo(getCovenantEntry(roster, covenantId), awakenerId).filter(
-    (c) => !onSomeoneElse(roster, c, awakenerId)
-  )
+  const open = freeCopies(roster, covenantId, awakenerId)
   return (
     open.find((c) => c.wornBy === awakenerId) ??
     open.find((c) => c.boundTo === awakenerId) ??
@@ -790,15 +799,19 @@ export const SECOND_SET_SLOTS = [4, 5, 6]
  * Puts a second set on an Awakener, for mixing pieces of two sets. It takes
  * over the positions of the second set they wore, or IV, V and VI. Nothing
  * changes without a main set, for the main set itself, or when no copy is free.
+ * With `copyId` it is that exact copy, as long as it is free for them.
  */
 export function wearSecondCovenant(
   roster: UserRoster,
   covenantId: string,
-  awakenerId: string
+  awakenerId: string,
+  copyId?: string
 ): UserRoster {
   const main = wornCovenant(roster, awakenerId)
   if (!main || main.covenantId === covenantId) return roster
-  const copy = wearableCopy(roster, covenantId, awakenerId)
+  const copy = copyId
+    ? freeCopies(roster, covenantId, awakenerId).find((c) => c.id === copyId)
+    : wearableCopy(roster, covenantId, awakenerId)
   if (!copy) return roster
   const slots = secondCovenant(roster, awakenerId)?.copy.wornSlots ?? SECOND_SET_SLOTS
   const cleared = mapWorn(roster, awakenerId, (c) => (isSecond(c) ? off(c) : c))

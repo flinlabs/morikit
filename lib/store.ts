@@ -83,7 +83,7 @@ interface RosterStore {
   removeCovenantCopy: (id: string, copyId: string) => void
   bindCovenantCopy: (id: string, copyId: string, awakenerId?: string) => void
   wearCovenant: (id: string, awakenerId: string) => void
-  wearSecondCovenant: (id: string, awakenerId: string) => void
+  wearSecondCovenant: (id: string, awakenerId: string, copyId?: string) => void
   /** Puts one exact copy on an Awakener, or takes it off with no Awakener. */
   wearCopy: (id: string, copyId: string, awakenerId?: string) => void
   setCopyLabel: (id: string, copyId: string, label: string) => void
@@ -229,8 +229,8 @@ export const useRosterStore = create<RosterStore>((set, get) => ({
     })
     return made
   },
-  wearSecondCovenant: (id, awakenerId) =>
-    updateAndSave(set, (r) => wearSecondCovenant(r, id, awakenerId)),
+  wearSecondCovenant: (id, awakenerId, copyId) =>
+    updateAndSave(set, (r) => wearSecondCovenant(r, id, awakenerId, copyId)),
   takeOffSet: (awakenerId, id) => updateAndSave(set, (r) => takeOffSet(r, awakenerId, id)),
   setPieceSet: (awakenerId, slot, id) =>
     updateAndSave(set, (r) => setPieceSet(r, awakenerId, slot, id)),

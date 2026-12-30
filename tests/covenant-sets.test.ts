@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { getAwakeners, getCovenants } from '@/lib/db'
-import { copyEffects, ownedSets } from '@/lib/covenant-view'
+import { copyEffects, covenantSets, ownedSets } from '@/lib/covenant-view'
 import {
   MAX_COPY_LABEL,
   addCovenantCopy,
   copyLoadout,
   covenantCopies,
   createEmptyRoster,
+  freeCopies,
   getCovenantEntry,
   newCovenantCopy,
   removeCovenantCopy,
@@ -199,5 +200,62 @@ describe('a second set left on its own', () => {
     expect(wornCovenant(r, kathi)?.covenantId).toBe(rabbit)
     expect(secondCovenant(r, kathi)).toBeUndefined()
     expect(wornLoadout(r, kathi)!.slots.map((s) => s.covenantId)).toEqual(Array(6).fill(rabbit))
+  })
+})
+
+describe('picking a copy from an Awakener\'s page', () => {
+  const two = () => setCopyLabel(addCovenantCopy(fullRoster(), feast), feast, 'copy-2', 'Spare')
+  const rowOf = (r: UserRoster, who: string) => {
+    const view = covenantSets(who, 'dps', r, sets, nameOf)
+    return [...view.recommended, ...view.others].find((x) => x.id === feast)!
+  }
+
+  it('lists no copies for a set the player has one of', () => {
+    expect(rowOf(fullRoster(), kathi).copies).toBeUndefined()
+  })
+
+  it('lists each copy with its title and pieces', () => {
+    const r = setCovenantPiece(two(), feast, 'copy-2', piece(1))
+    expect(rowOf(r, kathi).copies).toEqual([
+      { copyId: 'copy-1', title: 'Feast from Afar 1', piecesText: '0 of 6 pieces', state: 'free', status: '' },
+      { copyId: 'copy-2', title: 'Spare', piecesText: '1 of 6 pieces', state: 'free', status: '' },
+    ])
+  })
+
+  it('says which copy is worn, by whom, and which is bound', () => {
+    let r = wearCopy(two(), feast, 'copy-2', karen)
+    expect(rowOf(r, kathi).copies?.map((c) => [c.state, c.status])).toEqual([
+      ['free', ''],
+      ['taken', 'Worn by Karen'],
+    ])
+    expect(rowOf(r, karen).copies?.map((c) => [c.state, c.status])).toEqual([
+      ['free', ''],
+      ['worn', 'Wearing'],
+    ])
+    r = setCovenantPiece(r, feast, 'copy-2', piece(1))
+    r = setPieceBound(r, feast, 'copy-2', 1, true, karen)
+    r = wearCopy(r, feast, 'copy-2', undefined)
+    expect(rowOf(r, kathi).copies?.[1]).toMatchObject({ state: 'taken', status: 'Bound to Karen' })
+    expect(freeCopies(r, feast, kathi).map((c) => c.id)).toEqual(['copy-1'])
+    expect(freeCopies(r, feast, karen).map((c) => c.id)).toEqual(['copy-1', 'copy-2'])
+  })
+
+  it('marks a copy worn as the second set', () => {
+    const r = wearSecondCovenant(wearCovenant(two(), rabbit, kathi), feast, kathi, 'copy-2')
+    expect(rowOf(r, kathi).copies?.map((c) => c.status)).toEqual(['', 'Second set'])
+  })
+
+  it('puts on one exact copy as the second set and keeps its positions on a swap', () => {
+    let r = wearSecondCovenant(wearCovenant(two(), rabbit, kathi), feast, kathi, 'copy-2')
+    expect(secondCovenant(r, kathi)).toMatchObject({ covenantId: feast, copy: { id: 'copy-2' } })
+    r = wearSecondCovenant(r, feast, kathi, 'copy-1')
+    expect(secondCovenant(r, kathi)?.copy).toMatchObject({ id: 'copy-1', wornSlots: [4, 5, 6] })
+    expect(copiesOf(r, feast)[1].wornBy).toBeUndefined()
+  })
+
+  it('refuses a copy that is not free as the second set', () => {
+    const base = wearCovenant(wearCopy(two(), feast, 'copy-2', karen), rabbit, kathi)
+    expect(wearSecondCovenant(base, feast, kathi, 'copy-2')).toBe(base)
+    expect(wearSecondCovenant(base, feast, kathi, 'nope')).toBe(base)
   })
 })

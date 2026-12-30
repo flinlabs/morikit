@@ -177,6 +177,19 @@ export interface SetRow {
   state: SetState
   /** "Wearing", "Not owned", "No free copy. Worn by Doll." Empty when it can be put on. */
   status: string
+  /** Each copy, for a set the player has more than one of. */
+  copies?: SetCopyRow[]
+}
+
+export interface SetCopyRow {
+  copyId: string
+  /** The player's label, or the set name with the copy's number. */
+  title: string
+  /** "5 of 6 pieces" */
+  piecesText: string
+  state: 'worn' | 'free' | 'taken'
+  /** "Wearing", "Second set", "Worn by Karen", "Bound to Karen". Empty when it can be put on. */
+  status: string
 }
 
 export interface CovenantSetsView {
@@ -209,7 +222,32 @@ export function covenantSets(
   const rec = recommendedCovenantIds(awakenerId, build)
   const ids = rec.ids.filter((id) => byId.has(id))
 
-  const row = (id: string, rank?: number): SetRow => {
+  const copyRows = (id: string, name: string): SetCopyRow[] | undefined => {
+    const all = covenantCopies(getCovenantEntry(roster, id))
+    if (all.length < 2) return undefined
+    return all.map((copy, i): SetCopyRow => {
+      const pieces = copy.pieces?.length ?? 0
+      const base = {
+        copyId: copy.id,
+        title: copy.label || `${name} ${i + 1}`,
+        piecesText: `${pieces} of 6 pieces`,
+      }
+      const other = copy.wornBy && copy.wornBy !== awakenerId && roster.awakeners[copy.wornBy]?.owned
+      if (copy.wornBy === awakenerId) {
+        const status = id === secondId && id !== wornId ? 'Second set' : 'Wearing'
+        return { ...base, state: 'worn', status }
+      }
+      if (copy.boundTo && copy.boundTo !== awakenerId) {
+        return { ...base, state: 'taken', status: `Bound to ${awakenerName(copy.boundTo)}` }
+      }
+      if (other) return { ...base, state: 'taken', status: `Worn by ${awakenerName(copy.wornBy as string)}` }
+      return { ...base, state: 'free', status: '' }
+    })
+  }
+
+  const row = (id: string, rank?: number): SetRow => ({ ...plainRow(id, rank), copies: copyRows(id, byId.get(id) ?? id) })
+
+  const plainRow = (id: string, rank?: number): SetRow => {
     const name = byId.get(id) ?? id
     if (id === wornId) return { id, name, rank, state: 'worn', status: 'Wearing' }
     if (id === secondId) return { id, name, rank, state: 'worn', status: 'Second set' }

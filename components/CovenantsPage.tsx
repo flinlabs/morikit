@@ -130,18 +130,28 @@ const setName =
 function SetLine({
   row,
   canWear,
+  noSpare,
   onWear,
   onDetails,
 }: {
   row: SetRow;
+  /** True while a second set is being picked, for the main set: its spare copies cannot be it. */
+  noSpare?: boolean;
   /** False for an Awakener who is not owned: the list is then only to read. */
   canWear: boolean;
-  onWear: (id: string) => void;
+  /** With a copy id it is that exact copy, for a set the player has several of. */
+  onWear: (id: string, copyId?: string) => void;
   onDetails: (row: SetRow) => void;
 }) {
   const fx = covenantSetEffects(row.id);
+  // With several copies, each has its own line and button in place of one for the set.
+  const copies = canWear ? row.copies : undefined;
   return (
-    <li className="flex items-center gap-3 border-b border-[var(--border)] py-2.5">
+    <li
+      className={`flex gap-3 border-b border-[var(--border)] py-2.5 ${
+        copies ? "items-start" : "items-center"
+      }`}
+    >
       {row.rank != null && (
         <span className="font-title w-[14px] flex-none text-[15px] font-bold text-[var(--text-muted)]">
           {row.rank}
@@ -162,11 +172,44 @@ function SetLine({
             3 pieces: {fx.three}
           </p>
         )}
-        {canWear && row.state === "taken" && (
+        {canWear && !copies && row.state === "taken" && (
           <p className="text-[14px] leading-[1.35] text-[var(--warn)]">{row.status}</p>
         )}
+        {copies && (
+          <ul aria-label={`Copies of ${row.name}`} className="mt-1.5 space-y-1">
+            {copies.map((c) => (
+              <li
+                key={c.copyId}
+                className="flex min-h-[34px] flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[14px] leading-[1.3]"
+              >
+                <span className="font-semibold text-[var(--text)]">{c.title}</span>
+                <span className="text-[13px] text-[var(--text-muted)]">{c.piecesText}</span>
+                {c.state === "free" && noSpare ? null : c.state === "free" ? (
+                  <button
+                    type="button"
+                    onClick={() => onWear(row.id, c.copyId)}
+                    aria-label={`Wear ${c.title}`}
+                    className="ml-auto h-[32px] flex-none rounded-md bg-[var(--text)] px-3 text-[14px] font-semibold text-[var(--bg-2)] hover:brightness-110"
+                  >
+                    Wear
+                  </button>
+                ) : (
+                  <span
+                    className={`ml-auto flex-none text-[13px] ${
+                      c.state === "worn"
+                        ? "font-semibold text-[var(--gold-bright)]"
+                        : "text-[var(--text-muted)]"
+                    }`}
+                  >
+                    {c.status}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-      {canWear && row.state === "free" && (
+      {canWear && !copies && row.state === "free" && (
         <button
           type="button"
           onClick={() => onWear(row.id)}
@@ -176,7 +219,7 @@ function SetLine({
           Wear
         </button>
       )}
-      {row.state === "worn" && (
+      {row.state === "worn" && !copies && (
         <span className="flex-none text-[14px] font-semibold text-[var(--gold-bright)]">
           {row.status}
         </span>
@@ -205,6 +248,7 @@ export default function CovenantsPage({
   const roster = useRosterStore((s) => s.roster);
   const wear = useRosterStore((s) => s.wearCovenant);
   const wearSecond = useRosterStore((s) => s.wearSecondCovenant);
+  const wearCopy = useRosterStore((s) => s.wearCopy);
   const takeOff = useRosterStore((s) => s.takeOffSet);
   const [showOthers, setShowOthers] = useState(false);
   // With a set on, the lists of other sets stay folded until asked for, and
@@ -268,9 +312,10 @@ export default function CovenantsPage({
     [who, worn, goal, slot],
   );
   // A pick from the lists goes to whichever of the two sets is being chosen.
-  const putOn = (id: string) => {
+  const putOn = (id: string, copyId?: string) => {
     if (!who) return;
-    if (changing === "second") wearSecond(id, who.id);
+    if (changing === "second") wearSecond(id, who.id, copyId);
+    else if (copyId) wearCopy(id, copyId, who.id);
     else wear(id, who.id);
     setChanging(false);
   };
@@ -679,6 +724,7 @@ export default function CovenantsPage({
                               key={r.id}
                               row={r}
                               canWear={owned}
+                              noSpare={changing === "second" && r.id === sets.worn?.id}
                               onWear={putOn}
                               onDetails={openSet}
                             />
@@ -709,6 +755,7 @@ export default function CovenantsPage({
                                 key={r.id}
                                 row={r}
                                 canWear
+                                noSpare={changing === "second" && r.id === sets.worn?.id}
                                 onWear={putOn}
                                 onDetails={openSet}
                               />
