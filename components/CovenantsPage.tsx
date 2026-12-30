@@ -14,7 +14,9 @@ import {
   covenantGoal,
   covenantList,
   covenantSets,
+  covenantTodo,
   firstBuild,
+  pieceAdvice,
   type SetRow,
 } from "@/lib/covenant-view";
 import { covenantSetEffects } from "@/lib/catalog-client";
@@ -178,6 +180,12 @@ export default function CovenantsPage({
   const wornFx = sets?.worn ? covenantSetEffects(sets.worn.id) : undefined;
   const worn = who && ready ? wornCovenant(roster, who.id) : undefined;
   const openSet = (row: SetRow) => onOpenCovenant?.({ id: row.id, name: row.name });
+  const advice = useMemo(
+    () => (who && worn && goal ? pieceAdvice(worn.copy, who.id, goal.build, slot) : undefined),
+    [who, worn, goal, slot],
+  );
+  // Nothing to plan for an Awakener who is not owned, or before covenants unlock.
+  const todo = !owned || !goal || locked ? [] : advice ? covenantTodo(advice) : ["Put on a set."];
 
   return (
     <div className="md:grid md:grid-cols-[250px_minmax(0,1fr)] md:gap-7">
@@ -344,6 +352,22 @@ export default function CovenantsPage({
               <p className="mt-4 text-[14px] font-semibold text-[var(--warn)]">
                 Covenants unlock at Keeper Lv {COVENANT_KEEPER_LEVEL}.
               </p>
+            )}
+
+            {todo.length > 0 && (
+              <section aria-label="What to do next">
+                <h3 className={`${heading} mt-5`}>What to do next</h3>
+                <ol className="mt-1.5 space-y-1 text-[15px] leading-[1.4] text-[var(--text)]">
+                  {todo.map((t, i) => (
+                    <li key={t} className="flex gap-2.5">
+                      <span className="w-[14px] flex-none text-[13px] font-semibold leading-[1.6] text-[var(--text-muted)]">
+                        {todo.length > 1 ? i + 1 : ""}
+                      </span>
+                      <span className={i === 0 ? "font-semibold" : ""}>{t}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
             )}
 
             {!goal && (
@@ -556,6 +580,7 @@ export default function CovenantsPage({
                     setName={sets.worn.name}
                     copy={worn.copy}
                     goal={goal}
+                    advice={advice}
                     keeperLevel={roster.keeperLevel}
                   />
                 )}
