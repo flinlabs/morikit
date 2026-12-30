@@ -763,6 +763,40 @@ export function wornTodo(
   return covenantTodo(pieceAdvice(worn.merged, awakenerId, build, slot))
 }
 
+/**
+ * A note for a worn set that is on neither of the Awakener's recommended
+ * lists, with the first sets that are recommended for the build in use.
+ * Undefined when the set is on a list, when they do not wear it, or when the
+ * data has no list for them. It is a note and nothing more: any set can be
+ * worn, a team keeps it, and the score does not read it.
+ */
+export function offListNote(
+  roster: UserRoster,
+  awakenerId: string,
+  covenantId: string,
+  build: CovenantRole,
+  awakenerName: string,
+  setName: (id: string) => string | undefined
+): { text: string; recommended?: string } | undefined {
+  if (!roster.awakeners[awakenerId]?.owned) return undefined
+  const worn = wornLoadout(roster, awakenerId)
+  if (!worn || ![worn.main, worn.second].some((set) => set?.covenantId === covenantId)) {
+    return undefined
+  }
+  const forBuild = recommendedCovenantIds(awakenerId, build).ids
+  const other = recommendedCovenantIds(awakenerId, build === 'dps' ? 'support' : 'dps').ids
+  const listed = [...forBuild, ...other]
+  if (!listed.length || listed.includes(covenantId)) return undefined
+  const names = (forBuild.length ? forBuild : other)
+    .map(setName)
+    .filter((n): n is string => !!n)
+    .slice(0, 2)
+  return {
+    text: `Not a recommended set for ${awakenerName}.`,
+    recommended: names.length ? `Recommended: ${names.join(', then ')}.` : undefined,
+  }
+}
+
 /** The positions a set fills, in words: "I, II and III", or "None". */
 export function positionsText(loadout: WornLoadout, covenantId: string): string {
   const romans = loadout.slots.filter((s) => s.covenantId === covenantId).map((s) => ROMAN[s.slot - 1])

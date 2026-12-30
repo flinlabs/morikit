@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { buildTeamRecommendation, isTeamUniqueCovenant, recommendCovenant } from '@/lib/assign'
 import { recommendedCovenantIds } from '@/lib/bis-client'
 import { buildCandidateTeam } from '@/lib/filter'
-import { covenantTodo, pieceAdvice, wornTodo } from '@/lib/covenant-view'
+import { covenantTodo, offListNote, pieceAdvice, wornTodo } from '@/lib/covenant-view'
 import { getAwakeners, getCovenants } from '@/lib/db'
 import {
   addCovenantCopy,
@@ -288,5 +288,62 @@ describe('next steps for worn pieces, on the board', () => {
       })
     })
     expect(wornTodo(r, who, feast, 'dps')).toEqual(['All six pieces are finished.'])
+  })
+})
+
+describe('a note for a worn set that is on no recommended list', () => {
+  const who = idByName('Mouchette')
+  const nameOf = (id: string) => getCovenants()[id]?.name
+  const note = (r: UserRoster, set: string, b: 'dps' | 'support' = 'dps') =>
+    offListNote(r, who, set, b, 'Mouchette', nameOf)
+  const listed = recommendedCovenantIds(who, 'dps').ids
+
+  it('says nothing for a recommended set', () => {
+    expect(listed.length).toBeGreaterThan(0)
+    expect(note(wearCovenant(fullRoster(), listed[0], who), listed[0])).toBeUndefined()
+  })
+
+  it('says nothing for a set on the list of the other build', () => {
+    for (const a of Object.values(awk)) {
+      const dps = recommendedCovenantIds(a.id, 'dps').ids
+      const sup = recommendedCovenantIds(a.id, 'support').ids
+      const only = sup.find((c) => !dps.includes(c))
+      if (!only || !dps.length) continue
+      const r = wearCovenant(fullRoster(), only, a.id)
+      expect(offListNote(r, a.id, only, 'dps', a.name, nameOf), a.name).toBeUndefined()
+    }
+  })
+
+  it('says nothing for a set that is not worn', () => {
+    expect(note(fullRoster(), offList('Mouchette'))).toBeUndefined()
+  })
+
+  it('names the set as off the list, with the first two that are recommended', () => {
+    const set = offList('Mouchette')
+    const got = note(wearCovenant(fullRoster(), set, who), set)!
+    expect(got.text).toBe('Not a recommended set for Mouchette.')
+    const first = listed.slice(0, 2).map(nameOf)
+    expect(got.recommended).toBe(`Recommended: ${first.join(', then ')}.`)
+  })
+
+  it('says nothing for an Awakener with no lists at all', () => {
+    const set = Object.keys(getCovenants())[0]
+    for (const a of Object.values(awk)) {
+      const any = [...recommendedCovenantIds(a.id, 'dps').ids, ...recommendedCovenantIds(a.id, 'support').ids]
+      if (any.length) continue
+      const r = wearCovenant(fullRoster(), set, a.id)
+      expect(offListNote(r, a.id, set, 'dps', a.name, nameOf), a.name).toBeUndefined()
+    }
+  })
+
+  it('locks nothing: the team keeps the set and scores the same', () => {
+    const set = offList('Mouchette')
+    const plain = build(fullRoster())
+    const worn = build(wearCovenant(fullRoster(), set, who))
+    const rec = worn.composition.find((c) => c.awakenerId === who)!.covenantRecommendation
+    expect(rec.covenantId).toBe(set)
+    expect(rec.worn).toBe(true)
+    expect(worn.score).toBe(plain.score)
+    expect(worn.investmentWarnings).toEqual(plain.investmentWarnings)
   })
 })

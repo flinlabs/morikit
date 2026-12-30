@@ -11,7 +11,7 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useRosterStore } from "@/lib/store";
 import { wornLoadout } from "@/lib/roster";
-import { effectStatus, positionsText, wornTodo } from "@/lib/covenant-view";
+import { effectStatus, offListNote, positionsText, wornTodo } from "@/lib/covenant-view";
 import type { EnlightenSlot } from "@/lib/types";
 import { ScaledText } from "@/lib/template";
 import {
@@ -247,6 +247,10 @@ export default function BoardDetail({
     const entered = worn && wearing ? effectStatus(worn, id).pieces : 0;
     // What the worn pieces still need, judged by the build this team uses.
     const todo = goal ? wornTodo(roster, member.id, id, goal.build, slot) : undefined;
+    // A note when the worn set is on none of their lists. Nothing is blocked.
+    const offList = goal
+      ? offListNote(roster, member.id, id, goal.build, member.name, (c) => covenantMeta?.[c]?.name)
+      : undefined;
     facts = (
       <>
         {fx?.teamUnique && <p className={muted}>Team Unique</p>}
@@ -259,6 +263,14 @@ export default function BoardDetail({
           <p className={line}>
             {member.name} wears this set on pieces {positionsText(worn, id)}, mixed with a second
             set. {entered} entered.
+          </p>
+        )}
+        {offList && (
+          <p className={line}>
+            <span className="text-[var(--warn)]">{offList.text}</span>
+            {offList.recommended && (
+              <span className="text-[var(--text-muted)]"> {offList.recommended}</span>
+            )}
           </p>
         )}
         {plan?.covenantNote && <p className={line}>{plan.covenantNote}</p>}
