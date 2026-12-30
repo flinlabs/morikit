@@ -17,6 +17,7 @@ import {
   covenantTodo,
   firstBuild,
   pieceAdvice,
+  setTotals,
   type SetRow,
 } from "@/lib/covenant-view";
 import { covenantSetEffects } from "@/lib/catalog-client";
@@ -47,6 +48,19 @@ function SetArt({ id, size, dim }: { id: string; size: number; dim?: boolean }) 
         className={`h-full w-full scale-[1.3] object-contain ${dim ? "opacity-40 grayscale" : ""}`}
         onError={hide}
       />
+    </span>
+  );
+}
+
+/* Whether a set effect is on yet, after its text. */
+function EffectState({ state }: { state: { active: boolean; text: string } }) {
+  return (
+    <span
+      className={`ml-2 whitespace-nowrap text-[13px] font-semibold ${
+        state.active ? "text-[var(--gold-bright)]" : "text-[var(--text-dim)]"
+      }`}
+    >
+      {state.text}
     </span>
   );
 }
@@ -182,6 +196,10 @@ export default function CovenantsPage({
   const openSet = (row: SetRow) => onOpenCovenant?.({ id: row.id, name: row.name });
   const advice = useMemo(
     () => (who && worn && goal ? pieceAdvice(worn.copy, who.id, goal.build, slot) : undefined),
+    [who, worn, goal, slot],
+  );
+  const totals = useMemo(
+    () => (who && worn && goal ? setTotals(worn.copy, who.id, goal.build, slot) : undefined),
     [who, worn, goal, slot],
   );
   // Nothing to plan for an Awakener who is not owned, or before covenants unlock.
@@ -478,12 +496,14 @@ export default function CovenantsPage({
                             <p className="mt-1 text-[14px] leading-[1.4] text-[var(--text)]">
                               <span className="mr-2 text-[var(--text-muted)]">3 pieces</span>
                               {wornFx.three}
+                              {totals && <EffectState state={totals.three} />}
                             </p>
                           )}
                           {wornFx?.six && (
                             <p className="mt-0.5 text-[14px] leading-[1.4] text-[var(--text)]">
                               <span className="mr-2 text-[var(--text-muted)]">6 pieces</span>
                               {wornFx.six}
+                              {totals && <EffectState state={totals.six} />}
                             </p>
                           )}
                           <button
@@ -581,6 +601,7 @@ export default function CovenantsPage({
                     copy={worn.copy}
                     goal={goal}
                     advice={advice}
+                    totals={totals}
                     keeperLevel={roster.keeperLevel}
                   />
                 )}

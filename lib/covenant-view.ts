@@ -532,3 +532,74 @@ export function covenantTodo(advice: PieceAdvice[]): string[] {
   }
   return todo
 }
+
+/* ---- What the pieces add up to -------------------------------------------- */
+
+export interface SetTotals {
+  /** Pieces entered, 0 to 6. */
+  entered: number
+  /** "Active", or "1 of 3 pieces entered" while the effect still waits. */
+  three: { active: boolean; text: string }
+  six: { active: boolean; text: string }
+  /** One row a stat: the build's wanted stats first, then any other stat found. */
+  rows: {
+    statKey: SubstatKey
+    name: string
+    wanted: boolean
+    /** Where the stat is a main attribute: "I +12 bound, II +12 and III +7". */
+    mains: string
+    /** How many pieces carry it as their main attribute, and how many of those are bound. */
+    mainCount: number
+    boundCount: number
+    /** The sub attributes added up: "+4.2%". Empty with none. */
+    subs: string
+    subLevels: number
+  }[]
+}
+
+/**
+ * The set's pieces added up by stat. Sub attributes are summed into a value.
+ * Main attributes are listed by position and level, with no value.
+ */
+export function setTotals(
+  copy: CovenantCopy,
+  awakenerId: string,
+  build: CovenantRole,
+  slot: EnlightenSlot = 'E0'
+): SetTotals {
+  const pieces = copy.pieces ?? []
+  const wanted = substatGoals(awakenerId, build, {
+    enlighten: Math.max(0, SLOT_ORDER.indexOf(slot)),
+  })
+  const effect = (need: number) => ({
+    active: pieces.length >= need,
+    text: pieces.length >= need ? 'Active' : `${pieces.length} of ${need} pieces entered`,
+  })
+  const order = [...wanted, ...(Object.keys(SUBSTAT_LABEL) as SubstatKey[]).filter((k) => !wanted.includes(k))]
+
+  const rows = order
+    .map((statKey) => {
+      const mains = pieces.filter((p) => p.mainStatKey === statKey)
+      const subLevels = pieces
+        .flatMap((p) => p.substats)
+        .filter((x) => x.statKey === statKey)
+        .reduce((sum, x) => sum + x.level, 0)
+      return {
+        statKey,
+        name: SUBSTAT_LABEL[statKey],
+        wanted: wanted.includes(statKey),
+        mains: list(
+          mains.map(
+            (p) => `${ROMAN[p.slot - 1]} +${p.level ?? 0}${pieceIsBound(copy, p) ? ' bound' : ''}`
+          )
+        ),
+        mainCount: mains.length,
+        boundCount: mains.filter((p) => pieceIsBound(copy, p)).length,
+        subs: subLevels ? subValueText(statKey, subLevels) : '',
+        subLevels,
+      }
+    })
+    .filter((r) => r.wanted || r.mainCount > 0 || r.subLevels > 0)
+
+  return { entered: pieces.length, three: effect(3), six: effect(6), rows }
+}

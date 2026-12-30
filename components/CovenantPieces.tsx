@@ -3,7 +3,7 @@
 /* The six pieces of the set an Awakener wears. Each position is a card that
    shows the piece at a glance: main attribute and level, sub attributes, and
    whether it is bound, and the next thing it needs. Picking a card opens its
-   form right under that row. */
+   form right under that row. Under the cards, the pieces are added up by stat. */
 
 import { Fragment, useState } from "react";
 import { useRosterStore } from "@/lib/store";
@@ -16,6 +16,7 @@ import {
   type LineVerdict,
   type PieceAdvice,
   type PieceCard,
+  type SetTotals,
 } from "@/lib/covenant-view";
 import { COVENANT_BINDING_LEVEL, MAX_MAIN_LEVEL, MAX_SUB_LEVEL, MAX_SUB_LINES } from "@/lib/roster";
 
@@ -89,6 +90,7 @@ export default function CovenantPieces({
   copy,
   goal,
   advice,
+  totals,
   keeperLevel,
 }: {
   awakenerId: string;
@@ -99,6 +101,8 @@ export default function CovenantPieces({
   goal?: CovenantGoalView;
   /** What each position needs. Left out when there is no goal to judge by. */
   advice?: PieceAdvice[];
+  /** The pieces added up by stat. Left out when there is no goal to sort by. */
+  totals?: SetTotals;
   keeperLevel: number;
 }) {
   const setPiece = useRosterStore((s) => s.setCovenantPiece);
@@ -414,6 +418,52 @@ export default function CovenantPieces({
           );
         })}
       </ul>
+
+      {totals && totals.entered > 0 && (
+        <div className="mt-6 max-w-[720px]">
+          <h3 className="font-title text-[16px] font-bold leading-tight text-[var(--text)]">
+            What the pieces give
+          </h3>
+          <table className="mt-1.5 w-full border-collapse text-left text-[14px] leading-[1.35]">
+            <thead>
+              <tr className="text-[13px] text-[var(--text-muted)]">
+                <th scope="col" className="py-1 pr-3 font-semibold">
+                  Stat
+                </th>
+                <th scope="col" className="py-1 pr-3 font-semibold">
+                  Main attribute on
+                </th>
+                <th scope="col" className="py-1 text-right font-semibold">
+                  Sub attributes
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {totals.rows.map((r) => (
+                <tr key={r.statKey} className="border-t border-[var(--border)] align-baseline">
+                  <th
+                    scope="row"
+                    className={`py-1.5 pr-3 font-semibold ${
+                      r.wanted ? "text-[var(--gold-bright)]" : "text-[var(--text)]"
+                    }`}
+                  >
+                    {r.name}
+                  </th>
+                  <td className="py-1.5 pr-3 text-[var(--text)]">
+                    {r.mains || <span className="text-[var(--text-dim)]">None</span>}
+                  </td>
+                  <td className="py-1.5 text-right tabular-nums text-[var(--text)]">
+                    {r.subs || <span className="text-[var(--text-dim)]">None</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-1.5 text-[13px] leading-[1.4] text-[var(--text-muted)]">
+            Gold marks the stats this build wants. A bound main attribute is 50% higher.
+          </p>
+        </div>
+      )}
     </section>
   );
 }
