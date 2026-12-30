@@ -711,26 +711,46 @@ function talentNoteFor(
 // Composition note
 // ---------------------------------------------------------------------------
 
-function compositionNote(
-  candidate: CandidateTeam,
+const REALM_WORD: Record<string, string> = {
+  CHAOS: 'Chaos',
+  AEQUOR: 'Aequor',
+  CARO: 'Caro',
+  ULTRA: 'Ultra',
+}
+
+/** "A", "A and B", "A, B and C". */
+function listOf(names: string[]): string {
+  if (names.length <= 1) return names.join('')
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+}
+
+/**
+ * The one line under a team's name: its realms, who it is built around and
+ * who supports them. A lineup's own name goes in front as its own sentence.
+ */
+export function compositionNote(
+  candidate: Pick<CandidateTeam, 'awakenerIds' | 'realmComposition' | 'metaName'>,
   awakeners: Record<string, EnrichedAwakener>
 ): string {
-  const realmLabel = candidate.realmComposition.join(' + ') || 'mixed'
-  // A unit's FIRST annotated role is its identity — a tank with a niche
+  const realms = listOf(candidate.realmComposition.map((r) => REALM_WORD[r] ?? r))
+  const team = realms ? `${realms} team` : 'Team'
+  // A unit's FIRST annotated role is its identity, so a tank with a niche
   // main_dps build (Salvador) must not headline as a carry.
   const dps = candidate.awakenerIds.filter(
     (id) => awakeners[id]?.annotation?.teamRoles?.[0] === 'main_dps'
   )
-  const dpsNames = dps.map(id => awakeners[id].name)
-  const supportNames = candidate.awakenerIds
-    .filter(id => !dps.includes(id))
-    .map(id => awakeners[id].name)
+  const names = (ids: string[]) => ids.filter((id) => awakeners[id]).map((id) => awakeners[id].name)
+  const rest = names(candidate.awakenerIds.filter((id) => !dps.includes(id)))
 
-  const lead = dpsNames.length
-    ? `${realmLabel} team built around ${dpsNames.join(' & ')}`
-    : `${realmLabel} support-oriented team`
-  const support = supportNames.length ? `, supported by ${supportNames.join(', ')}` : ''
-  return `${lead}${support}.`
+  let note: string
+  if (dps.length) {
+    note = `${team} built around ${listOf(names(dps))}`
+    if (rest.length) note += `, supported by ${listOf(rest)}`
+  } else {
+    note = rest.length ? `${team} without a main DPS: ${listOf(rest)}` : team
+  }
+  const lineup = candidate.metaName?.trim().replace(/[.:]+$/, '')
+  return lineup ? `${lineup}. ${note}.` : `${note}.`
 }
 
 // ---------------------------------------------------------------------------
@@ -928,9 +948,7 @@ export function buildTeamRecommendation(
     rank,
     composition,
     posseRecommendations,
-    compositionNote: candidate.metaName
-      ? `${candidate.metaName} — ${compositionNote(candidate, awakeners)}`
-      : compositionNote(candidate, awakeners),
+    compositionNote: compositionNote(candidate, awakeners),
     coverageGaps: candidate.coverageGaps,
     realmNote: candidate.mixingNote,
     investmentWarnings,

@@ -45,32 +45,8 @@ import CovenantsPage from "./CovenantsPage";
 import TeamTabs, { REALM_ORDER, type TeamTab } from "./TeamTabs";
 import TeamNotes, { TeamWarnings } from "./TeamNotes";
 import { parseSkeydbCollection, applySkeydbCollection } from "@/lib/skeydb-import";
+import { roleLabel as humanRole } from "@/lib/role-labels";
 
-const ROLE_LABEL: Record<string, string> = {
-  main_dps: "Main DPS",
-  sub_dps: "Sub DPS",
-  embryo_gen: "Embryo generator",
-  aliemus_battery: "Aliemus battery",
-  vuln_applier: "Vulnerable applier",
-  weak_applier: "Weakness applier",
-  shielder: "Shielder",
-  healer: "Healer",
-  death_resist: "Death-resist support",
-  str_support: "STR support",
-  keyflare_support: "Keyflare support",
-  card_cycler: "Card cycler",
-  tentacle_enabler: "Tentacle enabler",
-  leap_support: "Leap support",
-  annihilation_support: "Annihilation support",
-  ultra_space_manager: "Ultra-space manager",
-  sacrifice_engine: "Sacrifice engine",
-  birth_ritual_stacker: "Birth Ritual stacker",
-  corrosion_applier: "Corrosion applier",
-  strike_enabler: "Strike enabler",
-  relic_gen: "Relic generator",
-  poison_stacker: "Poison stacker",
-};
-const humanRole = (r: string) => ROLE_LABEL[r] ?? r.replace(/_/g, " ");
 
 /* ---------------------------------------------------------------------------
    Catalog projection (sent from the server page)

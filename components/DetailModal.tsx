@@ -12,6 +12,7 @@ import { SUBSTAT_LABEL, type SubstatKey } from "@/lib/substats";
 import { BIS_TIER_LABEL } from "@/lib/bis-client";
 import { posseEffectText } from "@/lib/catalog-client";
 import { copyBinding, starsText } from "@/lib/covenant-view";
+import { roleLabel } from "@/lib/role-labels";
 import type { EnlightenSlot, SkillSlot, Realm, DescriptionArg, SkeySkillUpgrade, CovenantEntry } from "@/lib/types";
 import { RealmSigil, REALM_COLOR } from "./realm";
 import { ScaledText, maxScalingIndex, applySkillUpgrades, type StatResolver } from "@/lib/template";
@@ -731,7 +732,7 @@ export default function DetailModal({
                     key={r}
                     className="rounded bg-[var(--panel-2)] px-1.5 py-0.5 text-[12px] text-[var(--text-muted)]"
                   >
-                    {r.replace(/_/g, " ")}
+                    {roleLabel(r)}
                   </span>
                 ))}
             </div>

@@ -11,6 +11,7 @@ import { KeywordText } from "@/lib/template";
 import { covenantWants, enlightenText, nextStep } from "@/lib/team-card";
 import { nextSlotAfterPick } from "@/lib/awakener-menu";
 import { realmNotes } from "@/lib/realm-notes";
+import { roleLabel as humanRole } from "@/lib/role-labels";
 import HowTeamWorks from "./HowTeamWorks";
 import AwakenerMenu from "./AwakenerMenu";
 import BoardDetail, { type BoardDetailWhat } from "./BoardDetail";
@@ -179,7 +180,7 @@ function ItemDrawer({
                   key={r}
                   active={realm === r}
                   onClick={() => setRealm(realm === r ? null : r)}
-                  label={r[0] + r.slice(1).toLowerCase()}
+                  label={titleWords(r)}
                 />
               ))}
             </div>
@@ -306,6 +307,14 @@ interface AwkLite {
   realmRewrite?: string;
 }
 
+/** "FADED_LEGACY" as "Faded Legacy". */
+const titleWords = (key: string) =>
+  key
+    .toLowerCase()
+    .split("_")
+    .map((w) => w[0].toUpperCase() + w.slice(1))
+    .join(" ");
+
 const REALM_NAME: Record<string, string> = {
   CHAOS: "Chaos",
   AEQUOR: "Aequor",
@@ -313,34 +322,6 @@ const REALM_NAME: Record<string, string> = {
   ULTRA: "Ultra",
 };
 
-const ROLE_LABEL: Record<string, string> = {
-  main_dps: "Main DPS",
-  sub_dps: "Sub DPS",
-  embryo_gen: "Embryo generator",
-  aliemus_battery: "Aliemus battery",
-  vuln_applier: "Vulnerable applier",
-  weak_applier: "Weakness applier",
-  shielder: "Shielder",
-  healer: "Healer",
-  death_resist: "Death-resist support",
-  str_support: "STR support",
-  keyflare_support: "Keyflare support",
-  card_cycler: "Card cycler",
-  tentacle_enabler: "Tentacle enabler",
-  leap_support: "Leap support",
-  annihilation_support: "Annihilation support",
-  ultra_space_manager: "Ultra-space manager",
-  sacrifice_engine: "Sacrifice engine",
-  birth_ritual_stacker: "Birth Ritual stacker",
-  corrosion_applier: "Corrosion applier",
-  strike_enabler: "Strike enabler",
-  relic_gen: "Relic generator",
-  poison_stacker: "Poison stacker",
-};
-
-function humanRole(r: string): string {
-  return ROLE_LABEL[r] ?? r.replace(/_/g, " ");
-}
 
 /* One wheel or covenant on a team card: its art in a tall frame, then its name
    and a caption. A wheel's art is shown whole, at the shape it is drawn in. */

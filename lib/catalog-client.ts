@@ -113,7 +113,7 @@ export function posseEffectText(id: string, accountLevel?: number): string | und
 export function wheelTooltip(id: string, stackLevel = 0, accountLevel?: number): string | undefined {
   const ms = wheelMainstatText(id, stackLevel);
   const ef = wheelEffectText(id, accountLevel);
-  return [ms, ef].filter(Boolean).join(" — ") || undefined;
+  return [ms, ef].filter(Boolean).join(" · ") || undefined;
 }
 
 /** Hover tooltip for a covenant: 3-piece and 6-piece set effects. */
