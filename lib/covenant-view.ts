@@ -804,6 +804,29 @@ export function ownedSets(
     })
 }
 
+export type SetFilter = 'all' | 'pieces' | 'free'
+
+/** The choices for narrowing the list of sets. */
+export const SET_FILTERS: { value: SetFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'pieces', label: 'With pieces' },
+  { value: 'free', label: 'Not worn' },
+]
+
+/** The sets a filter leaves: every set, those with a piece entered, or those nobody wears. */
+export function filterSets(rows: OwnedSetRow[], filter: SetFilter): OwnedSetRow[] {
+  if (filter === 'pieces') return rows.filter((r) => r.pieces > 0)
+  if (filter === 'free') return rows.filter((r) => !r.wearerId)
+  return rows
+}
+
+/** What to say when a filter leaves nothing. */
+export const EMPTY_FILTER_TEXT: Record<SetFilter, string> = {
+  all: 'No sets yet. Start one with New set.',
+  pieces: 'No set has pieces entered yet.',
+  free: 'Every set you own is worn.',
+}
+
 /**
  * Whether one copy's set effects are on. A worn copy counts the pieces in the
  * positions it fills on its wearer, and a free copy counts all its pieces.

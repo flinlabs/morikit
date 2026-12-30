@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { getAwakeners, getCovenants } from '@/lib/db'
-import { copyEffects, covenantSets, ownedSets } from '@/lib/covenant-view'
+import {
+  EMPTY_FILTER_TEXT,
+  SET_FILTERS,
+  copyEffects,
+  covenantSets,
+  filterSets,
+  ownedSets,
+} from '@/lib/covenant-view'
 import {
   MAX_COPY_LABEL,
   addCovenantCopy,
@@ -257,5 +264,38 @@ describe('picking a copy from an Awakener\'s page', () => {
     const base = wearCovenant(wearCopy(two(), feast, 'copy-2', karen), rabbit, kathi)
     expect(wearSecondCovenant(base, feast, kathi, 'copy-2')).toBe(base)
     expect(wearSecondCovenant(base, feast, kathi, 'nope')).toBe(base)
+  })
+})
+
+describe('narrowing the list of sets', () => {
+  // Feast has a piece and is worn, Cursed Rabbit has a piece and is free, the rest are empty and free.
+  const mixed = () => {
+    let r = wearCovenant(fullRoster(), feast, kathi)
+    r = setCovenantPiece(r, feast, 'copy-1', piece(1))
+    return setCovenantPiece(r, rabbit, 'copy-1', piece(2))
+  }
+  const rows = () => ownedSets(mixed(), sets, nameOf)
+
+  it('shows every set by default', () => {
+    expect(filterSets(rows(), 'all')).toHaveLength(sets.length)
+  })
+
+  it('keeps only the sets with a piece entered', () => {
+    expect(filterSets(rows(), 'pieces').map((r) => r.setName)).toEqual(['Cursed Rabbit', 'Feast from Afar'])
+  })
+
+  it('keeps only the sets nobody wears', () => {
+    const free = filterSets(rows(), 'free')
+    expect(free).toHaveLength(sets.length - 1)
+    expect(free.some((r) => r.covenantId === feast)).toBe(false)
+  })
+
+  it('offers the three choices in order', () => {
+    expect(SET_FILTERS.map((f) => f.label)).toEqual(['All', 'With pieces', 'Not worn'])
+  })
+
+  it('has plain words for an empty list', () => {
+    expect(filterSets(ownedSets(fullRoster(), sets, nameOf), 'pieces')).toEqual([])
+    for (const text of Object.values(EMPTY_FILTER_TEXT)) expect(text).not.toMatch(/undefined|—|–/)
   })
 })

@@ -7,11 +7,19 @@
 
 import { useMemo, useState } from "react";
 import { useRosterStore } from "@/lib/store";
-import { copyEffects, ownedSets } from "@/lib/covenant-view";
+import {
+  EMPTY_FILTER_TEXT,
+  SET_FILTERS,
+  copyEffects,
+  filterSets,
+  ownedSets,
+  type SetFilter,
+} from "@/lib/covenant-view";
 import { covenantSetEffects } from "@/lib/catalog-client";
 import { MAX_COPY_LABEL, copyLoadout, covenantCopies, getCovenantEntry } from "@/lib/roster";
 import type { Catalog } from "./RosterBuilder";
 import CovenantPieces from "./CovenantPieces";
+import { Segments } from "./RosterToolbar";
 
 const hide = (e: React.SyntheticEvent<HTMLImageElement>) => {
   e.currentTarget.style.visibility = "hidden";
@@ -66,6 +74,7 @@ export default function CovenantSets({
   const [picked, setPicked] = useState<{ covenantId: string; copyId: string } | null>(null);
   const [adding, setAdding] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [filter, setFilter] = useState<SetFilter>("all");
 
   const nameOf = useMemo(() => {
     const names = new Map(awakeners.map((a) => [a.id, a.name]));
@@ -75,6 +84,7 @@ export default function CovenantSets({
     () => (ready ? ownedSets(roster, covenants, nameOf) : []),
     [ready, roster, covenants, nameOf],
   );
+  const listed = useMemo(() => filterSets(rows, filter), [rows, filter]);
   const everyone = useMemo(
     () =>
       awakeners
@@ -88,9 +98,10 @@ export default function CovenantSets({
   );
 
   // A wide screen always shows a set: the one picked, or the first in the list.
+  // A picked set stays open even when a change takes it out of the filtered list.
   const row =
     rows.find((r) => r.covenantId === picked?.covenantId && r.copyId === picked?.copyId) ??
-    (picked ? undefined : rows[0]);
+    (picked ? undefined : listed[0]);
   const copy = row
     ? covenantCopies(getCovenantEntry(roster, row.covenantId)).find((c) => c.id === row.copyId)
     : undefined;
@@ -129,14 +140,25 @@ export default function CovenantSets({
           New set
         </button>
 
-        {ready && rows.length === 0 && (
+        {rows.length > 0 && (
+          <div className="mt-2.5 flex">
+            <Segments
+              label="Filter sets"
+              options={SET_FILTERS}
+              value={filter}
+              onChange={setFilter}
+            />
+          </div>
+        )}
+
+        {ready && listed.length === 0 && (
           <p className="mt-4 text-[14px] leading-[1.45] text-[var(--text-muted)]">
-            No sets yet. Start one with New set.
+            {EMPTY_FILTER_TEXT[rows.length ? filter : "all"]}
           </p>
         )}
 
         <ul className="mt-3">
-          {rows.map((r) => {
+          {listed.map((r) => {
             const current = !adding && r === row;
             return (
               <li key={`${r.covenantId}:${r.copyId}`}>
