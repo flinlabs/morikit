@@ -6,8 +6,7 @@ members, and this module assigns their kit from the player's owned inventory.
 
 Everything here is deterministic — it reads the build data (recommended wheels,
 covenants, mainstats, substats) and the roster, and resolves the best owned
-option per slot. No AI is involved; the AI layer (if any) only narrates the
-result. Source data verified present for 56/57 awakeners' builds. **/
+option per slot. No AI is involved. Source data verified present for 56/57 awakeners' builds. **/
 
 import { promoteFlexCarry } from './role-by-enlighten'
 import { scoreReasons } from './score-reasons'

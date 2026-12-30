@@ -520,10 +520,10 @@ export default function RosterBuilder({
     }
   }
 
-  // Map the AI's top-ranked team onto the editable formation template. The
+  // Map the top-ranked team onto the editable formation template. The
   // recommendation simply "fills out" the four deploy slots; users can still
   // swap anyone afterward via the board's own picker.
-  // Build a SlotPlan from one AI character assignment (shared by the working
+  // Build a SlotPlan from one character assignment (shared by the working
   // board and the per-team boards below).
   function planFromAssignment(c: CharacterAssignment): SlotPlan {
     return {

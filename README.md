@@ -15,7 +15,7 @@ It is not affiliated with or endorsed by Qookka Games. Game data and art belong 
 - **Real in-game numbers.** Skill cards show the actual command-card values (ATK × skill% resolved against the character's level), not raw percentages. Wheel main stats and the Keeper HP/level-cap curves are computed from the same game-data tables.
 - **BiS recommendations.** Wheel and covenant picks come from the community Mythag Compendium best-in-slot tables, with role-aware build variants (e.g. a unit slotted as a carry pulls its DPS set, as a support pulls its support set).
 
-The generation is **AI-free**: the deterministic algorithm makes every decision. Any future AI layer would only narrate an already-decided result.
+The generation is **AI-free**: the deterministic algorithm makes every decision.
 
 ---
 
@@ -133,5 +133,4 @@ The deterministic core and the full builder UI are in place. Known follow-ups:
 
 - Card numbers resolve against level and enlighten but do not yet layer in ATK% from equipped wheels/covenants, so they read slightly low versus a fully-geared in-game card.
 - The Keeper → character-level cap uses `min(keeper level, dupe cap)`; if the game gates the cap at specific breakpoints, those can be dropped in.
-- An optional, strictly post-hoc AI narration pass over the already-decided result.
 - A boss / matchup-aware generation mode.

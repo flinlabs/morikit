@@ -2,8 +2,8 @@
 
 The annotation layer doubles as a working notebook: it records who made a call
 ("Felix's call", "per Lyra"), which guide a figure came from, and pointers into
-annotations/LYRA-NOTES.md. That provenance belongs in the repo, not in the
-character modal. Notes are meant to be written player-facing in the first place
+annotations/LYRA-NOTES.md, a private notes file that is not committed. That
+provenance belongs in those notes, not in the character modal. Notes are meant to be written player-facing in the first place
 (tests/public-text.test.ts fails the build when one is not), so this is the
 second line of defence: any sentence or parenthetical that still names an
 internal source is dropped before the text leaves the API. */

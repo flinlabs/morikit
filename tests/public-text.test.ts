@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest'
+import { readFileSync } from 'fs'
+import { join } from 'path'
 import { getAwakeners, getWheelStarFloors } from '@/lib/db'
 import { publicNote, hasInternalSource } from '@/lib/public-text'
 
@@ -8,8 +10,9 @@ import { publicNote, hasInternalSource } from '@/lib/public-text'
    annotation.notes and the wheel star-floor notes are rendered verbatim in the
    detail modal. They kept picking up working-notebook provenance ("Felix's
    call", "per Lyra", "Flagged in LYRA-NOTES", "the guides stress"), which is
-   fine in the repo and wrong on the site. Write them as plain statements about
-   the character; keep sources in annotations/LYRA-NOTES.md.
+   fine in private notes and wrong on the site. Write them as plain statements
+   about the character; keep sources in annotations/LYRA-NOTES.md, which is not
+   committed.
 --------------------------------------------------------------------------- */
 
 // Broader than the runtime filter on purpose: the filter only drops sentences
@@ -91,4 +94,41 @@ describe('meta and pull suggestions', () => {
     expect(hasInternalSource(json)).toBe(false)
     expect(json).not.toMatch(/Community rank/)
   })
+})
+
+/* ---------------------------------------------------------------------------
+   Data files that are bundled into the site reach every browser whole, shown
+   or not. None of their text may name where a figure came from.
+--------------------------------------------------------------------------- */
+describe('data bundled into the site names no source', () => {
+  const strings = (value: unknown, out: string[] = []): string[] => {
+    if (typeof value === 'string') out.push(value)
+    else if (Array.isArray(value)) value.forEach((v) => strings(v, out))
+    else if (value && typeof value === 'object') Object.values(value).forEach((v) => strings(v, out))
+    return out
+  }
+  const read = (file: string) =>
+    strings(JSON.parse(readFileSync(join(process.cwd(), file), 'utf8'))).filter(
+      (s) => !/^https?:/.test(s)
+    )
+  const PEOPLE = /\b(?:felix|lyra|zekiel|kaly|cheri)\b/i
+  const SOURCES =
+    /\b(?:mythag|compendium|skeydb|discord|community|hand-authored|transcribed|the guides?|my (?:earlier )?guess|rebuilt \d{4})\b/i
+
+  // Hand-written notes: no people and no sources.
+  for (const file of ['db/bis.json', 'annotations/covenant-stats.json', 'annotations/team-plays.json']) {
+    it(file, () => {
+      for (const s of read(file)) {
+        expect(s, s).not.toMatch(PEOPLE)
+        expect(s, s).not.toMatch(SOURCES)
+      }
+    })
+  }
+
+  // Game text: it may say "community" or "guide" in its own right, never a person.
+  for (const file of ['db/wheels.json', 'db/covenants.json', 'db/posses.json', 'db/gameplay-math.json']) {
+    it(file, () => {
+      for (const s of read(file)) expect(s, s).not.toMatch(PEOPLE)
+    })
+  }
 })

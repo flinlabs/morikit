@@ -279,8 +279,8 @@ export interface EnrichedAwakener {
   route: { slug: string; canonicalPath: string }
   assets: Record<string, string>
 
-  // Optional descriptive fields carried through from the record (useful for
-  // the AI prompt; all optional so older DB files stay valid)
+  // Optional descriptive fields carried through from the record (all optional
+  // so older DB files stay valid)
   availabilityType?: string
   aliases?: string[]
   ingameId?: string
@@ -577,7 +577,7 @@ export interface CandidateTeam {
 }
 
 // ---------------------------------------------------------------------------
-// AI output
+// Recommendation output
 // ---------------------------------------------------------------------------
 
 export interface WheelAssignment {
@@ -654,7 +654,7 @@ export interface AITeamResponse {
 
 // ---------------------------------------------------------------------------
 // Meta-team reference (app/admin/annotations/meta-teams.json)
-// Curated example compositions the prompt-builder feeds to the AI as reference.
+// Curated example compositions.
 // ---------------------------------------------------------------------------
 
 export interface MetaTeam {

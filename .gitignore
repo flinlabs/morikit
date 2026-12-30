@@ -50,3 +50,9 @@ next-env.d.ts
 
 # Downloaded fan-use art (recreated by `npm run assets`); not committed.
 /public/assets
+
+# Working notes. They name people and sources, so they stay on the author's
+# machine and are never committed.
+/CHECKLIST.md
+/annotations/LYRA-NOTES.md
+/annotations/COVENANT-REVIEW.md

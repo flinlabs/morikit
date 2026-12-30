@@ -3417,7 +3417,7 @@
           "Crit DMG",
           "DMG AMP"
         ],
-        "notes": "Signature WoD is unmatched (E0+ per Lyra: five stars, everything he wants). Functional alternates: Power of the Pious and Aberrant Devour (aliemus regen + crit DMG). Lyra rates Treasured Rarity's kill-stacking as impractical for him despite the crit DMG mainstat. Uvhash's and Lotan's work only as +12 stat additions, never the functional slot. Covenants: Dream of Medicine (his cards matter) first; aliemus recharge or a crit set (April Tribute / Crimson Pulse / Cocoon of the Maiden) if the bottle went elsewhere; a Twisted Twin at E3 since Strike/Defense pull Gaunts."
+        "notes": "Signature WoD is unmatched from E0: everything he wants. Functional alternates: Power of the Pious and Aberrant Devour (aliemus regen + crit DMG). Treasured Rarity's kill-stacking is impractical for him despite the crit DMG mainstat. Uvhash's and Lotan's work only as +12 stat additions, never the functional slot. Covenants: Dream of Medicine (his cards matter) first; aliemus recharge or a crit set (April Tribute / Crimson Pulse / Cocoon of the Maiden) if the bottle went elsewhere; a Twisted Twin at E3 since Strike/Defense pull Gaunts."
       }
     ]
   },
@@ -3516,7 +3516,7 @@
           "Sigil Yield",
           "DMG Amplification"
         ],
-        "notes": "Hand-authored from the two community guides, not from the Mythag Compendium, which has no build for her yet. The headline finding is that her signature is not mandatory: 'Lotan's WoDs can be substituted with a bunch of others to pretty much no difference in performance.' Cetus Occasus is BiS only at E1, where Sigil Yield converts into Strike crit rate and base damage via Rotting Remains; below E1 ignore Sigil Yield entirely and build crit rate instead. Celestial Beast leads because both her Skills count as Strikes, so its Exalt-and-Strike base damage and per-Strike crit stacking cover her whole kit. Split the build by what you need: crit rate and Strike damage (Twisted Knight Ballad, Path Forsaken, Special Training, Blade of the Titan) for mob clearing, full crit DMG (Treasured Rarity, Private Afternoon, Bloody Feast, Amber-Tinted Death, Celestial Beast) when mobbing does not matter. Special Training deserves a mention for fixing her crit rate single-handedly, since she always Rouses turn 1; paired with April Tribute she reaches 100% crit rate. Covenants split by role — April Tribute for subDPS and mob clearing, Paradox for main DPS in long fights, and at E2 or above Twisted Twins: Black is arguably best of all, since the odd-turn Strike copy pulls a Short Blade and removes the need to search for her cards. Do not run Dream of Medicine on her except as a Freeze/Exhaust countermeasure — the guides call it counterproductive, because copied Short Blades do not advance the stack counter. Substat priority at E1 is Crit DMG = Sigil Yield > Crit Rate = DMG Amp = Death Resistance > Realm Mastery; without E1, drop Sigil Yield and prioritise Crit Rate."
+        "notes": "Her signature is not mandatory: other wheels can replace it with almost no difference in performance. Cetus Occasus is BiS only at E1, where Sigil Yield converts into Strike crit rate and base damage via Rotting Remains; below E1 ignore Sigil Yield entirely and build crit rate instead. Celestial Beast leads because both her Skills count as Strikes, so its Exalt-and-Strike base damage and per-Strike crit stacking cover her whole kit. Split the build by what you need: crit rate and Strike damage (Twisted Knight Ballad, Path Forsaken, Special Training, Blade of the Titan) for mob clearing, full crit DMG (Treasured Rarity, Private Afternoon, Bloody Feast, Amber-Tinted Death, Celestial Beast) when mobbing does not matter. Special Training deserves a mention for fixing her crit rate single-handedly, since she always Rouses turn 1; paired with April Tribute she reaches 100% crit rate. Covenants split by role — April Tribute for subDPS and mob clearing, Paradox for main DPS in long fights, and at E2 or above Twisted Twins: Black is arguably best of all, since the odd-turn Strike copy pulls a Short Blade and removes the need to search for her cards. Do not run Dream of Medicine on her except as a Freeze/Exhaust countermeasure. It is counterproductive, because copied Short Blades do not advance the stack counter. Substat priority at E1 is Crit DMG = Sigil Yield > Crit Rate = DMG Amp = Death Resistance > Realm Mastery; without E1, drop Sigil Yield and prioritise Crit Rate."
       },
       {
         "variant": "Support",
@@ -3580,7 +3580,7 @@
           "Death Resistance",
           "Realm Mastery"
         ],
-        "notes": "Her better role according to both guides. Heart of Silver is the stand-out because Keyflare Regen is set to the team average under Primordia: Chaos and every Rouse fires the chosen Posse, though the guides note it works nearly as well on a teammate. Sever and Scar maxes out instantly off her high ATK for -90 STR, which is strong into multi-hit enemies and gives the team DMG Amplification; stacked with Grace Through Pain her 2-cost mitigates 240+ damage a turn. Falling Upward is genuinely good on her rather than only on Saya: her high ATK pushes it past 8000 Corrosion for 0 cost, which accelerates her own Exalt. Manikin of Oblivion is worth trying on an Exalt-based unit with costs this high — it can refund roughly 90 Aliemus off her Over-Exalt. Death-resist wheels work but are usually contested and better placed elsewhere."
+        "notes": "Her better role. Heart of Silver is the stand-out because Keyflare Regen is set to the team average under Primordia: Chaos and every Rouse fires the chosen Posse, though it works nearly as well on a teammate. Sever and Scar maxes out instantly off her high ATK for -90 STR, which is strong into multi-hit enemies and gives the team DMG Amplification; stacked with Grace Through Pain her 2-cost mitigates 240+ damage a turn. Falling Upward is genuinely good on her rather than only on Saya: her high ATK pushes it past 8000 Corrosion for 0 cost, which accelerates her own Exalt. Manikin of Oblivion is worth trying on an Exalt-based unit with costs this high — it can refund roughly 90 Aliemus off her Over-Exalt. Death-resist wheels work but are usually contested and better placed elsewhere."
       }
     ]
   },
@@ -3637,8 +3637,7 @@
         ]
       }
     ],
-    "provisional": false,
-    "provisionalNote": "Rebuilt 2026-09-27 from the mythag.net Caraboo guide, which replaced the release-day hand-authored entry. The guide's covenants are Cursed Rabbit and Dream of Medicine (Deus Ex Machina was my earlier guess and is dropped). Its early-game wheels are Gluttony and Whisper; its Astral Reign wheels are Memory Spiral and Data is Flesh; BIS_TIER_ORDER has no early/Arc2 axis so those fold into GOOD and the SSR/SR tiers. Honeyed Deceit stays BIS_SSR — the guide calls it out by name for drawing Miracle Blessing more often and recommends it for anyone investing in her. Serene Truth is not on the guide's list but is her free event signature, so it is kept at ALT_SR rather than dropped."
+    "provisional": false
   },
   "awakener-0061": {
     "awakenerId": "awakener-0061",
@@ -3721,8 +3720,7 @@
         ]
       }
     ],
-    "provisional": true,
-    "provisionalNote": "Transcribed from the mythag.net GOgier guide on 2026-09-27, which itself carries a \"new unit, we are still testing\" disclaimer. The guide's wheel picks are newbie builds; Ever Sunward is called out by name in its Important Stats section and is listed here as the signature SSR. Re-check once the Mythag Compendium publishes a GOgier column. The guide splits its tank wheels into early-game (The Land of Nonexistence, Whisper) and Astral Reign (Dusk and Dawn) picks. BIS_TIER_ORDER has no axis for that, so they are folded into GOOD and ALT_SSR here rather than adding tiers to a pinned vocabulary. wheel-0179 Shadowed by the Past is his signature SR but the guide does not list it, so it is deliberately absent. Updated 2026-09-27: for the DPS build the community consensus is Pollux's wheel, Twisted Knight Ballad, over his own — it gives crit rate, crit damage and base damage, and heavily buffs the first card played, which is the Sin-Stained Spear anyway. Ever Sunward is not bad, but it is a tank wheel: its value is Exalt and Defense shielding plus STR on Defense, and the nuke build deliberately never Exalts. Ever Sunward also reportedly needs E3+ to compete with Erica's wheel, which is free in the shop, and is argued to be better on tank Kathigu-Ra, whose Fiamma gimmick lets her spam Defense far more often."
+    "provisional": true
   },
   "awakener-0062": {
     "awakenerId": "awakener-0062",
@@ -3781,8 +3779,7 @@
         "notes": "Signature wheels first. Favor and Gluttony are early-game fillers."
       }
     ],
-    "provisional": true,
-    "provisionalNote": "Transcribed from the mythag.net Vivian page on 2026-11-20, which carries a new-unit disclaimer. Covenants are the example support build on that page, not a stated BiS. Re-check once the Mythag Compendium adds a Vivian column."
+    "provisional": true
   },
   "awakener-0063": {
     "awakenerId": "awakener-0063",

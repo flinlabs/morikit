@@ -3,8 +3,7 @@ The single entry point that turns a roster into ranked, fully-geared team
 recommendations. It wires the deterministic pipeline end to end: select members
 (generateCandidateTeams / solveDtide) → gear them and pick posses (assign.ts).
 
-This is intentionally AI-free. The algorithm makes every decision; any AI layer
-added later only narrates the result this returns. Kept as a plain function (no
+This is intentionally AI-free. The algorithm makes every decision. Kept as a plain function (no
 Next.js dependency) so it is unit-testable and reusable by a route handler or a
 server action. **/
 

@@ -415,7 +415,7 @@ export default function AnnotationEditor({ awakener }: { awakener: EnrichedAwake
       <div>
         <div className="flex items-center justify-between mb-1">
           <label className="text-xs text-gray-500 uppercase tracking-wide">
-            Notes (injected into AI prompt)
+            Notes
           </label>
           <span className={`text-xs ${annotation.notes.length > 800 ? 'text-amber-400' : 'text-gray-600'}`}>
             {annotation.notes.length} chars
@@ -425,7 +425,7 @@ export default function AnnotationEditor({ awakener }: { awakener: EnrichedAwake
           value={annotation.notes}
           onChange={e => update('notes', e.target.value)}
           rows={6}
-          placeholder="Strategic notes for the AI — team role, synergies, breakpoints, what the character needs around them..."
+          placeholder="Strategic notes: team role, synergies, breakpoints, what the character needs around them..."
           className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-sm text-gray-200 placeholder-gray-600 focus:outline-none focus:border-amber-500 resize-y"
         />
       </div>

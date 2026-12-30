@@ -164,7 +164,7 @@ function buildAwakeners(
       isDivineRealm,
       isLemurian,
 
-      // Richer descriptive fields for the AI prompt
+      // Richer descriptive fields
       availabilityType: a.availabilityType,
       aliases: a.aliases || [],
       ingameId: a.ingameId,
