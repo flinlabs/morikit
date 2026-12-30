@@ -742,6 +742,27 @@ export function effectStatus(loadout: WornLoadout, covenantId: string): EffectSt
   return { pieces, three: effect(3), six: effect(6) }
 }
 
+/**
+ * The next steps for the pieces an Awakener wears, for a team that shows them
+ * in `covenantId`. Undefined when they do not wear that set, so nothing is
+ * said about pieces that are not on them. With two sets on, the steps cover
+ * all six worn pieces.
+ */
+export function wornTodo(
+  roster: UserRoster,
+  awakenerId: string,
+  covenantId: string,
+  build: CovenantRole,
+  slot: EnlightenSlot = 'E0'
+): string[] | undefined {
+  if (!roster.awakeners[awakenerId]?.owned) return undefined
+  const worn = wornLoadout(roster, awakenerId)
+  if (!worn || ![worn.main, worn.second].some((set) => set?.covenantId === covenantId)) {
+    return undefined
+  }
+  return covenantTodo(pieceAdvice(worn.merged, awakenerId, build, slot))
+}
+
 /** The positions a set fills, in words: "I, II and III", or "None". */
 export function positionsText(loadout: WornLoadout, covenantId: string): string {
   const romans = loadout.slots.filter((s) => s.covenantId === covenantId).map((s) => ROMAN[s.slot - 1])

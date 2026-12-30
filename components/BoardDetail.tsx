@@ -11,7 +11,7 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useRosterStore } from "@/lib/store";
 import { wornLoadout } from "@/lib/roster";
-import { effectStatus, positionsText } from "@/lib/covenant-view";
+import { effectStatus, positionsText, wornTodo } from "@/lib/covenant-view";
 import type { EnlightenSlot } from "@/lib/types";
 import { ScaledText } from "@/lib/template";
 import {
@@ -245,6 +245,8 @@ export default function BoardDetail({
     const worn = owned ? wornLoadout(roster, member.id) : undefined;
     const wearing = worn && [worn.main, worn.second].some((set) => set?.covenantId === id);
     const entered = worn && wearing ? effectStatus(worn, id).pieces : 0;
+    // What the worn pieces still need, judged by the build this team uses.
+    const todo = goal ? wornTodo(roster, member.id, id, goal.build, slot) : undefined;
     facts = (
       <>
         {fx?.teamUnique && <p className={muted}>Team Unique</p>}
@@ -264,6 +266,20 @@ export default function BoardDetail({
     );
     body = (
       <>
+        {todo && (
+          <Section title="What to do next">
+            <ol className="space-y-1">
+              {todo.map((t, i) => (
+                <li key={t} className={`flex gap-2 ${line}`}>
+                  {todo.length > 1 && (
+                    <span className="w-[14px] flex-none text-[var(--text-muted)]">{i + 1}</span>
+                  )}
+                  <span className={i === 0 ? "font-semibold" : ""}>{t}</span>
+                </li>
+              ))}
+            </ol>
+          </Section>
+        )}
         {(fx?.three || fx?.six) && (
           <Section title="Set effects">
             {fx.three && <p className={line}>3 pieces: {fx.three}</p>}

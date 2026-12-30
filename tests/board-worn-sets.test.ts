@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { buildTeamRecommendation, isTeamUniqueCovenant, recommendCovenant } from '@/lib/assign'
 import { recommendedCovenantIds } from '@/lib/bis-client'
 import { buildCandidateTeam } from '@/lib/filter'
+import { covenantTodo, pieceAdvice, wornTodo } from '@/lib/covenant-view'
 import { getAwakeners, getCovenants } from '@/lib/db'
 import {
   addCovenantCopy,
@@ -11,8 +12,11 @@ import {
   getCovenantEntry,
   rankCopiesFor,
   setCovenantPiece,
+  setAwakenerOwned,
   wearCovenant,
+  wearSecondCovenant,
   wornCovenant,
+  wornLoadout,
 } from '@/lib/roster'
 import { fullRoster } from './helpers'
 import type { UserRoster } from '@/lib/types'
@@ -223,5 +227,66 @@ describe('entered pieces count towards a copy', () => {
     const r = withPieces(twoBare(), 'a', 6)
     const rec = recommendCovenant(awk[who], r, 'death_resist')
     if (rec.covenantId === set) expect(rec.sixPieceAvailable).toBe(true)
+  })
+})
+
+describe('next steps for worn pieces, on the board', () => {
+  const who = idByName('Kathigu-Ra')
+  const feast = setByName('Feast from Afar')
+  const rabbit = setByName('Cursed Rabbit')
+  const put = (r: UserRoster, set: string, slot: 1 | 2 | 3 | 4 | 5 | 6, main: string) =>
+    setCovenantPiece(r, set, 'copy-1', { slot, mainStatKey: main, level: 12, substats: [] })
+
+  it('says nothing for a set the member does not wear', () => {
+    expect(wornTodo(fullRoster(), who, feast, 'dps')).toBeUndefined()
+    expect(wornTodo(wearCovenant(fullRoster(), feast, who), who, rabbit, 'dps')).toBeUndefined()
+  })
+
+  it('says nothing for a member who is not owned', () => {
+    const r = setAwakenerOwned(wearCovenant(fullRoster(), feast, who), who, false)
+    expect(wornTodo(r, who, feast, 'dps')).toBeUndefined()
+  })
+
+  it('gives the same steps as the Covenants page for the worn set', () => {
+    const r = put(wearCovenant(fullRoster(), feast, who), feast, 1, 'CRIT_RATE')
+    const page = covenantTodo(pieceAdvice(wornCovenant(r, who)!.copy, who, 'dps', 'E2'))
+    expect(wornTodo(r, who, feast, 'dps', 'E2')).toEqual(page)
+    expect(page[0]).toMatch(/^Fill /)
+  })
+
+  it('judges by the build the team uses', () => {
+    const karen = idByName('Karen')
+    const r = put(wearCovenant(fullRoster(), feast, karen), feast, 4, 'KEYFLARE_REGEN')
+    const copy = wornCovenant(r, karen)!.copy
+    for (const build of ['dps', 'support'] as const) {
+      expect(wornTodo(r, karen, feast, build)).toEqual(covenantTodo(pieceAdvice(copy, karen, build)))
+    }
+  })
+
+  it('covers all six worn pieces when two sets are mixed, from either set', () => {
+    let r = wearSecondCovenant(wearCovenant(fullRoster(), feast, who), rabbit, who)
+    r = put(r, feast, 1, 'CRIT_RATE')
+    r = put(r, rabbit, 5, 'DMG_AMP')
+    const merged = covenantTodo(pieceAdvice(wornLoadout(r, who)!.merged, who, 'dps'))
+    expect(wornTodo(r, who, feast, 'dps')).toEqual(merged)
+    expect(wornTodo(r, who, rabbit, 'dps')).toEqual(merged)
+  })
+
+  it('says so when the worn pieces are finished', () => {
+    let r = wearCovenant(fullRoster(), feast, who)
+    const mains = ['CRIT_RATE', 'CRIT_RATE', 'CRIT_RATE', 'KEYFLARE_REGEN', 'DMG_AMP', 'DMG_AMP']
+    mains.forEach((main, i) => {
+      r = setCovenantPiece(r, feast, 'copy-1', {
+        slot: (i + 1) as 1 | 2 | 3 | 4 | 5 | 6,
+        mainStatKey: main,
+        level: 12,
+        substats: [
+          { statKey: 'CRIT_DMG', level: 8 },
+          { statKey: main === 'DMG_AMP' ? 'CRIT_RATE' : 'DMG_AMP', level: 8 },
+          { statKey: main === 'KEYFLARE_REGEN' ? 'CRIT_RATE' : 'KEYFLARE_REGEN', level: 8 },
+        ],
+      })
+    })
+    expect(wornTodo(r, who, feast, 'dps')).toEqual(['All six pieces are finished.'])
   })
 })
