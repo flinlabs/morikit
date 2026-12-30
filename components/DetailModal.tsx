@@ -5,6 +5,7 @@ import { useEffect, useState, type ChangeEvent, type MouseEvent, type ReactNode 
 import { useRosterStore } from "@/lib/store";
 import {
   covenantCopies,
+  copyProgress,
   rankCopiesFor,
   isStarterAwakener,
 } from "@/lib/roster";
@@ -1346,8 +1347,8 @@ export default function DetailModal({
               const owned = !!e?.owned;
               const nameOf = (id?: string) =>
                 d?.bindTargets?.find((t) => t.id === id)?.name ?? id ?? "";
-              const three = copies.some((c) => c.threePieceComplete);
-              const six = copies.some((c) => c.sixPieceComplete);
+              const three = copies.some((c) => copyProgress(c).three);
+              const six = copies.some((c) => copyProgress(c).six);
               return (
                 <>
                   <Toggle label="Owned" checked={owned} onChange={(v) => setCovenantOwned(target.id, v)} />

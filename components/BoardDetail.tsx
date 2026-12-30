@@ -10,6 +10,7 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useRosterStore } from "@/lib/store";
+import { wornCovenant } from "@/lib/roster";
 import type { EnlightenSlot } from "@/lib/types";
 import { ScaledText } from "@/lib/template";
 import {
@@ -239,9 +240,17 @@ export default function BoardDetail({
     art = `/assets/covenants/${id}.webp`;
     artClass = "h-[104px] w-[104px]";
     changeLabel = "Change set";
+    // The set the player has put on this member on the Covenants page.
+    const worn = owned ? wornCovenant(roster, member.id) : undefined;
+    const wearing = worn?.covenantId === id ? worn.copy : undefined;
     facts = (
       <>
         {fx?.teamUnique && <p className={muted}>Team Unique</p>}
+        {wearing && (
+          <p className={line}>
+            {member.name} wears this set. {wearing.pieces?.length ?? 0} of 6 pieces entered.
+          </p>
+        )}
         {plan?.covenantNote && <p className={line}>{plan.covenantNote}</p>}
       </>
     );

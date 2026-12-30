@@ -33,6 +33,8 @@ import {
   covenantCopies,
   copiesAvailableTo,
   rankCopiesFor,
+  copyProgress,
+  wornCovenant,
   getPosseEntry,
 } from './roster'
 import { getBisData, getCovenants, getTierLists, getWheels, getWheelPurposeOverrides, type BisVariant } from './db'
@@ -483,7 +485,7 @@ export function recommendCovenant(
         covenantId,
         copyId: copy.id,
         prismatic,
-        sixPieceAvailable: copy.sixPieceComplete,
+        sixPieceAvailable: copyProgress(copy).six,
         completionPercent: copy.completionPercent,
         prioritySubstats,
         note: prismatic
@@ -842,9 +844,32 @@ export function buildTeamRecommendation(
       supportRank(a) - supportRank(b)
   )
   const covenantById: Record<string, CovenantRecommendation> = {}
+  // A set the player has put on a member stays on them, ahead of anything the
+  // lists would pick, and no teammate is handed that copy. The one exception is
+  // a Team Unique set a teammate earlier in the order already wears: a second
+  // one does nothing, so that member gets a recommendation like anyone else.
   for (const id of covenantOrder) {
     const awakener = awakeners[id]
-    if (!awakener) continue
+    if (!awakener || !getAwakenerEntry(roster, id).owned) continue
+    const worn = wornCovenant(roster, id)
+    if (!worn) continue
+    const unique = isTeamUniqueCovenant(worn.covenantId)
+    if (unique && teamUniqueHolders.has(worn.covenantId)) continue
+    usedCovenantIds.add(copyKey(worn.covenantId, worn.copy.id))
+    if (unique) teamUniqueHolders.set(worn.covenantId, awakener.name)
+    covenantById[id] = {
+      covenantId: worn.covenantId,
+      copyId: worn.copy.id,
+      worn: true,
+      prismatic: worn.copy.boundTo === id,
+      sixPieceAvailable: copyProgress(worn.copy).six,
+      completionPercent: worn.copy.completionPercent,
+      prioritySubstats: substatPriorityFor(awakener, awakener.annotation?.teamRoles?.[0] ?? 'flex'),
+    }
+  }
+  for (const id of covenantOrder) {
+    const awakener = awakeners[id]
+    if (!awakener || covenantById[id]) continue
     const role = awakener.annotation?.teamRoles?.[0] ?? 'flex'
     covenantById[id] = recommendCovenant(awakener, roster, role, usedCovenantIds, teamUniqueHolders)
   }

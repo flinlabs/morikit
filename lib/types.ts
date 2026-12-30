@@ -586,6 +586,8 @@ export interface CovenantRecommendation {
   covenantId: string
   /** Which copy of the set to wear. Absent when nothing is owned. */
   copyId?: string
+  /** True when this is the set the player has put on this awakener on the Covenants page. */
+  worn?: boolean
   /** True when the assigned copy is bound to this awakener (Prismatic, +50% mainstat). */
   prismatic?: boolean
   sixPieceAvailable: boolean
