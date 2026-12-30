@@ -5,11 +5,10 @@ import { useEffect, useState, type ChangeEvent, type MouseEvent, type ReactNode 
 import { useRosterStore } from "@/lib/store";
 import {
   covenantCopies,
-  copyProgress,
   rankCopiesFor,
   isStarterAwakener,
 } from "@/lib/roster";
-import { SUBSTAT_LABEL, substatFit, hasRecordedSubstats, type SubstatKey } from "@/lib/substats";
+import { SUBSTAT_LABEL, type SubstatKey } from "@/lib/substats";
 import { BIS_TIER_LABEL } from "@/lib/bis-client";
 import { posseEffectText } from "@/lib/catalog-client";
 import { copyBinding, starsText } from "@/lib/covenant-view";
@@ -62,18 +61,6 @@ const SKILLS: { slot: SkillSlot; label: string }[] = [
 const SKILL_LABEL: Record<string, string> = Object.fromEntries(
   SKILLS.map((s) => [s.slot, s.label])
 );
-
-// The eight covenant substat categories (mirrors the in-game Attributes panel).
-const COVENANT_SUBSTATS: { key: string; label: string; suffix?: string }[] = [
-  { key: "CRIT_RATE", label: "Crit Rate", suffix: "%" },
-  { key: "CRIT_DMG", label: "Crit DMG", suffix: "%" },
-  { key: "DMG_AMP", label: "DMG Amplification", suffix: "%" },
-  { key: "DEATH_RESISTANCE", label: "Death Resistance", suffix: "%" },
-  { key: "REALM_MASTERY", label: "Realm Mastery" },
-  { key: "SIGIL_YIELD", label: "Sigil Yield", suffix: "%" },
-  { key: "ALIEMUS_REGEN", label: "Aliemus Regen Lv" },
-  { key: "KEYFLARE_REGEN", label: "Keyflare Regen Lv" },
-];
 
 const ASSET_DIR: Record<DetailTarget["kind"], string> = {
   awakener: "portraits",
@@ -145,7 +132,6 @@ interface WheelDetail {
 }
 interface CovenantDetail {
   kind: "covenant";
-  substatWants?: { awakenerId: string; awakenerName: string; variant: string; substats: string[] }[];
   bindTargets?: { id: string; name: string }[];
   acquisitionSource?: string | null;
   lore?: string | null;
@@ -446,55 +432,6 @@ function RecommendedPill({ label = "recommended" }: { label?: string }) {
    character to decide what to farm had no way to see it. Owned state comes from
    the roster so the list reads as "you have this / you don't" rather than an
    abstract wishlist. */
-/**
- * Which owned characters this copy suits, from the substats recorded on it.
- * One line per character (their best-fitting variant), top three shown.
- */
-function CopyFitList({
-  totals,
-  wants,
-}: {
-  totals?: Record<string, number>;
-  wants: { awakenerId: string; awakenerName: string; variant: string; substats: string[] }[];
-}) {
-  if (!wants.length) return null;
-  if (!hasRecordedSubstats(totals)) {
-    return (
-      <p className="text-[12px] text-[var(--text-dim)]">
-        Add this set&apos;s substats to see which of your characters it fits best.
-      </p>
-    );
-  }
-  const best = new Map<string, { name: string; score: number; matched: SubstatKey[] }>();
-  for (const w of wants) {
-    const fit = substatFit(totals, w.substats);
-    const prev = best.get(w.awakenerId);
-    if (fit.score > 0 && (!prev || fit.score > prev.score)) {
-      best.set(w.awakenerId, { name: w.awakenerName, ...fit });
-    }
-  }
-  const ranked = [...best.values()].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name)).slice(0, 3);
-  return (
-    <div className="space-y-1 border-t border-[var(--border)] pt-2 text-[12.5px]">
-      <span className="text-[11px] uppercase tracking-wider text-[var(--text-dim)]">Best fit</span>
-      {ranked.length === 0 ? (
-        <p className="text-[var(--text-dim)]">
-          None of your characters who use this set want these substats.
-        </p>
-      ) : (
-        ranked.map((r) => (
-          <div key={r.name} className="flex items-baseline gap-2">
-            <span className="text-[var(--text)]">{r.name}</span>
-            <span className="truncate text-[var(--text-dim)]">
-              {r.matched.map((k) => SUBSTAT_LABEL[k]).join(" · ")}
-            </span>
-          </div>
-        ))
-      )}
-    </div>
-  );
-}
-
 /** Numbered substat chips in priority order, or "Any" when nothing is wanted. */
 function SubstatPriorityRow({ substats }: { substats: string[] }) {
   return (
@@ -686,7 +623,6 @@ export default function DetailModal({
   const setCovenantOwned = useRosterStore((s) => s.setCovenantOwned);
   const addCovenantCopy = useRosterStore((s) => s.addCovenantCopy);
   const removeCovenantCopy = useRosterStore((s) => s.removeCovenantCopy);
-  const updateCovenantCopy = useRosterStore((s) => s.updateCovenantCopy);
   const bindCovenantCopy = useRosterStore((s) => s.bindCovenantCopy);
   const setPosseUnlocked = useRosterStore((s) => s.setPosseUnlocked);
 
@@ -1347,8 +1283,10 @@ export default function DetailModal({
               const owned = !!e?.owned;
               const nameOf = (id?: string) =>
                 d?.bindTargets?.find((t) => t.id === id)?.name ?? id ?? "";
-              const three = copies.some((c) => copyProgress(c).three);
-              const six = copies.some((c) => copyProgress(c).six);
+              // The set effects light up from the pieces entered for a copy.
+              const most = Math.max(0, ...copies.map((c) => c.pieces?.length ?? 0));
+              const three = most >= 3;
+              const six = most >= 6;
               return (
                 <>
                   <Toggle label="Owned" checked={owned} onChange={(v) => setCovenantOwned(target.id, v)} />
@@ -1356,9 +1294,9 @@ export default function DetailModal({
                   {owned && (
                     <Section title={copies.length > 1 ? `Sets owned (${copies.length})` : "Set"}>
                       <p className="text-[12.5px] text-[var(--text-dim)]">
-                        Each copy has its own pieces. Pieces are bound one at a time on the
-                        Covenants page. A bound piece&apos;s main attribute is 50% higher, and
-                        only that Awakener can use it.
+                        Each copy has its own pieces. Put a copy on an Awakener on the Covenants
+                        page to enter its pieces and bind them. A bound piece&apos;s main
+                        attribute is 50% higher, and only that Awakener can use it.
                       </p>
 
                       {copies.map((copy, i) => {
@@ -1391,38 +1329,15 @@ export default function DetailModal({
                             )}
                           </div>
 
-                          <Toggle
-                            label="3-piece set active"
-                            checked={copy.threePieceComplete}
-                            onChange={(v) =>
-                              updateCovenantCopy(target.id, copy.id, { threePieceComplete: v })
-                            }
-                          />
-                          <Toggle
-                            label="6-piece set complete"
-                            checked={copy.sixPieceComplete}
-                            onChange={(v) =>
-                              updateCovenantCopy(target.id, copy.id, { sixPieceComplete: v })
-                            }
-                          />
-
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm text-[var(--text)]">Completion %</span>
-                            <input
-                              type="number"
-                              inputMode="decimal"
-                              step="0.1"
-                              min={0}
-                              max={100}
-                              value={copy.completionPercent}
-                              onChange={(ev) => {
-                                const raw = parseFloat(ev.target.value);
-                                const v = Number.isFinite(raw) ? Math.max(0, Math.min(100, raw)) : 0;
-                                updateCovenantCopy(target.id, copy.id, { completionPercent: v });
-                              }}
-                              className="ml-auto w-24 rounded border border-[var(--border)] bg-[var(--panel)] px-2 py-1 text-right text-sm tabular-nums text-[var(--text)] focus:border-[var(--gold)] focus:outline-none"
-                            />
-                            <span className="text-sm text-[var(--text-dim)]">%</span>
+                          <div className="flex items-baseline gap-2">
+                            <span className="text-sm text-[var(--text)]">Pieces</span>
+                            <span
+                              className={`ml-auto text-right text-sm tabular-nums ${
+                                copy.pieces?.length ? "text-[var(--text)]" : "text-[var(--text-dim)]"
+                              }`}
+                            >
+                              {copy.pieces?.length ?? 0} of 6 entered
+                            </span>
                           </div>
 
                           <div className="flex items-baseline gap-2">
@@ -1449,60 +1364,12 @@ export default function DetailModal({
                               <button
                                 type="button"
                                 onClick={() => bindCovenantCopy(target.id, copy.id, undefined)}
-                                className="rounded border border-[var(--border)] px-2 py-0.5 text-[12px] text-[var(--text-dim)] hover:text-[var(--text)]"
+                                className="flex-none whitespace-nowrap rounded border border-[var(--border)] px-2 py-0.5 text-[12px] text-[var(--text-dim)] hover:text-[var(--text)]"
                               >
                                 Remove binding
                               </button>
                             )}
                           </div>
-
-                          <div className="grid grid-cols-2 gap-2">
-                            {COVENANT_SUBSTATS.map((sub) => {
-                              const val = copy.substatTotals?.[sub.key] ?? 0;
-                              return (
-                                <label
-                                  key={sub.key}
-                                  className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--panel)] px-2.5 py-1.5"
-                                >
-                                  <span className="min-w-0 flex-1 truncate text-[13px] text-[var(--text-muted)]">
-                                    {sub.label}
-                                  </span>
-                                  <input
-                                    type="number"
-                                    inputMode="decimal"
-                                    step="0.1"
-                                    min={0}
-                                    value={val || ""}
-                                    placeholder="0"
-                                    onChange={(ev: ChangeEvent<HTMLInputElement>) => {
-                                      const raw = parseFloat(ev.target.value);
-                                      updateCovenantCopy(target.id, copy.id, {
-                                        substatTotals: {
-                                          ...(copy.substatTotals ?? {}),
-                                          [sub.key]: Number.isFinite(raw) ? Math.max(0, raw) : 0,
-                                        },
-                                      });
-                                    }}
-                                    className="w-16 rounded border border-[var(--border)] bg-[var(--bg-2)] px-1.5 py-1 text-right text-[13px] tabular-nums text-[var(--text)] focus:border-[var(--gold)] focus:outline-none"
-                                  />
-                                  {sub.suffix && (
-                                    <span className="text-[12.5px] text-[var(--text-dim)]">
-                                      {sub.suffix}
-                                    </span>
-                                  )}
-                                </label>
-                              );
-                            })}
-                          </div>
-
-                          {!copy.boundTo && (
-                            <CopyFitList
-                              totals={copy.substatTotals}
-                              wants={(d?.substatWants ?? []).filter(
-                                (w) => roster.awakeners[w.awakenerId]?.owned
-                              )}
-                            />
-                          )}
                         </div>
                         );
                       })}
@@ -1514,11 +1381,6 @@ export default function DetailModal({
                       >
                         + Add duplicate set
                       </button>
-
-                      <p className="text-[12.5px] text-[var(--text-dim)]">
-                        Good priority substats at lower completion can beat random substats at
-                        higher completion.
-                      </p>
                     </Section>
                   )}
 

@@ -6,6 +6,7 @@ import { getAwakeners, getCovenants } from '@/lib/db'
 import {
   addCovenantCopy,
   copyProgress,
+  copySubLevels,
   covenantCopies,
   getCovenantEntry,
   rankCopiesFor,
@@ -146,7 +147,7 @@ describe('entered pieces count towards a copy', () => {
     expect(copyProgress(copyOf(withPieces(twoBare(), 'b', 6)))).toMatchObject({ three: true, six: true })
   })
 
-  it('still trusts the switches in the details view', () => {
+  it('still counts the marks on a collection saved before pieces existed', () => {
     const copy = covenantCopies(getCovenantEntry(fullRoster(), set))[0]
     expect(copyProgress(copy)).toMatchObject({ pieces: 0, three: true, six: true })
   })
@@ -157,6 +158,48 @@ describe('entered pieces count towards a copy', () => {
     expect(rankCopiesFor(getCovenantEntry(three, set), who)[0].id).toBe('b')
     const both = withPieces(withPieces(twoBare(), 'b', 3), 'a', 6)
     expect(rankCopiesFor(getCovenantEntry(both, set), who)[0].id).toBe('a')
+  })
+
+  it('adds up the sub attributes on the entered pieces', () => {
+    const r = setCovenantPiece(withPieces(twoBare(), 'b', 2), set, 'b', {
+      slot: 3,
+      mainStatKey: 'CRIT_DMG',
+      level: 12,
+      substats: [
+        { statKey: 'CRIT_RATE', level: 5 },
+        { statKey: 'KEYFLARE_REGEN', level: 2 },
+      ],
+    })
+    const more = setCovenantPiece(r, set, 'b', {
+      slot: 4,
+      mainStatKey: 'SIGIL_YIELD',
+      level: 0,
+      substats: [{ statKey: 'CRIT_RATE', level: 3 }],
+    })
+    const copy = covenantCopies(getCovenantEntry(more, set)).find((c) => c.id === 'b')!
+    expect(copySubLevels(copy)).toEqual({ CRIT_RATE: 8, KEYFLARE_REGEN: 2 })
+  })
+
+  it('falls back to old saved totals only for a copy with no pieces', () => {
+    const old = { id: 'x', threePieceComplete: false, sixPieceComplete: false, completionPercent: 0, substatTotals: { CRIT_RATE: 9 } }
+    expect(copySubLevels(old)).toEqual({ CRIT_RATE: 9 })
+    expect(
+      copySubLevels({ ...old, pieces: [{ slot: 1, mainStatKey: 'CRIT_RATE', level: 0, substats: [] }] })
+    ).toEqual({})
+  })
+
+  it('ranks duplicate copies by the sub attributes the Awakener wants', () => {
+    const sub = (roster: UserRoster, copyId: string, statKey: string, level: number) =>
+      setCovenantPiece(roster, set, copyId, {
+        slot: 1,
+        mainStatKey: 'CRIT_RATE',
+        level: 0,
+        substats: [{ statKey, level }],
+      })
+    const r = sub(sub(twoBare(), 'a', 'SIGIL_YIELD', 8), 'b', 'KEYFLARE_REGEN', 4)
+    const entry = getCovenantEntry(r, set)
+    expect(rankCopiesFor(entry, who, ['KEYFLARE_REGEN'])[0].id).toBe('b')
+    expect(rankCopiesFor(entry, who, ['SIGIL_YIELD'])[0].id).toBe('a')
   })
 
   it('ranks the copy an Awakener already wears ahead of a fuller one', () => {

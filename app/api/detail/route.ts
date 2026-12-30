@@ -43,36 +43,6 @@ function skeySubstatGroups(a: EnrichedAwakener | undefined): string[][] {
   return v.substatPriorityGroups ?? [];
 }
 
-/**
- * Everyone who wants this covenant set, with the substats they want on it.
- * BiS variants first; awakeners with no BiS entry fall back to SKeyDB's
- * recommendedCovenantIds. The client keeps the owned ones and ranks them
- * against each copy's rolled substats, since the roster never reaches here.
- */
-function substatWantsFor(covenantId: string) {
-  const awakeners = getAwakeners();
-  const bis = getBisData();
-  const out: { awakenerId: string; awakenerName: string; variant: string; substats: string[] }[] = [];
-  for (const a of Object.values(awakeners)) {
-    const variants = bis[a.id]?.variants ?? [];
-    if (variants.length) {
-      for (const v of variants) {
-        if (!(v.covenants ?? []).some((c) => c.covenantId === covenantId)) continue;
-        const substats = resolveSubstatPriority(v.preferredStats, skeySubstatGroups(a));
-        if (substats.length) out.push({ awakenerId: a.id, awakenerName: a.name, variant: v.variant, substats });
-      }
-      continue;
-    }
-    const build = a.build;
-    const primary = build?.builds?.find((b) => b.id === build.primaryBuildId) ?? build?.builds?.[0];
-    if (primary?.recommendedCovenantIds?.includes(covenantId)) {
-      const substats = resolveSubstatPriority([], primary.substatPriorityGroups);
-      if (substats.length) out.push({ awakenerId: a.id, awakenerName: a.name, variant: primary.label, substats });
-    }
-  }
-  return out.sort((x, y) => x.awakenerName.localeCompare(y.awakenerName));
-}
-
 /** Every character/variant that lists this wheel in db/bis.json. */
 function bisUsersOf(wheelId: string) {
   const awakeners = getAwakeners();
@@ -250,10 +220,9 @@ export async function GET(req: Request) {
           descriptionTemplate: e.descriptionTemplate,
           descriptionArgs: e.descriptionArgs ?? {},
         })),
-        // Bind targets for the 2.6.0 binding menu. The whole catalog, sorted by
-        // name — the client filters to what the player owns, since the roster
-        // lives in localStorage and never reaches the server.
-        substatWants: substatWantsFor(c.id),
+        // Every Awakener's name, so the client can say who wears a copy or has
+        // its pieces bound. The roster lives in localStorage and never reaches
+        // the server.
         bindTargets: Object.values(getAwakeners())
           .map((a) => ({ id: a.id, name: a.name }))
           .sort((x, y) => x.name.localeCompare(y.name)),

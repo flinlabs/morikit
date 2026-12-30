@@ -1,6 +1,5 @@
 import { create } from 'zustand'
 import type {
-  CovenantCopy,
   CovenantPiece,
   UserRoster,
   EnlightenSlot,
@@ -22,7 +21,6 @@ import {
   setCovenantEntry,
   addCovenantCopy,
   removeCovenantCopy,
-  updateCovenantCopy,
   bindCovenantCopy,
   wearCovenant,
   wearSecondCovenant,
@@ -78,13 +76,8 @@ interface RosterStore {
 
   // Covenant actions
   setCovenantOwned: (id: string, owned: boolean) => void
-  setCovenantThreePiece: (id: string, complete: boolean) => void
-  setCovenantSixPiece: (id: string, complete: boolean) => void
-  setCovenantCompletion: (id: string, percent: number) => void
-  setCovenantSubstat: (id: string, statKey: string, value: number) => void
   addCovenantCopy: (id: string) => void
   removeCovenantCopy: (id: string, copyId: string) => void
-  updateCovenantCopy: (id: string, copyId: string, patch: Partial<CovenantCopy>) => void
   bindCovenantCopy: (id: string, copyId: string, awakenerId?: string) => void
   wearCovenant: (id: string, awakenerId: string) => void
   wearSecondCovenant: (id: string, awakenerId: string) => void
@@ -209,8 +202,6 @@ export const useRosterStore = create<RosterStore>((set, get) => ({
   removeCovenantCopy: (id, copyId) =>
     updateAndSave(set, (r) => removeCovenantCopy(r, id, copyId)),
 
-  updateCovenantCopy: (id, copyId, patch) =>
-    updateAndSave(set, (r) => updateCovenantCopy(r, id, copyId, patch)),
 
   bindCovenantCopy: (id, copyId, awakenerId) =>
     updateAndSave(set, (r) => bindCovenantCopy(r, id, copyId, awakenerId)),
@@ -235,29 +226,6 @@ export const useRosterStore = create<RosterStore>((set, get) => ({
 
   setCovenantOwned: (id, owned) =>
     updateAndSave(set, (r) => setCovenantEntry(r, id, { owned })),
-
-  setCovenantThreePiece: (id, complete) =>
-    updateAndSave(set, (r) =>
-      setCovenantEntry(r, id, { threePieceComplete: complete })
-    ),
-
-  setCovenantSixPiece: (id, complete) =>
-    updateAndSave(set, (r) =>
-      setCovenantEntry(r, id, { sixPieceComplete: complete })
-    ),
-
-  setCovenantCompletion: (id, percent) =>
-    updateAndSave(set, (r) =>
-      setCovenantEntry(r, id, { completionPercent: percent })
-    ),
-
-  setCovenantSubstat: (id, statKey, value) =>
-    updateAndSave(set, (r) => {
-      const prev = r.covenants[id]?.substatTotals ?? {}
-      return setCovenantEntry(r, id, {
-        substatTotals: { ...prev, [statKey]: value },
-      })
-    }),
 
   // ---------------------------------------------------------------------------
   // Posse actions

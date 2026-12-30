@@ -368,9 +368,10 @@ export function copiesAvailableTo(
 }
 
 /**
- * How far a copy has come: what the switches in the details view say, or the
- * pieces entered on the Covenants page, whichever says more. Three entered
- * pieces turn the 3-piece effect on, and six the 6-piece effect.
+ * How far a copy has come, for picking between duplicate copies: the pieces
+ * entered on the Covenants page. Three entered pieces count as the 3-piece
+ * effect and six as the 6-piece effect. A collection saved before pieces
+ * existed may still carry the old "complete" marks, and those keep counting.
  */
 export function copyProgress(copy: CovenantCopy): { pieces: number; three: boolean; six: boolean } {
   const pieces = copy.pieces?.length ?? 0
@@ -382,11 +383,24 @@ export function copyProgress(copy: CovenantCopy): { pieces: number; three: boole
 }
 
 /**
+ * The sub attribute levels on a copy's entered pieces, added up by stat. A
+ * copy with no pieces falls back to totals saved before pieces existed.
+ */
+export function copySubLevels(copy: CovenantCopy): Record<string, number> | undefined {
+  if (!copy.pieces?.length) return copy.substatTotals
+  const out: Record<string, number> = {}
+  for (const piece of copy.pieces) {
+    for (const sub of piece.substats) out[sub.statKey] = (out[sub.statKey] ?? 0) + sub.level
+  }
+  return out
+}
+
+/**
  * Copies this awakener can wear, best first: their own bound copy, then the
- * copy they already wear, then set completion, then rolled substats against
- * `substatPriority` (their wanted substats in order), then completion percent.
- * Substats sit below the set bonus on purpose: a finished 6-piece beats a
- * better-rolled 3-piece.
+ * copy they already wear, then set completion, then the sub attributes on the
+ * entered pieces against `substatPriority` (their wanted substats in order),
+ * then how many pieces are entered. Substats sit below the set bonus on
+ * purpose: a finished 6-piece beats a better-rolled 3-piece.
  *
  * A copy bound to this awakener has a main attribute 50% higher and can never
  * be taken by anyone else, so it outranks a better-rolled free copy.
@@ -407,8 +421,9 @@ export function rankCopiesFor(
     if (six) return six
     const three = Number(pb.three) - Number(pa.three)
     if (three) return three
-    const fit = compareSubstatFit(a.substatTotals, b.substatTotals, substatPriority)
+    const fit = compareSubstatFit(copySubLevels(a), copySubLevels(b), substatPriority)
     if (fit) return fit
+    if (pb.pieces !== pa.pieces) return pb.pieces - pa.pieces
     return (b.completionPercent ?? 0) - (a.completionPercent ?? 0)
   })
 }
