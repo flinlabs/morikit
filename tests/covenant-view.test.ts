@@ -9,8 +9,10 @@ import {
   enteredText,
   firstBuild,
   pieceAdvice,
+  copyBinding,
   pieceCards,
   setTotals,
+  starsText,
   subValueText,
 } from '@/lib/covenant-view'
 import { MENU_REALMS } from '@/lib/awakener-menu'
@@ -857,6 +859,60 @@ describe('what the pieces give', () => {
       mains: 'I +12 bound and II +12',
       mainCount: 2,
       boundCount: 1,
+    })
+  })
+})
+
+describe('wording shared with the details dialog', () => {
+  const who = id('Kathigu-Ra')
+  const feast = setId('Feast from Afar')
+  type R = ReturnType<typeof fullRoster>
+  const copyOf = (r: R) => wornCovenant(r, who)!.copy
+  const put = (r: R, slot: 1 | 2 | 3 | 4 | 5 | 6) =>
+    setCovenantPiece(r, feast, copyOf(r).id, { slot, mainStatKey: 'CRIT_RATE', level: 0, substats: [] })
+  const bind = (r: R, slot: 1 | 2 | 3 | 4 | 5 | 6) =>
+    setPieceBound(r, feast, copyOf(r).id, slot, true, who)
+  const nameOf = (x: string) => all.find((a) => a.id === x)?.name ?? x
+  const start = () => wearCovenant(fullRoster(), feast, who)
+
+  it('counts stars in words', () => {
+    expect([0, 1, 2, 3].map(starsText)).toEqual(['0 stars', '1 star', '2 stars', '3 stars'])
+  })
+
+  it('reads a copy with nothing bound', () => {
+    expect(copyBinding(copyOf(start()), nameOf)).toEqual({ pieces: 'None', who: '', whole: false })
+    expect(copyBinding(copyOf(put(start(), 1)), nameOf).pieces).toBe('None')
+  })
+
+  it('names the bound pieces and who they are bound to', () => {
+    let r = put(put(put(start(), 1), 3), 5)
+    r = bind(r, 3)
+    expect(copyBinding(copyOf(r), nameOf)).toEqual({
+      pieces: 'Piece III',
+      who: 'Kathigu-Ra',
+      whole: false,
+    })
+    r = bind(r, 1)
+    expect(copyBinding(copyOf(r), nameOf).pieces).toBe('Pieces I and III')
+  })
+
+  it('says so when all six pieces are bound', () => {
+    let r = start()
+    for (const slot of [1, 2, 3, 4, 5, 6] as const) r = bind(put(r, slot), slot)
+    expect(copyBinding(copyOf(r), nameOf)).toMatchObject({ pieces: 'All six pieces', who: 'Kathigu-Ra' })
+  })
+
+  it('marks a copy bound as a whole before any piece was entered', () => {
+    const r = bindCovenantCopy(start(), feast, copyOf(start()).id, who)
+    expect(copyBinding(copyOf(r), nameOf)).toEqual({
+      pieces: 'Whole set',
+      who: 'Kathigu-Ra',
+      whole: true,
+    })
+    // Once pieces are entered, the old whole-set binding reads piece by piece.
+    expect(copyBinding(copyOf(put(put(r, 1), 2)), nameOf)).toMatchObject({
+      pieces: 'Pieces I and II',
+      whole: false,
     })
   })
 })
