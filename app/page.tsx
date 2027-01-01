@@ -70,6 +70,9 @@ export default function Home() {
             <a href="https://mythag.net/handbook/" target="_blank" rel="noreferrer" className="underline hover:text-[var(--gold-bright)]">
               New Player Handbook
             </a>
+            <a href="https://mythag.net/covenants/" target="_blank" rel="noreferrer" className="underline hover:text-[var(--gold-bright)]">
+              Covenants Guide
+            </a>
           </div>
         </footer>
       }

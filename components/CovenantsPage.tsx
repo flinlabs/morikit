@@ -42,6 +42,9 @@ const hide = (e: React.SyntheticEvent<HTMLImageElement>) => {
 
 const heading = "font-title text-[16px] font-bold leading-tight text-[var(--text)]";
 
+/* The full guide to covenants, kept by the handbook's authors. */
+const COVENANT_GUIDE_URL = "https://mythag.net/covenants/";
+
 const setButton =
   "h-[34px] rounded-md border border-[var(--border-bright)] px-3 text-[14px] text-[var(--text)] hover:bg-[var(--bg-3)]";
 
@@ -323,16 +326,27 @@ export default function CovenantsPage({
   const todo = !owned || !goal || locked ? [] : advice ? covenantTodo(advice) : ["Put on a set."];
 
   const switcher = (
-    <div className="mb-3 flex">
-      <Segments
-        label="Show"
-        options={[
-          { value: "awakeners", label: "Awakeners" },
-          { value: "sets", label: "Sets" },
-        ]}
-        value={view}
-        onChange={setView}
-      />
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
+      <div className="flex">
+        <Segments
+          label="Show"
+          options={[
+            { value: "awakeners", label: "Awakeners" },
+            { value: "sets", label: "Sets" },
+          ]}
+          value={view}
+          onChange={setView}
+        />
+      </div>
+      <a
+        href={COVENANT_GUIDE_URL}
+        target="_blank"
+        rel="noreferrer"
+        className="text-[14px] text-[#6fd6df] underline hover:text-[var(--text)]"
+      >
+        Complete Covenants Guide
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
     </div>
   );
 
