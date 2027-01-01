@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { getAwakeners, getTierLists } from '@/lib/db'
 import { bestRankFor, buildPullTargets, buildBreakpointAdvice } from '@/lib/pull-advice'
 import { fullRoster, awakenerIdByName } from './helpers'
-import type { UserRoster } from '@/lib/types'
+import { withEnlightenRoles } from '@/lib/role-by-enlighten'
+import type { EnlightenSlot, UserRoster } from '@/lib/types'
 
 /* ---------------------------------------------------------------------------
    Per-role tier lists.
@@ -214,5 +215,46 @@ describe('endgame tier lists', () => {
     expect(xu.annotation?.endgameDpsRank).toBe('A')
     expect(xu.annotation?.endgameDpsFloor).toBe('AA')
     expect(xu.annotation?.endgameSupportRank).toBe('A')
+  })
+})
+
+describe('27 December 2026 update', () => {
+  it('ranks Wanda as a B carry and a B support, both from E3', () => {
+    const wanda = tiers[awakenerIdByName('Wanda')]
+    expect([wanda.dpsRank, wanda.dpsFloor]).toEqual(['B', 'E3'])
+    expect([wanda.supportRank, wanda.supportFloor]).toEqual(['B', 'E3'])
+  })
+
+  it('lets Wanda carry a team from E3 and not before', () => {
+    const id = awakenerIdByName('Wanda')
+    const at = (slot: EnlightenSlot) => {
+      const roster = fullRoster()
+      roster.awakeners[id] = { ...roster.awakeners[id], owned: true, enlightenSlot: slot }
+      return withEnlightenRoles(awakeners, roster)[id].annotation
+    }
+    expect(at('E2')?.flexCarry).toBeFalsy()
+    expect(at('E3')?.flexCarry).toBe(true)
+  })
+
+  it('moves Lily and Pickman up the endgame support list, at OE', () => {
+    for (const name of ['Lily', 'Pickman']) {
+      const entry = tiers[awakenerIdByName(name)]
+      expect([entry.endgameSupportRank, entry.endgameSupportFloor], name).toEqual(['A', 'OE'])
+    }
+  })
+
+  it('records the endgame support floors for Tulu and Murphy: Fauxborn', () => {
+    expect(tiers[awakenerIdByName('Tulu')].endgameSupportFloor).toBe('OE')
+    expect(tiers[awakenerIdByName('Murphy: Fauxborn')].endgameSupportFloor).toBe('E3')
+  })
+
+  it('lists Mouchette as a support with no enlighten attached', () => {
+    const mouchette = tiers[awakenerIdByName('Mouchette')]
+    expect(mouchette.supportRank).toBe('C')
+    expect(mouchette.supportFloor).toBeUndefined()
+  })
+
+  it('keeps Murphy: Fauxborn as an A support, as her own guide rates her', () => {
+    expect(tiers[awakenerIdByName('Murphy: Fauxborn')].supportRank).toBe('A')
   })
 })

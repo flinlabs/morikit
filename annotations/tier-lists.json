@@ -1,6 +1,6 @@
 {
   "_note": "Community tier lists, transcribed verbatim from mythag.net. Two SEPARATE rankings: how well a character carries as main DPS, and how much they improve a team as support. Keeping them apart is the whole point — Kathigu-Ra is A as a DPS and C as a support, Clementine is the reverse, and the single `tier` field on annotations/awakeners.json cannot express either. `dpsFloor` / `supportFloor` record the investment level the source printed in parentheses next to a portrait, e.g. \"Mouchette (E2)\"; that is the level at which the rank applies, and it is role-specific, so a unit can be listed at different floors on the two lists (Murphy: Fauxborn is E2 as a DPS and unqualified as a support). Absent from a list means the source did not rank them there at all — per its own note, you would need a crazy reason to use them in that role. That is meaningful data, so absence is left as absence rather than backfilled with a low grade.",
-  "_source": "mythag.net/handbook/tier-list and /handbook/tier-list-endgame, re-transcribed 2026-12-26 from the site source (26 Dec: Doresain endgame DPS B; 24 Dec endgame update; previous 2026-12-06, 2026-12-01, previous passes 2026-11-30, 2026-09-27). D-Effect Zone difficulties are Normal / Hard / Nightmare / Madness; the retired Alert 1-5 system covered only Normal (1-3) and Hard (4-5).",
+  "_source": "mythag.net/handbook/tier-list and /handbook/tier-list-endgame, re-transcribed 2027-01-01 from the site source (27 Dec: Wanda DPS B and E3 on both lists, Mouchette support floor dropped, endgame support Lily and Pickman A at OE, Tulu OE, Murphy: Fauxborn E3; 26 Dec: Doresain endgame DPS B; 24 Dec endgame update; previous 2026-12-06, 2026-12-01, previous passes 2026-11-30, 2026-09-27). D-Effect Zone difficulties are Normal / Hard / Nightmare / Madness; the retired Alert 1-5 system covered only Normal (1-3) and Hard (4-5).",
   "_dpsScale": {
     "S": "Newbie solo carry - very little investment needed to clear Normal and Hard stages.",
     "A": "Great in Hard - clears Normal and Hard stages as main DPS even with a suboptimal team.",
@@ -242,8 +242,8 @@
       "dpsFloor": "E3",
       "supportRank": "A",
       "supportFloor": "E3",
-      "endgameSupportRank": "B",
-      "endgameSupportFloor": "E3",
+      "endgameSupportRank": "A",
+      "endgameSupportFloor": "OE",
       "endgameDpsRank": "C",
       "endgameDpsFloor": "OE"
     },
@@ -277,8 +277,7 @@
       "endgameDpsFloor": "AA",
       "endgameSupportRank": "B",
       "endgameSupportFloor": "OE",
-      "supportRank": "C",
-      "supportFloor": "E2"
+      "supportRank": "C"
     },
     "awakener-0034": {
       "name": "Murphy",
@@ -294,7 +293,8 @@
       "supportRank": "A",
       "endgameDpsRank": "B",
       "endgameDpsFloor": "OE",
-      "endgameSupportRank": "B"
+      "endgameSupportRank": "B",
+      "endgameSupportFloor": "E3"
     },
     "awakener-0036": {
       "name": "Nautila",
@@ -329,8 +329,8 @@
       "dpsRank": "C",
       "supportRank": "A",
       "supportFloor": "E2",
-      "endgameSupportRank": "B",
-      "endgameSupportFloor": "E2"
+      "endgameSupportRank": "A",
+      "endgameSupportFloor": "OE"
     },
     "awakener-0041": {
       "name": "Pollux",
@@ -395,7 +395,8 @@
       "name": "Tulu",
       "dpsRank": "C",
       "supportRank": "B",
-      "endgameSupportRank": "B"
+      "endgameSupportRank": "B",
+      "endgameSupportFloor": "OE"
     },
     "awakener-0051": {
       "name": "Uvhash",
@@ -405,8 +406,10 @@
     },
     "awakener-0052": {
       "name": "Wanda",
-      "dpsRank": "C",
-      "supportRank": "B"
+      "dpsRank": "B",
+      "dpsFloor": "E3",
+      "supportRank": "B",
+      "supportFloor": "E3"
     },
     "awakener-0053": {
       "name": "Winkle",
