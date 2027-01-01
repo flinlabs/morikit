@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { recommendCovenant, isTeamUniqueCovenant, buildTeamRecommendation } from '@/lib/assign'
 import { buildCandidateTeam } from '@/lib/filter'
-import { getAwakeners } from '@/lib/db'
+import { getAwakeners, getCovenants } from '@/lib/db'
+import { wearCovenant } from '@/lib/roster'
 import { fullRoster } from './helpers'
 import type { UserRoster } from '@/lib/types'
 
@@ -34,6 +35,32 @@ describe('Team Unique covenants', () => {
   it('reads Team Unique from the set text', () => {
     expect(isTeamUniqueCovenant(LIFE_DRAIN)).toBe(true)
     expect(isTeamUniqueCovenant(BURIAL)).toBe(false)
+  })
+
+  it('reads it in both ways the set text writes it', () => {
+    const sets = Object.values(getCovenants())
+    const named = (n: string) => sets.find((c) => c.name === n)!.id
+    // "{Team Unique}. ..." with braces, where the others write "Team Unique: ...".
+    for (const name of ['Doom Recurring', 'Lunawright', 'Mare Cogitans']) {
+      expect(isTeamUniqueCovenant(named(name)), name).toBe(true)
+    }
+    // Every set whose text says Team Unique anywhere in its 6 pieces effect is caught.
+    for (const c of sets) {
+      const says = !!c.setEffects?.some((e) => /team unique/i.test(e.descriptionTemplate ?? ''))
+      expect(isTeamUniqueCovenant(c.id), c.name).toBe(says)
+    }
+  })
+
+  it('keeps a braces-form Team Unique set on one teammate when two wear it', () => {
+    const doom = Object.values(getCovenants()).find((c) => c.name === 'Doom Recurring')!.id
+    const names = ['Kathigu-Ra', 'Karen', 'Doll: Inferno', 'Arachne']
+    const ids = names.map(idByName)
+    let roster = withTwoCopies(fullRoster(), doom)
+    roster = wearCovenant(roster, doom, idByName('Arachne'))
+    roster = wearCovenant(roster, doom, idByName('Karen'))
+    const team = buildTeamRecommendation(buildCandidateTeam(ids, awk, roster), 1, roster, awk)
+    const wearers = team.composition.filter((c) => c.covenantRecommendation?.covenantId === doom)
+    expect(wearers).toHaveLength(1)
   })
 
   it('gives Life Drain to one teammate even when two copies are owned', () => {

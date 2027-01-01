@@ -431,10 +431,12 @@ function allCopiesBound(
  * Whether a covenant's 6-piece bonus is Team Unique. A second copy of such a
  * set on the same team does nothing, so it may only be worn once per team.
  * Read from the set text rather than a hand list so new covenants are covered.
+ * The text writes it two ways, "Team Unique:" and "{Team Unique}.", and both
+ * count.
  */
 export function isTeamUniqueCovenant(covenantId: string): boolean {
   const cov = getCovenants()[covenantId]
-  return !!cov?.setEffects?.some((e) => /^Team Unique\b/i.test(e.descriptionTemplate ?? ''))
+  return !!cov?.setEffects?.some((e) => /^\{?Team Unique\b/i.test(e.descriptionTemplate ?? ''))
 }
 
 export function recommendCovenant(
